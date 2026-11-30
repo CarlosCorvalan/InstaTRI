@@ -4,6 +4,9 @@ name: Auditoria GDU
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   auditoria:
     runs-on: ubuntu-latest
