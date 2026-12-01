@@ -720,7 +720,7 @@
 </div>
 
 <!-- Lightbox -->
-<div id="lightbox" class="hidden" style="position:fixed;inset:0;background:rgba(20,25,15,.85);z-index:50;display:flex;align-items:center;justify-content:center;padding:40px;">
+<div id="lightbox" class="hidden" style="position:fixed;inset:0;background:rgba(20,25,15,.85);z-index:3000;display:flex;align-items:center;justify-content:center;padding:40px;">
   <button id="lightbox-close" aria-label="Cerrar" style="position:absolute;top:24px;right:28px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
   </button>
@@ -2877,6 +2877,8 @@ function initMapa(){
   const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 19 });
   const satNombres = L.layerGroup([sat, nombres]);
   satNombres.addTo(leafletMap);
+  // las fotos van en su propio panel, por encima de los lotes, para que el toque llegue a la foto
+  leafletMap.createPane("fotos"); leafletMap.getPane("fotos").style.zIndex = 450;
   leafletMarkers = L.layerGroup().addTo(leafletMap);
   lotesLayer = L.layerGroup().addTo(leafletMap);
   campoLayer = L.layerGroup().addTo(leafletMap);
@@ -2929,7 +2931,7 @@ function renderMapa(){
     ll.forEach(x => bounds.push(x));
     poly.bindPopup(`<div style="font-family:Manrope,sans-serif;min-width:190px">
       <div style="font-weight:800;font-size:15px;color:#1F3D1A">${escT(l.proyecto)}${escT(p?.tri_campos?.nombre ? " · " + p.tri_campos.nombre : "")}</div>
-      <div style="font-size:13px;color:#647159;margin:3px 0 8px">${fmt2(l.area_ha)} ha · ${Math.round(l.perimetro_m)} m perímetro${p?.superficie_ha != null ? "<br>Superficie cargada: " + fmt2(p.superficie_ha) + " ha" : ""}</div>
+      <div style="font-size:13px;color:#647159;margin:3px 0 8px">${fmt2(l.area_ha)} ha · ${l.perimetro_m != null ? Math.round(l.perimetro_m) + " m perímetro" : "perímetro sin dato"}${p?.superficie_ha != null ? "<br>Superficie cargada: " + fmt2(p.superficie_ha) + " ha" : ""}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="mp-btn" onclick="usarComoSuperficie(${jsArgT(l.proyecto)})">Usar como superficie</button>
         <button class="mp-btn" onclick="redibujarLote(${jsArgT(l.proyecto)})">Redibujar</button>
@@ -2985,16 +2987,10 @@ function renderMapa(){
       esUbicCampo = true;
     } else { return; }
     bounds.push([lat, lon]);
-    const marker = L.circleMarker([lat, lon], { radius: 7, color: "#fff", weight: 2, fillColor: esUbicCampo ? "#A0785A" : "#4C9A3C", fillOpacity: .95 });
-    const thumb = ev.foto_url ? `<img src="${escT(ev.foto_url)}" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px;">` : "";
-    const ubicLabel = rl
-      ? '<div style="font-size:11px;color:#93A186;margin-top:4px">Ubicación aproximada dentro del lote (sin GPS o fuera del perímetro)</div>'
-      : esUbicCampo
-        ? `<div style="font-size:11px;color:#A0785A;margin-top:4px">Ubicación aproximada del campo (sin lote cargado)</div>`
-        : "";
-    marker.bindPopup(`<div style="font-family:Manrope,sans-serif;min-width:170px;">${thumb}
-      <div style="font-weight:800;font-size:14px;color:#1F3D1A;">${p ? escT(codP(p)) : ""}</div>
-      <div style="font-size:14px;font-weight:600;color:#647159;margin-top:3px;">${escT(et ? et.nombre : "")} · ${fmtDate(ev.fecha)}</div>${ubicLabel}</div>`);
+    const marker = L.circleMarker([lat, lon], { pane: "fotos", radius: 8, color: "#fff", weight: 2, fillColor: esUbicCampo ? "#A0785A" : "#4C9A3C", fillOpacity: .95 });
+    // tocar el punto abre la foto ampliada; al pasar el mouse se ve proyecto y etapa
+    marker.bindTooltip(`<b>${p ? escT(codP(p)) : ""}</b> · ${escT(et ? et.nombre : "")} · ${fmtDate(ev.fecha)}${rl ? "<br><span style='color:#93A186'>Ubicación aproximada dentro del lote</span>" : esUbicCampo ? "<br><span style='color:#A0785A'>Ubicación aproximada del campo</span>" : ""}`, { direction: "top", offset: [0, -6] });
+    marker.on("click", e => { L.DomEvent.stopPropagation(e); abrirLightbox(ev.id, proyectoPorId, etapaPorId); });
     marker.addTo(leafletMarkers);
   }));
 
