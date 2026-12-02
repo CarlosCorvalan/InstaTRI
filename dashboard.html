@@ -1083,7 +1083,7 @@ const PY = (() => {
     if (p.real) {
       const cid = campoIdDe(p.id); const cl = cid ? await climaOf(cid) : [];
       let cum = 0; rl = [[ord(p.sieIso), 0]]; let n = 0, last = null;
-      cl.filter(r => r.fecha > p.sieIso && r.fecha <= p.ultimoIso).forEach(r => { cum += +r.gdu_dia; n++; last = [ord(r.fecha), Math.round(cum * 10) / 10]; if (n % 3 === 0) rl.push(last); });
+      cl.filter(r => r.fecha >= p.sieIso && r.fecha <= p.ultimoIso).forEach(r => { cum += +r.gdu_dia; n++; last = [ord(r.fecha), Math.round(cum * 10) / 10]; if (n % 3 === 0) rl.push(last); });
       if (last && rl[rl.length - 1][0] !== last[0]) rl.push(last);
       base = p.gR != null ? p.gR : cum; desde = p.ultimoIso || p.sieIso;
     }
@@ -1245,7 +1245,7 @@ const PY = (() => {
         const byC = {}; clima.forEach(r => (byC[r.campo_id] = byC[r.campo_id] || []).push(r));
         const maxF = clima.reduce((m, r) => r.fecha > m ? r.fecha : m, '0000');
         const minF = sown.reduce((m, r) => r.siembra < m ? r.siembra : m, sown[0].siembra);
-        const acc = {}; sown.forEach(r => { let cum = 0; acc[r.proyecto] = {}; (byC[campoIdDe(r.proyecto)] || []).forEach(c => { if (c.fecha > r.siembra) { cum += +c.gdu_dia; acc[r.proyecto][c.fecha] = Math.round(cum * 10) / 10; } }); });
+        const acc = {}; sown.forEach(r => { let cum = 0; acc[r.proyecto] = {}; (byC[campoIdDe(r.proyecto)] || []).forEach(c => { if (c.fecha >= r.siembra) { cum += +c.gdu_dia; acc[r.proyecto][c.fecha] = Math.round(cum * 10) / 10; } }); });
         w2.columns = [{ header: 'Fecha', width: 12 }, ...sown.map(r => ({ header: r.proyecto + '\n' + r.campo, width: 12 }))];
         const h2 = w2.getRow(1); h2.height = 38; h2.eachCell(c => { c.fill = HEAD; c.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; });
         for (let f = isoAdd(minF, 1); f <= maxF; f = isoAdd(f, 1)) {
