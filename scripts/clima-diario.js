@@ -1,12 +1,15 @@
 // scripts/clima-diario.js
 //
-// Corre desde GitHub Actions, una vez por día. Por cada campo con lat/lon
+// Corre desde GitHub Actions varias veces por día. Por cada campo con lat/lon
 // cargados en tri_campos:
-//   1) pide a Open-Meteo la Tmax/Tmin de AYER
-//   2) calcula GDU día = ((min(Tmax,30) + max(Tmin,10)) / 2) - 10, piso en 0
-//   3) guarda (o actualiza) la fila en tri_clima_diario
-//   4) recalcula gdu_acumulado en tri_gdu_acumulado para todos los proyectos
-//      activos (sumando tri_clima_diario desde la fecha de siembra de hembra)
+//   1) busca el último día que ya tiene en tri_clima_diario
+//   2) pide a Open-Meteo la Tmax/Tmin de todos los días que faltan hasta AYER
+//      (como mínimo vuelve a pedir ayer y anteayer, por si el dato se corrigió;
+//      como máximo recupera 90 días hacia atrás)
+//   3) calcula GDU día = ((min(Tmax,30) + max(Tmin,10)) / 2) - 10, piso en 0
+//   4) guarda (o actualiza) las filas en tri_clima_diario
+// Si un run falla o GitHub no lo ejecuta, el próximo completa los días faltantes.
+// El GDU acumulado y los splits se calculan solos en las vistas de Supabase.
 //
 // Variables de entorno (las pone el workflow, ver clima-diario.yml):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
@@ -46,6 +49,17 @@ function fechaAyerISO() {
   return ahoraComoART.toISOString().slice(0, 10);
 }
 
+const MAX_DIAS_ATRAS = 90;   // límite de past_days de Open-Meteo forecast (92)
+const DIAS_REFRESCO = 2;     // siempre se vuelven a pedir ayer y anteayer
+
+function sumarDias(iso, n){
+  const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function diasEntre(desde, hasta){
+  return Math.round((new Date(hasta + "T00:00:00Z") - new Date(desde + "T00:00:00Z")) / 86400000);
+}
+
 async function sbFetch(path, options = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
@@ -81,25 +95,38 @@ async function main() {
   }
 
   const campos = await sbFetch("tri_campos?select=id,nombre,lat,lon&lat=not.is.null&lon=not.is.null");
-  const fecha = fechaAyerISO();
+  const ayer = fechaAyerISO();
 
-  escribirResumen(`Fecha calculada (ayer, UTC): **${fecha}**  \nCampos con coordenadas encontrados: **${campos.length}**`);
+  escribirResumen(`Último día cerrado (ayer, hora Argentina): **${ayer}**  \nCampos con coordenadas encontrados: **${campos.length}**`);
 
   if (campos.length === 0) {
     escribirResumen(`\nNo hay ningún campo con lat/lon cargados — no hay nada para procesar. Revisá la tabla tri_campos.`);
     return;
   }
 
-  let ok = 0;
-  const filas = [`| Campo | Tmax | Tmin | GDU día | Estado |`, `|---|---|---|---|---|`];
+  let ok = 0, totalDias = 0;
+  const filas = [`| Campo | Días cargados | Desde | Hasta | GDU ayer | Estado |`, `|---|---|---|---|---|---|`];
   const errores = [];
 
   for (const campo of campos) {
     try {
+      // 1) último día ya guardado para este campo
+      const ult = await sbFetch(`tri_clima_diario?select=fecha&campo_id=eq.${campo.id}&order=fecha.desc&limit=1`);
+      const ultimoGuardado = ult && ult.length ? ult[0].fecha : null;
+
+      // 2) rango a pedir: desde el día siguiente al último guardado (o hace 90 días si no hay nada),
+      //    pero siempre al menos ayer y anteayer
+      let desde = ultimoGuardado ? sumarDias(ultimoGuardado, 1) : sumarDias(ayer, -MAX_DIAS_ATRAS + 1);
+      const refresco = sumarDias(ayer, -(DIAS_REFRESCO - 1));
+      if (desde > refresco) desde = refresco;
+      const tope = sumarDias(ayer, -MAX_DIAS_ATRAS + 1);
+      if (desde < tope) desde = tope;
+      const pastDays = diasEntre(desde, ayer) + 2;   // +1 por incluir ayer, +1 por el día de hoy (que se descarta)
+
       const url = `https://api.open-meteo.com/v1/forecast` +
         `?latitude=${campo.lat}&longitude=${campo.lon}` +
         `&daily=temperature_2m_max,temperature_2m_min` +
-        `&timezone=auto&past_days=2&forecast_days=1`;
+        `&timezone=America%2FArgentina%2FBuenos_Aires&past_days=${Math.min(pastDays, 92)}&forecast_days=1`;
 
       const res = await fetch(url);
       const bodyText = await res.text();
@@ -112,105 +139,39 @@ async function main() {
         throw new Error(`Respuesta no-JSON de Open-Meteo (status ${res.status}): "${bodyText.slice(0, 150)}"`);
       }
 
-      const idx = (json.daily?.time ?? []).indexOf(fecha);
-      if (idx === -1) throw new Error(`Sin dato de Open-Meteo para ${fecha}`);
+      // 3) solo días cerrados del rango, con temperaturas válidas
+      const t = json.daily?.time ?? [];
+      const rows = [];
+      t.forEach((fecha, i) => {
+        if (fecha < desde || fecha > ayer) return;
+        const tmax = json.daily.temperature_2m_max[i], tmin = json.daily.temperature_2m_min[i];
+        if (tmax == null || tmin == null) return;
+        rows.push({ campo_id: campo.id, fecha, tmax, tmin, gdu_dia: calcularGduDia(tmax, tmin) });
+      });
+      if (!rows.some(r => r.fecha === ayer)) throw new Error(`Sin dato de Open-Meteo para ${ayer}`);
 
-      const tmax = json.daily.temperature_2m_max[idx];
-      const tmin = json.daily.temperature_2m_min[idx];
-      const gduDia = calcularGduDia(tmax, tmin);
-
+      // 4) guardar todo junto (upsert por campo_id + fecha)
       await sbFetch("tri_clima_diario?on_conflict=campo_id,fecha", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates" },
-        body: JSON.stringify({ campo_id: campo.id, fecha, tmax, tmin, gdu_dia: gduDia }),
+        body: JSON.stringify(rows),
       });
 
-      filas.push(`| ${campo.nombre} | ${tmax} | ${tmin} | ${gduDia} | OK |`);
-      ok++;
+      const gduAyer = rows.find(r => r.fecha === ayer).gdu_dia;
+      filas.push(`| ${campo.nombre} | ${rows.length} | ${rows[0].fecha} | ${ayer} | ${gduAyer} | OK |`);
+      ok++; totalDias += rows.length;
     } catch (e) {
-      filas.push(`| ${campo.nombre} | — | — | — | ERROR: ${String(e.message).slice(0, 150)} |`);
+      filas.push(`| ${campo.nombre} | — | — | — | — | ERROR: ${String(e.message).slice(0, 150)} |`);
       errores.push({ campo: campo.nombre, error: e.message });
     }
     await esperar(400); // pausa chica entre pedidos, para no saturar Open-Meteo
   }
 
   escribirResumen(`\n${filas.join("\n")}`);
-  escribirResumen(`\n**${ok}/${campos.length} campos actualizados** para ${fecha}.`);
+  escribirResumen(`\n**${ok}/${campos.length} campos actualizados** (${totalDias} días guardados en total).`);
   if (errores.length > 0) {
     escribirResumen(`Fallaron: ${errores.map((e) => e.campo).join(", ")}`);
     process.exitCode = 1; // marca el run como "failed" en Actions si algo falló
-  }
-
-  // ── Paso 4: recalcular gdu_acumulado en tri_gdu_acumulado ──────────────────
-  // Por cada fila de tri_gdu_acumulado que tenga fecha_siembra_hembra,
-  // suma los GDU diarios de tri_clima_diario del campo correspondiente
-  // desde esa fecha (inclusive) hasta hoy, y actualiza el campo.
-  // Es idempotente: se puede correr N veces sin problema.
-  escribirResumen(`\n## Recálculo de GDU acumulado`);
-  try {
-    // Traer todos los proyectos activos con siembra de hembra registrada
-    const proyectos = await sbFetch(
-      "tri_gdu_acumulado?select=proyecto_id,proyecto,fecha_siembra_hembra" +
-      "&fecha_siembra_hembra=not.is.null"
-    );
-
-    if (!proyectos || proyectos.length === 0) {
-      escribirResumen(`Sin proyectos con siembra de hembra en tri_gdu_acumulado — nada que recalcular.`);
-    } else {
-      // Traer campo_id de cada proyecto
-      const proyIds = proyectos.map((p) => `id=eq.${p.proyecto_id}`).join("&or=");
-      const proyData = await sbFetch(
-        `tri_proyectos?select=id,campo_id&or=(${proyIds})`
-      );
-      const campoMap = {}; // proyecto_id -> campo_id
-      for (const p of proyData) campoMap[p.id] = p.campo_id;
-
-      const filasGdu = [`| Proyecto | Fecha siembra | GDU acumulado |`, `|---|---|---|`];
-      let okGdu = 0;
-
-      for (const p of proyectos) {
-        const campoId = campoMap[p.proyecto_id];
-        if (!campoId) {
-          filasGdu.push(`| ${p.proyecto} | ${p.fecha_siembra_hembra} | sin campo_id |`);
-          continue;
-        }
-
-        // Sumar GDU diarios desde la fecha de siembra (inclusive)
-        // La fórmula GDU empieza a contar desde el día siguiente a la siembra,
-        // pero para ser conservadores sumamos desde la siembra inclusive.
-        const climaProyecto = await sbFetch(
-          `tri_clima_diario?select=gdu_dia` +
-          `&campo_id=eq.${campoId}` +
-          `&fecha=gte.${p.fecha_siembra_hembra}` +
-          `&gdu_dia=not.is.null`
-        );
-
-        const totalGdu = (climaProyecto || []).reduce(
-          (sum, row) => sum + Number(row.gdu_dia),
-          0
-        );
-        const totalRedondeado = Number(totalGdu.toFixed(1));
-
-        // Actualizar tri_gdu_acumulado
-        await sbFetch(
-          `tri_gdu_acumulado?proyecto_id=eq.${p.proyecto_id}`,
-          {
-            method: "PATCH",
-            body: JSON.stringify({ gdu_acumulado: totalRedondeado }),
-          }
-        );
-
-        filasGdu.push(`| ${p.proyecto} | ${p.fecha_siembra_hembra} | ${totalRedondeado} GDU |`);
-        okGdu++;
-        await esperar(100);
-      }
-
-      escribirResumen(filasGdu.join("\n"));
-      escribirResumen(`\n**${okGdu}/${proyectos.length} proyectos actualizados.**`);
-    }
-  } catch (e) {
-    escribirResumen(`**Error en recálculo GDU acumulado:** ${String(e.message).slice(0, 300)}`);
-    // No seteamos exitCode aquí para no ocultar errores del paso de clima
   }
 }
 
