@@ -18,8 +18,11 @@ GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de log
   no guardar con openpyxl (los rompe). Respetar el formato de cada columna (fecha corta = numFmt 14).
 
 ## Dónde está cada dato
-- **Líneas TRI** (híbrido, parentales H/M, campo, grower): tabla privada `ref_lineas_tri`.
-- **Líneas LM**: `lm_proyectos.nombre_linea` (por proyecto) y `lm_familias_planificadas.linea` (por MATID).
+- **Líneas** (privadas, solo operarios; nunca copiarlas a los repos):
+  - TRI (híbrido, parentales H/M, campo, grower): `ref_lineas_tri`.
+  - LM: `ref_lineas_lm` (`matid` null = línea del proyecto). Las columnas de línea de `lm_proyectos`,
+    `lm_familias_planificadas` y `lm_mapa_parcelas` quedan vacías: un trigger pasa la línea a `ref_lineas_lm`.
+  - Qué líneas LM son parentales de qué piloto TRI: vista `ref_cruce_lineas_lm_tri`.
 - **Stock de agroquímicos** (app de manejo agronómico): `chemicals`, `movements` (salida = aplicación,
   `consumo` = dosis × ha, productos de una mezcla con el mismo `grupo_id`), stock en `v_emergencia`.
 - **Clima/GDU TRI**: `tri_clima_diario` (script `clima-diario.js`, completa días faltantes),
