@@ -1,0 +1,43 @@
+# Instrucciones para Claude
+
+Tres apps de producción de semilla de maíz (Parent Seed), mismo proyecto Supabase
+"Manejo Agronomico" (`aljgksevggwtfndqxoiy`), publicadas en GitHub Pages:
+**LM-MAIZ** (líneas LM: app de campo, dashboard, admin), **InstaTRI** (ensayos TRI: evidencias,
+GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de login (mismo dominio).
+
+## Forma de trabajar
+- Responder en español rioplatense, corto y directo. El usuario trabaja desde el celular.
+- Cambios de código: commit en la rama de trabajo → PR → **mergear sin consultar** y avisar.
+- **Los repos son públicos**: nunca subir secretos, nombres de líneas, productores ni datos de ensayos.
+- Antes de tocar permisos o seguridad leer `SEGURIDAD.md` (en LM-MAIZ).
+
+## Archivos que pasa el usuario
+- PDF, Word, PowerPoint: convertir con `markitdown` (lo instala el hook de `.claude/`).
+- Excel: primero listar hojas y columnas; leer solo lo necesario.
+- Para editar un .xlsx con gráficos, tablas dinámicas o comentarios: modificar el XML de la hoja,
+  no guardar con openpyxl (los rompe). Respetar el formato de cada columna (fecha corta = numFmt 14).
+
+## Dónde está cada dato
+- **Líneas TRI** (híbrido, parentales H/M, campo, grower): tabla privada `ref_lineas_tri`.
+- **Líneas LM**: `lm_proyectos.nombre_linea` (por proyecto) y `lm_familias_planificadas.linea` (por MATID).
+- **Stock de agroquímicos** (app de manejo agronómico): `chemicals`, `movements` (salida = aplicación,
+  `consumo` = dosis × ha, productos de una mezcla con el mismo `grupo_id`), stock en `v_emergencia`.
+- **Clima/GDU TRI**: `tri_clima_diario` (script `clima-diario.js`, completa días faltantes),
+  vistas `tri_gdu_acumulado`, `tri_split_real`, `tri_proyeccion`. Lotes: `tri_lotes`.
+
+## Criterios acordados
+- **GDU**: se cuenta desde el día de siembra de la hembra (incluido). Split real = GDU de
+  [siembra H, siembra M). Detalle en `InstaTRI/supabase/CRITERIO_GDU.md`.
+- **Fecha de siembra real** = primera siembra del lote (si el split es negativo, la del M1).
+- **Sublotes** (ej. ITR034-A / ITR034-B): cada uno con sus fechas y su polígono (`tri_lotes.proyecto` = "ITR034-A").
+- **Protección de cultivos (LM)**: un registro por producto con `dosis` + `unidad`; los de una misma
+  mezcla comparten `aplicacion_id` y se muestran como una sola fila.
+- **Lluvias (LM)**: una fila por proyecto sembrado a esa fecha, mismo valor para todos; si hay dos el
+  mismo día en un proyecto, dejar una con el promedio. Responsable = quien carga.
+- **Polinización LM**: controlada con bolsas, planta por planta. Familia = MATID; cada surco = 25 plantas
+  (1 fila de `lm_familias_planificadas` = 1 surco/sobre). Polinizadas = total de la familia, no por día.
+- Fungicidas: usar solo productos con el cultivo en el marbete (Miravis Duo NO tiene maíz).
+
+## Pendientes conocidos
+- Polígonos faltantes en InstaTRI: ITR008, ITR010, ITR034-A, ITR034-B.
+- Miravis Duo: el usuario va a corroborar stock antes de darlo de alta.
