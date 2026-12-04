@@ -1719,7 +1719,7 @@ const SAT = (() => {
       const { data: pr, error: e2 } = await sb.from("tri_proyeccion").select("proyecto,siembra,flor_est");
       if (e2) throw e2;
       S.proy = {}; (pr || []).forEach(r => { S.proy[r.proyecto] = { siembra: r.siembra ? String(r.siembra).slice(0, 10) : null, flor_est: r.flor_est ? String(r.flor_est).slice(0, 10) : null }; });
-      S.rows = rows;
+      S.rows = rows.filter(r => { const si = sieDe(r.proyecto); return !si || r.fecha >= si; }); // antes de la siembra = suelo
     } catch (e) {
       console.error(e);
       host.innerHTML = `<div class="empty" style="padding:30px 0;text-align:center;">No se pudieron leer los datos satelitales.</div>`;
@@ -2357,7 +2357,7 @@ async function cargarNdviFicha(p){
   const lote = loteDeProyecto(p);
   if (!lote){ box.innerHTML = ""; return; }
   box.innerHTML = `<div class="ficha-titulo">NDVI satelital</div><div class="empty" style="padding:10px 0;">Cargando…</div>`;
-  const { data, error } = await sb.from("tri_ndvi").select("fecha,ndvi_media,ndvi_p10,ndvi_p90,pct_valido")
+  let { data, error } = await sb.from("tri_ndvi").select("fecha,ndvi_media,ndvi_p10,ndvi_p90,pct_valido")
     .eq("proyecto", lote.proyecto).gte("pct_valido", NDVI_MIN_VISIBLE).order("fecha");
   if ($("ficha-ndvi") !== box) return;
   if (error || !data || !data.length){
@@ -2366,6 +2366,8 @@ async function cargarNdviFicha(p){
   }
   const evH = evidenciasDe(p.id, "Siembra Hembra")[0];
   const sie = evH && evH.fecha ? String(evH.fecha).slice(0, 10) : null;
+  if (sie) data = data.filter(d => d.fecha >= sie);
+  if (!data.length){ box.innerHTML = `<div class="ficha-titulo">NDVI satelital</div><div class="empty" style="padding:10px 0;">Todavía no hay imágenes sin nubes de este lote.</div>`; return; }
   const ult = data[data.length - 1];
   box.innerHTML = `<div class="ficha-titulo">NDVI satelital</div>
     <div style="font-size:13px;color:var(--text-dim);font-weight:600;margin:-4px 0 8px;">Último: <b style="color:var(--text)">${Number(ult.ndvi_media).toFixed(2)}</b> el ${fmtDate(ult.fecha)} · Sentinel-2, 10 m · franja = 10% más bajo a 10% más alto del lote</div>
