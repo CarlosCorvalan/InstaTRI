@@ -1978,6 +1978,7 @@ async function abrirFicha(proyectoId){
     ${htmlSplitReal(p)}
     ${htmlAvanceCiclo(p, est)}
     ${htmlFenologia(est.gduAcumCrudo, false)}
+    <div id="ficha-ndvi"></div>
     <div class="ficha-titulo">Fotos (${fotos.length})</div>
     ${fotos.length === 0
       ? `<div class="empty" style="padding:18px 0;">Todavía no hay fotos cargadas para este proyecto.</div>`
@@ -1995,6 +1996,92 @@ async function abrirFicha(proyectoId){
     el.addEventListener("click", () => abrirLightbox(el.getAttribute("data-ev"), proyectoPorId, etapaPorId));
   });
   $("ficha-modal").classList.remove("hidden");
+  cargarNdviFicha(p);
+}
+
+// ---------- NDVI satelital (Sentinel-2, tabla tri_ndvi, función ndvi-tri) ----------
+// Solo fechas con al menos 60% del lote visible (sin nubes ni sombras).
+const NDVI_MIN_VISIBLE = 60;
+async function cargarNdviFicha(p){
+  const box = $("ficha-ndvi"); if (!box) return;
+  const lote = loteDeProyecto(p);
+  if (!lote){ box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="ficha-titulo">NDVI satelital</div><div class="empty" style="padding:10px 0;">Cargando…</div>`;
+  const { data, error } = await sb.from("tri_ndvi").select("fecha,ndvi_media,ndvi_p10,ndvi_p90,pct_valido")
+    .eq("proyecto", lote.proyecto).gte("pct_valido", NDVI_MIN_VISIBLE).order("fecha");
+  if ($("ficha-ndvi") !== box) return;
+  if (error || !data || !data.length){
+    box.innerHTML = `<div class="ficha-titulo">NDVI satelital</div><div class="empty" style="padding:10px 0;">${error ? "No se pudo leer el NDVI." : "Todavía no hay imágenes sin nubes de este lote."}</div>`;
+    return;
+  }
+  const evH = evidenciasDe(p.id, "Siembra Hembra")[0];
+  const sie = evH && evH.fecha ? String(evH.fecha).slice(0, 10) : null;
+  const ult = data[data.length - 1];
+  box.innerHTML = `<div class="ficha-titulo">NDVI satelital</div>
+    <div style="font-size:13px;color:var(--text-dim);font-weight:600;margin:-4px 0 8px;">Último: <b style="color:var(--text)">${Number(ult.ndvi_media).toFixed(2)}</b> el ${fmtDate(ult.fecha)} · Sentinel-2, 10 m · franja = 10% más bajo a 10% más alto del lote</div>
+    <div id="ndvi-graf" style="width:100%;overflow-x:auto;"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+      <select id="ndvi-fecha" aria-label="Fecha de la imagen" style="font:inherit;font-size:13.5px;font-weight:700;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-alt);color:var(--text);">${data.slice().reverse().map(d => `<option value="${d.fecha}">${fmtDate(d.fecha)} · ${Number(d.ndvi_media).toFixed(2)}</option>`).join("")}</select>
+      <button id="ndvi-ver" type="button" style="font:inherit;font-size:13.5px;font-weight:800;padding:10px 14px;border-radius:10px;border:0;background:var(--green);color:#fff;cursor:pointer;">🛰️ Ver mapa NDVI</button>
+    </div>
+    <div id="ndvi-img" style="margin-top:10px;"></div>`;
+  ndviGrafico($("ndvi-graf"), data, sie);
+  $("ndvi-ver").addEventListener("click", () => ndviImagen(lote.proyecto, $("ndvi-fecha").value));
+}
+function ndviGrafico(box, D, siembra){
+  const NS = "http://www.w3.org/2000/svg";
+  const S = (t, a = {}, par) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (par) par.appendChild(e); return e; };
+  const t = f => new Date(f + "T00:00:00").getTime();
+  const w = Math.max(box.clientWidth || 320, 300), h = 200, L = 34, R = 12, T = 12, B = 28;
+  const t0 = Math.min(siembra ? t(siembra) : Infinity, t(D[0].fecha)), t1 = Math.max(t(D[D.length - 1].fecha), t0 + 864e5 * 30);
+  const x = f => L + (w - L - R) * (t(f) - t0) / (t1 - t0);
+  const y = v => T + (h - T - B) * (1 - Math.max(0, Math.min(1, v)));
+  const svg = S("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img", "aria-label": "Evolución del NDVI del lote" }, box);
+  [0, .2, .4, .6, .8, 1].forEach(v => {
+    S("line", { x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: "#E3EADB", "stroke-dasharray": "4 4" }, svg);
+    S("text", { x: L - 6, y: y(v) + 4, "font-size": 11, "font-weight": 700, "text-anchor": "end", fill: "#93A186" }, svg).textContent = v.toFixed(1);
+  });
+  // marcas de mes
+  const d0 = new Date(t0); d0.setDate(1); d0.setMonth(d0.getMonth() + 1);
+  const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  for (let d = d0; d.getTime() <= t1; d.setMonth(d.getMonth() + 1)){
+    const xx = L + (w - L - R) * (d.getTime() - t0) / (t1 - t0);
+    S("text", { x: xx, y: h - 8, "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: "#93A186" }, svg).textContent = MES[d.getMonth()];
+  }
+  if (siembra){
+    S("line", { x1: x(siembra), x2: x(siembra), y1: T, y2: h - B, stroke: "#B9852F", "stroke-width": 1.5, "stroke-dasharray": "3 3" }, svg);
+    S("text", { x: x(siembra) + 4, y: T + 10, "font-size": 10.5, "font-weight": 700, fill: "#B9852F" }, svg).textContent = "siembra H";
+  }
+  const banda = D.filter(d => d.ndvi_p10 != null && d.ndvi_p90 != null);
+  if (banda.length > 1){
+    const pts = banda.map(d => `${x(d.fecha)},${y(Number(d.ndvi_p90))}`).concat(banda.slice().reverse().map(d => `${x(d.fecha)},${y(Number(d.ndvi_p10))}`));
+    S("polygon", { points: pts.join(" "), fill: "#4C9A3C", "fill-opacity": .16 }, svg);
+  }
+  S("polyline", { points: D.map(d => `${x(d.fecha)},${y(Number(d.ndvi_media))}`).join(" "), fill: "none", stroke: "#2F7A2A", "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
+  D.forEach(d => {
+    const c = S("circle", { cx: x(d.fecha), cy: y(Number(d.ndvi_media)), r: 4, fill: "#fff", stroke: "#2F7A2A", "stroke-width": 2 }, svg);
+    S("title", {}, c).textContent = `${fmtDate(d.fecha)}: NDVI ${Number(d.ndvi_media).toFixed(2)} (${Math.round(d.pct_valido)}% del lote visible)`;
+  });
+}
+async function ndviImagen(proyecto, fecha){
+  const box = $("ndvi-img"); if (!box || !fecha) return;
+  box.innerHTML = `<div class="empty" style="padding:10px 0;">Pidiendo la imagen a Copernicus…</div>`;
+  try {
+    const { data, error } = await sb.functions.invoke("ndvi-tri", { body: { accion: "imagen", proyecto, fecha } });
+    if (error || !(data instanceof Blob)) throw (error || new Error("respuesta inválida"));
+    const url = URL.createObjectURL(data);
+    box.innerHTML = `<div style="background:#1A2317;border-radius:12px;padding:10px;text-align:center;">
+        <img src="${url}" alt="Mapa NDVI del lote" style="max-width:100%;max-height:420px;image-rendering:pixelated;">
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;font-weight:700;color:var(--text-dim);">
+        <span>0,2</span><span style="flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#d6302a,#f56e42,#ffe08c,#d9f08c,#8ccf66,#1a994f,#00693a);"></span><span>0,9</span>
+        <span style="display:inline-block;width:12px;height:10px;background:#bfbfbf;border-radius:2px;margin-left:6px;"></span><span>nube</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">Cada cuadrado es un píxel de 10 × 10 m. Norte arriba.</div>`;
+  } catch (e) {
+    console.error(e);
+    box.innerHTML = `<div class="empty" style="padding:10px 0;">No se pudo traer la imagen (${escT(String(e.message || e))}).</div>`;
+  }
 }
 function cerrarFicha(){ $("ficha-modal").classList.add("hidden"); }
 
