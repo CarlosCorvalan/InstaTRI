@@ -3,6 +3,8 @@
 //  accion "imagen": devuelve un PNG del lote en una fecha ({indice: ndvi|ndre|ndmi}, {formato:"base64"} opcional).
 // Acceso: operarios (JWT) o la corrida automática (x-ndvi-token guardado en Vault).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import * as turfBuffer from "npm:@turf/buffer@7.1.0";
+const buffer: any = (turfBuffer as any).buffer || (turfBuffer as any).default;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -93,7 +95,17 @@ function pixelesEsperados(geom: any): number {
   return Math.max(1, area / pix);
 }
 
-async function statsLote(geom: any, desde: string, hasta: string) {
+// Los números se calculan sin los 10 m del borde (cabecera, camino, alambrado). Si el lote es muy chico, se usa entero.
+function sinBorde(geom: any): any {
+  try {
+    const b: any = buffer({ type: "Feature", properties: {}, geometry: geom } as any, -10, { units: "meters" });
+    if (b?.geometry && pixelesEsperados(b.geometry) >= 4) return b.geometry;
+  } catch (_) { /* usa el polígono entero */ }
+  return geom;
+}
+
+async function statsLote(geomLote: any, desde: string, hasta: string) {
+  const geom = sinBorde(geomLote);
   const esperados = pixelesEsperados(geom);
   const body = {
     input: {
@@ -199,7 +211,7 @@ async function imagen(proyecto: string, fecha: string, indice: string, b64: bool
   const altoM = (bb[3] - bb[1]) * 110540;
   // res m por píxel de salida (por defecto 2: la imagen es de 10 m y se ve en bloques reales), máximo 1024
   const esc = Math.min(1, 1024 / Math.max(anchoM / res, altoM / res));
-  const w = Math.max(16, Math.round((anchoM / res) * esc)), h = Math.max(16, Math.round((altoM / res) * esc));
+  const w = Math.max(4, Math.round((anchoM / res) * esc)), h = Math.max(4, Math.round((altoM / res) * esc));
   const body = {
     input: {
       bounds: entorno
