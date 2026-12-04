@@ -490,7 +490,8 @@
     <button class="navbtn" id="nav-proyeccion" aria-label="Proyección de cosecha" title="Proyección de cosecha">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8"/><path d="M8 12h12"/><path d="M6 18h9"/><circle cx="17" cy="6" r="1.6" fill="#fff"/><circle cx="9" cy="18" r="0"/></svg>
     </button>
-    <button class="navbtn" id="nav-aislamiento" aria-label="Aislamiento por GDU" title="Aislamiento por GDU">
+    <!-- Aislamiento por GDU (vecinos): oculto, ya está todo sembrado. Para volver a mostrarlo, sacar el hidden. -->
+    <button hidden class="navbtn" id="nav-aislamiento" aria-label="Aislamiento por GDU" title="Aislamiento por GDU">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5"/><circle cx="16" cy="12" r="5" stroke-dasharray="2.5 3"/></svg>
     </button>
     <div style="width:28px;height:1px;background:rgba(255,255,255,.18);margin:8px 0;"></div>
@@ -1630,7 +1631,7 @@ showView(
   location.hash === "#clima" ? "clima" :
   location.hash === "#pronostico" ? "pronostico" :
   location.hash === "#proyeccion" ? "proyeccion" :
-  location.hash === "#aislamiento" ? "aislamiento" : "dashboard"
+  "dashboard"
 );
 
 // ---------- data ----------
@@ -2266,9 +2267,21 @@ function renderGraficos(iniciadas){
         <div><i style="background:#A9BB9C"></i><span>Abiertos</span><b>${ab}</b></div>
       </div>
       <div class="minis">${minis}</div>
+    </div>
+    <div class="card chart-card">
+      <div class="gm-head">
+        <div><h3>Avance de GDU · hembra y machos</h3><div class="sub">GDU acumulados de cada siembra hasta hoy. La línea de aislamiento marca cuándo el macho habilita sembrar los lotes aislados.</div></div>
+        <div class="gm-ctl">
+          <div class="gm-isobox"><label for="gm-thr">Aislamiento</label><div class="gm-step"><button type="button" id="gm-dn" aria-label="Bajar 10 GDU">−</button><input id="gm-thr" type="number" inputmode="numeric" min="50" max="1200" step="10" value="${GM.thr}"><button type="button" id="gm-up" aria-label="Subir 10 GDU">+</button></div></div>
+          <div class="gm-tabs" id="gm-esc" role="group" aria-label="Escala"><button type="button" data-e="z" aria-pressed="${GM.esc === "z"}">Zoom aislamiento</button><button type="button" data-e="f" aria-pressed="${GM.esc === "f"}">Hasta floración</button></div>
+        </div>
+      </div>
+      <div class="gm-sum" id="gm-sum"></div>
+      <div class="gm-leg"><span><i class="gm-sw" style="background:#4C9A3C"></i>Hembra</span><span><i class="gm-sw" style="background:#2A78D6"></i>Macho 1</span><span><i class="gm-sw" style="background:repeating-linear-gradient(135deg,#2A78D6 0 2px,#DCE9FA 2px 5px);box-shadow:inset 0 0 0 1px #2A78D6"></i>Macho 2</span><span><i class="gm-sw" style="background:#1F3D1A;height:4px;width:20px;border-radius:2px"></i>GDU a floración</span><span><i class="gm-sw" style="height:0;width:16px;border-top:2px dashed #C77A1F;border-radius:0"></i><b id="gm-leg-iso"></b></span></div>
+      <div class="gm-plot"><div id="gm-cv"></div></div>
+      <div class="chart-tip" id="gdu-tip"></div>
     </div>`;
-  // (sacado: gráfico "Avance de GDU · aislamiento" — ya está todo sembrado)
-
+  gmInit(iniciadas);
 }
 
 async function renderDashboard(){
