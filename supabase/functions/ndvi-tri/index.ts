@@ -1,6 +1,6 @@
-// ndvi-tri: NDVI Sentinel-2 (Copernicus Data Space) por lote TRI.
-//  accion "actualizar": guarda en tri_ndvi el NDVI de cada lote desde la siembra (o desde el último dato).
-//  accion "imagen": devuelve un PNG del NDVI del lote en una fecha.
+// ndvi-tri: índices Sentinel-2 (NDVI, NDRE, NDMI) por lote TRI vía Copernicus Data Space.
+//  accion "actualizar": guarda en tri_ndvi los índices de cada lote desde la siembra (o desde el último dato).
+//  accion "imagen": devuelve un PNG del lote en una fecha ({indice: ndvi|ndre|ndmi}, {formato:"base64"} opcional).
 // Acceso: operarios (JWT) o la corrida automática (x-ndvi-token guardado en Vault).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -49,17 +49,27 @@ async function tokenSH(): Promise<string> {
   return shToken.v;
 }
 
+// Índices: NDVI (vigor, B08/B04 10 m), NDRE (clorofila, B8A/B05 20 m), NDMI (agua en hoja, B8A/B11 20 m).
 // Píxeles válidos: vegetación (4) y suelo desnudo (5) según la clasificación de escena (SCL); descarta nubes y sombras.
 const EVAL_STATS = `//VERSION=3
-function setup(){return{input:[{bands:["B04","B08","SCL","dataMask"]}],output:[{id:"ndvi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]}}
-function evaluatePixel(s){var ok=(s.SCL==4||s.SCL==5)?1:0;var d=s.B08+s.B04;var n=d>0?(s.B08-s.B04)/d:0;return{ndvi:[n],dataMask:[s.dataMask*ok]}}`;
+function setup(){return{input:[{bands:["B04","B05","B08","B8A","B11","SCL","dataMask"]}],output:[{id:"ndvi",bands:1,sampleType:"FLOAT32"},{id:"ndre",bands:1,sampleType:"FLOAT32"},{id:"ndmi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]}}
+function nd(a,b){var d=a+b;return d>0?(a-b)/d:0}
+function evaluatePixel(s){var ok=(s.SCL==4||s.SCL==5)?1:0;return{ndvi:[nd(s.B08,s.B04)],ndre:[nd(s.B8A,s.B05)],ndmi:[nd(s.B8A,s.B11)],dataMask:[s.dataMask*ok]}}`;
 
-const EVAL_IMG = `//VERSION=3
-function setup(){return{input:[{bands:["B04","B08","SCL","dataMask"]}],output:{bands:4}}}
-var ramp=[[0.0,[0.65,0.0,0.15]],[0.2,[0.84,0.19,0.15]],[0.35,[0.96,0.43,0.26]],[0.5,[1.0,0.88,0.55]],[0.6,[0.85,0.94,0.55]],[0.7,[0.55,0.81,0.4]],[0.8,[0.1,0.6,0.31]],[0.9,[0.0,0.41,0.22]]];
-var viz=new ColorRampVisualizer(ramp);
-function evaluatePixel(s){var d=s.B08+s.B04;var n=d>0?(s.B08-s.B04)/d:0;var nube=(s.SCL==3||s.SCL==8||s.SCL==9||s.SCL==10)?1:0;
-if(nube)return[0.75,0.75,0.75,s.dataMask];var c=viz.process(n);return[c[0],c[1],c[2],s.dataMask]}`;
+const RAMPAS: Record<string, string> = {
+  ndvi: "[[0.2,[0.78,0.16,0.16]],[0.35,[0.89,0.42,0.18]],[0.5,[0.92,0.66,0.23]],[0.6,[0.9,0.8,0.29]],[0.7,[0.64,0.8,0.33]],[0.8,[0.3,0.69,0.31]],[0.9,[0.11,0.5,0.23]]]",
+  ndre: "[[0.1,[0.62,0.09,0.31]],[0.18,[0.79,0.23,0.47]],[0.26,[0.89,0.54,0.65]],[0.33,[0.91,0.81,0.54]],[0.4,[0.66,0.82,0.41]],[0.48,[0.3,0.69,0.31]],[0.58,[0.11,0.5,0.23]]]",
+  ndmi: "[[-0.2,[0.78,0.16,0.16]],[-0.05,[0.91,0.41,0.18]],[0.05,[0.93,0.66,0.23]],[0.15,[0.9,0.78,0.29]],[0.25,[0.36,0.78,0.72]],[0.35,[0.16,0.61,0.84]],[0.5,[0.12,0.37,0.79]]]",
+};
+const FORMULA: Record<string, string> = {
+  ndvi: "nd(s.B08,s.B04)", ndre: "nd(s.B8A,s.B05)", ndmi: "nd(s.B8A,s.B11)",
+};
+const evalImg = (ind: string) => `//VERSION=3
+function setup(){return{input:[{bands:["B04","B05","B08","B8A","B11","SCL","dataMask"]}],output:{bands:4}}}
+function nd(a,b){var d=a+b;return d>0?(a-b)/d:0}
+var viz=new ColorRampVisualizer(${RAMPAS[ind]});
+function evaluatePixel(s){var nube=(s.SCL==3||s.SCL==8||s.SCL==9||s.SCL==10)?1:0;
+if(nube)return[0.75,0.75,0.75,s.dataMask];var c=viz.process(${FORMULA[ind]});return[c[0],c[1],c[2],s.dataMask]}`;
 
 function bboxDe(geom: any): number[] {
   const pts: number[][] = geom.type === "MultiPolygon" ? geom.coordinates.flat(2) : geom.coordinates.flat(1);
@@ -96,7 +106,7 @@ async function statsLote(geom: any, desde: string, hasta: string) {
       evalscript: EVAL_STATS,
       resx: 0.0001, resy: 0.0001,
     },
-    calculations: { ndvi: { statistics: { default: { percentiles: { k: [10, 50, 90] } } } } },
+    calculations: { default: { statistics: { default: { percentiles: { k: [10, 50, 90] } } } } },
   };
   const r = await fetch(SH + "/api/v1/statistics", {
     method: "POST",
@@ -111,13 +121,14 @@ async function statsLote(geom: any, desde: string, hasta: string) {
     if (!st || !st.sampleCount) continue;
     const validos = st.sampleCount - (st.noDataCount || 0);
     if (validos <= 0 || st.mean == null || Number.isNaN(st.mean)) continue;
-    const p = st.percentiles || {};
     const r3 = (x: any) => (x == null || Number.isNaN(Number(x)) ? null : Math.round(Number(x) * 1000) / 1000);
-    filas.push({
-      fecha: d.interval.from.slice(0, 10),
-      ndvi_media: r3(st.mean), ndvi_p10: r3(p["10.0"]), ndvi_p50: r3(p["50.0"]), ndvi_p90: r3(p["90.0"]),
-      pct_valido: Math.min(100, Math.round((validos / esperados) * 100)),
-    });
+    const fila: any = { fecha: d.interval.from.slice(0, 10), pct_valido: Math.min(100, Math.round((validos / esperados) * 100)) };
+    for (const ind of ["ndvi", "ndre", "ndmi"]) {
+      const s2 = d?.outputs?.[ind]?.bands?.B0?.stats;
+      const p = s2?.percentiles || {};
+      fila[ind + "_media"] = r3(s2?.mean); fila[ind + "_p10"] = r3(p["10.0"]); fila[ind + "_p50"] = r3(p["50.0"]); fila[ind + "_p90"] = r3(p["90.0"]);
+    }
+    filas.push(fila);
   }
   return filas;
 }
@@ -163,23 +174,41 @@ async function actualizar(soloProyecto?: string, desdeForzado?: string) {
   return resumen;
 }
 
-async function imagen(proyecto: string, fecha: string) {
+// entorno=true: encuadra el lote y los lotes TRI vecinos (centro a menos de 1,5 km), sin recortar,
+// y devuelve los polígonos para dibujarlos encima.
+async function imagen(proyecto: string, fecha: string, indice: string, b64: boolean, entorno = false, res = 2) {
   const { data: l } = await svc.from("tri_lotes").select("geom").eq("proyecto", proyecto).maybeSingle();
   if (!l?.geom) return json({ error: "Lote sin polígono" }, 404);
-  const bb = bboxDe(l.geom);
+  let bb = bboxDe(l.geom);
+  let vecinos: any[] = [{ proyecto, geom: l.geom }];
+  if (entorno) {
+    const { data: todos } = await svc.from("tri_lotes").select("proyecto, geom").not("geom", "is", null);
+    const c = [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2];
+    vecinos = (todos || []).filter((t: any) => {
+      const b2 = bboxDe(t.geom);
+      const dx = ((b2[0] + b2[2]) / 2 - c[0]) * 111320 * Math.cos((c[1] * Math.PI) / 180);
+      const dy = ((b2[1] + b2[3]) / 2 - c[1]) * 110540;
+      return Math.hypot(dx, dy) < 1500;
+    });
+    const bbs = vecinos.map((v) => bboxDe(v.geom));
+    const m = 0.0006; // ~60 m de margen
+    bb = [Math.min(...bbs.map((b) => b[0])) - m, Math.min(...bbs.map((b) => b[1])) - m, Math.max(...bbs.map((b) => b[2])) + m, Math.max(...bbs.map((b) => b[3])) + m];
+  }
   const latMed = (bb[1] + bb[3]) / 2;
   const anchoM = (bb[2] - bb[0]) * 111320 * Math.cos((latMed * Math.PI) / 180);
   const altoM = (bb[3] - bb[1]) * 110540;
-  // 2 m por píxel de salida (la imagen es de 10 m, se ve en bloques reales), máximo 1024
-  const esc = Math.min(1, 1024 / Math.max(anchoM / 2, altoM / 2));
-  const w = Math.max(32, Math.round((anchoM / 2) * esc)), h = Math.max(32, Math.round((altoM / 2) * esc));
+  // res m por píxel de salida (por defecto 2: la imagen es de 10 m y se ve en bloques reales), máximo 1024
+  const esc = Math.min(1, 1024 / Math.max(anchoM / res, altoM / res));
+  const w = Math.max(16, Math.round((anchoM / res) * esc)), h = Math.max(16, Math.round((altoM / res) * esc));
   const body = {
     input: {
-      bounds: { geometry: l.geom, properties: { crs: "http://www.opengis.net/def/crs/OGC/1.3/CRS84" } },
+      bounds: entorno
+        ? { bbox: bb, properties: { crs: "http://www.opengis.net/def/crs/OGC/1.3/CRS84" } }
+        : { geometry: l.geom, properties: { crs: "http://www.opengis.net/def/crs/OGC/1.3/CRS84" } },
       data: [{ type: "sentinel-2-l2a", dataFilter: { timeRange: { from: fecha + "T00:00:00Z", to: fecha + "T23:59:59Z" } }, processing: { upsampling: "NEAREST" } }],
     },
     output: { width: w, height: h, responses: [{ identifier: "default", format: { type: "image/png" } }] },
-    evalscript: EVAL_IMG,
+    evalscript: evalImg(indice),
   };
   const r = await fetch(SH + "/api/v1/process", {
     method: "POST",
@@ -187,7 +216,13 @@ async function imagen(proyecto: string, fecha: string) {
     body: JSON.stringify(body),
   });
   if (!r.ok) return json({ error: "Process " + r.status + ": " + (await r.text()).slice(0, 300) }, 502);
-  return new Response(await r.arrayBuffer(), {
+  const buf = await r.arrayBuffer();
+  if (b64) {
+    let bin = ""; const u8 = new Uint8Array(buf);
+    for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+    return json({ png: btoa(bin), bbox: bb, lotes: vecinos.map((v) => ({ proyecto: v.proyecto, geom: v.geom })) });
+  }
+  return new Response(buf, {
     headers: { ...CORS, "Content-Type": "image/png", "Cache-Control": "private, max-age=86400", "X-Bbox": bb.join(",") },
   });
 }
@@ -201,7 +236,9 @@ Deno.serve(async (req) => {
     const proyOk = (s: any) => typeof s === "string" && /^[A-Za-z0-9-]{1,20}$/.test(s);
     if (b.accion === "imagen") {
       if (!proyOk(b.proyecto) || !fechaOk(b.fecha)) return json({ error: "Faltan proyecto/fecha" }, 400);
-      return await imagen(b.proyecto, b.fecha);
+      const ind = ["ndvi", "ndre", "ndmi"].includes(b.indice) ? b.indice : "ndvi";
+      const res = Math.min(20, Math.max(2, Number(b.res) || 2));
+      return await imagen(b.proyecto, b.fecha, ind, b.formato === "base64", b.entorno === true, res);
     }
     if (b.accion === "actualizar") {
       const res = await actualizar(proyOk(b.proyecto) ? b.proyecto : undefined, fechaOk(b.desde) ? b.desde : undefined);
