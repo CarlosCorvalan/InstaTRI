@@ -2254,21 +2254,43 @@ const ETAPAS_GDU = [
   { min: 140, label: "V1 — primera hoja desplegada", icon: _svgFeno(`<path d="M14 15 L14 4.5" stroke="#4C9A3C" stroke-width="2.1" stroke-linecap="round"/><path d="M14 9 Q8.3 7 7.3 1 Q13 2.3 14 9Z" fill="#6EBF54"/>`, false) },
   { min: 180, label: "V2 — segunda hoja",          icon: _svgFeno(`<path d="M14 15 L14 3.5" stroke="#4C9A3C" stroke-width="2.1" stroke-linecap="round"/><path d="M14 9 Q8.3 7 7.3 1 Q13 2.3 14 9Z" fill="#6EBF54"/><path d="M14 6 Q19.7 4.7 21 -0.3 Q15 0.2 14 6Z" fill="#8FCF78"/>`, false) },
 ];
-function etapaPorGdu(gdu){
+// Después de V2: una hoja nueva cada ~47 GDU hasta la panoja; VT, R1 (floración = gdu_objetivo del lote)
+// y estados reproductivos repartidos hasta la madurez (gdu_total_cosecha).
+const GDU_POR_HOJA = 47;
+const ICONO_PLANTA = ETAPAS_GDU[ETAPAS_GDU.length - 1].icon;
+const NOTA_HOJA = n => n === 6 ? "punto de crecimiento sobre el suelo" : n >= 7 && n <= 10 ? "crecimiento rápido, se define el nº de hileras" : n >= 11 ? "se define el largo de la espiga" : "";
+function etapaPorGdu(gdu, p){
   let actual = ETAPAS_GDU[0];
   for (const e of ETAPAS_GDU){ if (gdu >= e.min) actual = e; else break; }
-  return actual;
+  const ult = ETAPAS_GDU[ETAPAS_GDU.length - 1];
+  if (actual !== ult) return actual;
+  const flor = p && p.gdu_objetivo ? Number(p.gdu_objetivo) : null;
+  const tot = p && p.gdu_total_cosecha ? Number(p.gdu_total_cosecha) : null;
+  if (flor && gdu >= flor){
+    if (tot && tot > flor){
+      const f = (gdu - flor) / (tot - flor);
+      const R = [[0, "R1 — floración (estigmas)"], [.15, "R2 — grano en ampolla"], [.3, "R3 — grano lechoso"], [.45, "R4 — grano pastoso"], [.65, "R5 — grano dentado"], [1, "R6 — madurez fisiológica"]];
+      let lab = R[0][1]; for (const [k, l] of R) if (f >= k) lab = l;
+      return { label: lab, icon: ICONO_PLANTA };
+    }
+    return { label: "R1 — floración (estigmas)", icon: ICONO_PLANTA };
+  }
+  if (flor && gdu >= flor - 60) return { label: "VT — panojamiento", icon: ICONO_PLANTA };
+  const n = 2 + Math.floor((gdu - ult.min) / GDU_POR_HOJA);
+  if (n <= 2) return actual;
+  const nota = NOTA_HOJA(n);
+  return { label: `V${n} — ${n} hojas`, sub: nota, icon: ICONO_PLANTA };
 }
-function htmlFenologia(gduAcum, compacto){
+function htmlFenologia(gduAcum, compacto, p){
   if (gduAcum == null) return "";
-  const et = etapaPorGdu(gduAcum);
+  const et = etapaPorGdu(gduAcum, p);
   const pad = compacto ? "10px 14px" : "14px 16px";
   return `
     <div style="display:flex;align-items:center;gap:14px;background:var(--bg-alt);border-radius:14px;padding:${pad};margin-top:12px;">
       ${et.icon}
       <div style="min-width:0;">
         <div style="font-size:${compacto ? "15px" : "16px"};font-weight:800;color:var(--text);line-height:1.25;">${et.label}</div>
-        <div class="mono" style="font-size:13px;font-weight:600;color:var(--text-faint);margin-top:2px;">${Math.round(gduAcum)} GDU acumulado</div>
+        <div class="mono" style="font-size:13px;font-weight:600;color:var(--text-faint);margin-top:2px;">${Math.round(gduAcum)} GDU acumulado${et.sub ? ` · ${et.sub}` : ""}</div>
       </div>
     </div>`;
 }
@@ -2327,7 +2349,7 @@ async function abrirFicha(proyectoId){
     </div>
     ${htmlSplitReal(p)}
     ${htmlAvanceCiclo(p, est)}
-    ${htmlFenologia(est.gduAcumCrudo, false)}
+    ${htmlFenologia(est.gduAcumCrudo, false, p)}
     <div id="ficha-ndvi"></div>
     <div class="ficha-titulo">Fotos (${fotos.length})</div>
     ${fotos.length === 0
@@ -2673,7 +2695,7 @@ async function renderDashboard(){
           ${htmlFilaSplit("Macho 2", est.m2, p.male)}
         </div>
         ${htmlAvanceCiclo(p, est)}
-        ${htmlFenologia(est.gduAcumCrudo, true)}
+        ${htmlFenologia(est.gduAcumCrudo, true, p)}
       </div>`;
   };
 
