@@ -12,7 +12,7 @@
 - **Tablas**: `tri_calidad_cargas` (fecha y hora, archivo, filas, columnas, quién) y `tri_calidad`
   (proyecto, fecha, `datos` jsonb). Lectura: logueados menos invitado. Migración en `supabase/migrations/`.
 - **Pantalla**: mismo diseño que los paneles HTML del Power BI (mismos colores, CSS y animaciones, dentro de un
-  Shadow DOM). Páginas Portada, Avance (por grower), Visitas, Detalle (ficha, semáforos, curva de coincidencia,
+  Shadow DOM). Páginas Avance (une Portada y Avance; por grower), Visitas, Detalle (ficha, semáforos, curva de coincidencia,
   secuencia y visitas) y Alarmas (hoy / 7 días / campaña). Barra lateral en compu, pestañas en celular.
   Filtros campo / grower / proyecto y última actualización (fecha y hora). Sin FRA ni Entrega.
 

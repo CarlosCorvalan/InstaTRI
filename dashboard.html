@@ -1947,7 +1947,7 @@ const CAL = (() => {
   // Se guarda la fila cruda y acá se calculan los semáforos con las mismas reglas que el Power BI de Field Quality.
   const EXCELJS = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
   const EXCELJS_SRI = "sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz";
-  const S = { carga: null, filas: null, cargando: false, pag: "portada", sel: null, root: null, periodo: "7", f: { campo: "", grower: "", proyecto: "" } };
+  const S = { carga: null, filas: null, cargando: false, pag: "avance", sel: null, root: null, periodo: "7", f: { campo: "", grower: "", proyecto: "" } };
   const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/pollen/g, "polen").replace(/[^a-z0-9%]+/g, " ").trim();
   const DIA = 864e5;
   const q = id => S.root?.getElementById(id);
@@ -2194,7 +2194,7 @@ const CAL = (() => {
   const UPSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>`;
   const band = (t, s) => `<div class="band" style="position:relative;isolation:isolate;overflow:hidden;flex:none;height:74px;box-sizing:border-box;margin:-16px -22px 16px;padding:10px 22px;background:linear-gradient(120deg,#0F4C47 0%,#14837A 72%,#2A9D8F 100%);display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 14px rgba(15,76,71,.18)">${BANDSVG}<div style="font-size:22px;font-weight:700;color:#FFFFFF;max-width:520px">${t}</div><div style="font-size:12px;color:#CFE6E0;margin-top:3px;max-width:520px">${s}</div></div>`;
   const vacio = t => `<div style="${CARD}color:#5B6B66;font-size:14px;padding:40px 24px;text-align:center;line-height:1.5">${t}</div>`;
-  const PAGINAS = [["portada", "Portada"], ["avance", "Avance"], ["visitas", "Visitas"], ["detalle", "Detalle"], ["alarmas", "Alarmas"]];
+  const PAGINAS = [["avance", "Avance"], ["visitas", "Visitas"], ["detalle", "Detalle"], ["alarmas", "Alarmas"]];
   const ETAPAS = ["Avanzada", "Cutter", "Puller", "Pasada 1", "Pasada 2", "Pasada 3", "Pasada 4"];
   const esFlor = v => v.labor !== "Sin inspección" || v.est != null;
   const sinDesp = v => v.labor === "Avanzada" || v.labor === "Cutter";
@@ -2271,30 +2271,27 @@ const CAL = (() => {
   }
 
   // ----- páginas -----
-  function pPortada(d){
-    const { res, tot, fin, ins, sinI, visitas, hoy, desde7 } = d;
+  // Avance (une la Portada y el Avance del Power BI)
+  function pAvance(d){
+    const { res, tot, fin, ins, sinI, visitas, desde7 } = d;
     const pI = tot ? (fin + ins) / tot : 0;
     const rojos7 = visitas.filter(r => r.v.fecha >= desde7 && r.v.color === "R").length;
+    // aro: avance de inspección
     const ring = `<svg width="150" height="150" viewBox="0 0 150 150" style="flex:none"><circle cx="75" cy="75" r="60" fill="none" stroke="#EEF3F1" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="#14837A" stroke-width="16" stroke-linecap="round" stroke-dasharray="${Math.round(377 * pI)} 377" transform="rotate(-90 75 75)"><title>Inspeccionados: ${fin + ins} de ${tot}</title></circle><text x="75" y="83" text-anchor="middle" font-size="28" font-weight="700" fill="#13261F">${Math.round(pI * 100)}%</text></svg>`;
     const li = (c, n, v) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${n}<b style="margin-left:auto">${v}</b></div>`;
-    const leg = `<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;min-width:170px;flex:1">${li("#0F4C47", "Finalizados", fin)}${li("#14837A", "En inspección", ins)}${li("#DCE5E2", "Sin inspección", sinI)}</div>`;
-    // reemplaza el bloque FRA: color del día de la última visita de los lotes en inspección
+    const leg = `<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;min-width:170px;flex:1">${li("#0F4C47", "Finalizados", fin)}${li("#4FB3A6", "En inspección", ins)}${li("#DCE5E2", "Sin inspección", sinI)}</div>`;
+    // dona: color de la última visita de los lotes en inspección
     const enC = res.filter(x => x.estado === "En inspección" && x.u?.color);
-    const n = { G: 0, Y: 0, R: 0 }; enC.forEach(x => n[x.u.color]++);
+    const c = { G: 0, Y: 0, R: 0 }; enC.forEach(x => c[x.u.color]++);
     const nT = enC.length, rojos = enC.filter(x => x.u.color === "R");
-    const seg = (c, k) => n[k] ? `<div data-tip="${NOMC[k]}: ${n[k]} proyecto(s)" style="width:${Math.round(n[k] / nT * 100)}%;${SEM[k]};display:flex;align-items:center;padding-left:10px">${n[k]}</div>` : "";
-    const col = !nT ? `<div style="color:#5B6B66;font-size:13px;padding:20px 0">Todavía no hay proyectos en inspección.</div>`
-      : `<div style="display:flex;height:38px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:700">${seg(0, "G")}${seg(0, "Y")}${seg(0, "R")}</div>
-         <div style="display:flex;gap:16px;font-size:12px;color:#5B6B66;margin-top:10px;flex-wrap:wrap"><span>Verde ${pc0(n.G, nT)}</span><span>Amarillo ${pc0(n.Y, nT)}</span><span>Rojo ${pc0(n.R, nT)}</span></div>
-         ${rojos.length ? `<div class="clk" data-go="alarmas" style="margin-top:16px;padding:12px;border-radius:10px;background:#FBEDEB;color:#8A2219;font-size:12px;line-height:1.5"><b>${rojos.length} proyecto(s) en rojo</b> · ${rojos.map(x => escT(x.cod)).join(", ")} · ver Alarmas.</div>` : ""}`;
-    return band("Inspecciones de campo · Maíz TRI", "Última inspección cargada: " + (d.ult ? ddmmyy(d.ult) : "sin datos todavía"))
-      + `<div class="g4">${kpi("Proyectos TRI en el filtro actual", "#13261F", "Total proyectos", tot, "Ensayos TRI · campaña")}${kpi("Proyectos con al menos una visita de floración", "#14837A", "Inspeccionados", fin + ins, pc0(fin + ins, tot) + " del total")}${kpi("Proyectos con el lote marcado como finalizado en Cropwise", "#0F4C47", "Finalizados", fin, pc0(fin, tot) + " del total")}${kpi("Visitas de la última semana con color del día rojo", "#C8382D", "Días rojos (últimos 7 días)", rojos7, "Visitas con color del día rojo")}</div>`
-      + `<div class="g2"><div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Avance de inspección</div><div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">${ring}${leg}</div></div>`
-      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Color del día · última visita (en curso)</div>${col}</div></div>`;
-  }
-
-  function pAvance(d){
-    const { res, tot, fin, ins, sinI } = d;
+    const L = k => Math.floor(289 * (nT ? k / nT : 0));
+    const lG = L(c.G), lY = L(c.Y), lR = c.R ? 289 - lG - lY : 0;
+    const arco = (col, len, off, t) => len ? `<circle cx="60" cy="60" r="46" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${len} 289" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${t}</title></circle>` : "";
+    const donut = `<svg width="120" height="120" viewBox="0 0 120 120" style="flex:none"><circle cx="60" cy="60" r="46" fill="none" stroke="#DCE5E2" stroke-width="18"/>${arco("#1F8A5B", lG, 0, "Verde: " + c.G)}${arco("#F2C14E", lY, lG, "Amarillo: " + c.Y)}${arco("#C8382D", lR, lG + lY, "Rojo: " + c.R)}<text x="60" y="60" text-anchor="middle" font-size="20" font-weight="700" fill="#13261F">${nT}</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="#5B6B66">en curso</text></svg>`;
+    const fila = (col, n, v) => `<div style="display:flex;justify-content:space-between"><span><span style="color:${col}">●</span> ${n}</span><b>${v} <span style="font-weight:500;color:#5B6B66">· ${pc0(v, nT)}</span></b></div>`;
+    const legF = `<div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:12px;min-width:150px">${fila("#1F8A5B", "Verde", c.G)}${fila("#C99A1E", "Amarillo", c.Y)}${fila("#C8382D", "Rojo", c.R)}</div>`;
+    const alerta = rojos.length ? `<div class="clk" data-go="alarmas" style="margin-top:14px;padding:12px;border-radius:10px;background:#FBEDEB;color:#8A2219;font-size:12px;line-height:1.5"><b>${rojos.length} proyecto(s) en rojo</b> · ${rojos.map(x => escT(x.cod)).join(", ")} · ver Alarmas.</div>` : "";
+    // barras por grower
     const gs = {}; res.forEach(x => { const g = x.p?.grower || "(sin grower)"; (gs[g] = gs[g] || []).push(x); });
     const barras = Object.entries(gs).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([g, L]) => {
       const t = L.length, f = L.filter(x => x.estado === "Finalizado").length, i = L.filter(x => x.estado === "En inspección").length, s = t - f - i;
@@ -2306,22 +2303,16 @@ const CAL = (() => {
         + (s ? `<div style="flex:1;color:#3B4A45;display:flex;align-items:center;justify-content:center">${s}</div>` : "")
         + `</div><span style="font-size:12px;color:#5B6B66;text-align:right">${t}</span></div>`;
     }).join("");
+    // columnas por etapa
     const et = ETAPAS.map(e => [e, res.filter(x => x.estado === "En inspección" && x.u?.labor === e).length]).concat([["Finalizado", fin]]);
     const mx = Math.max(1, ...et.map(e => e[1]));
     const columnas = et.map(([e, n]) => `<div data-tip="${e}: ${n} proyecto(s)" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:200px;min-width:0"><b style="font-size:13px">${n}</b><div style="width:70%;max-width:46px;height:${Math.floor(n / mx * 150) + 4}px;border-radius:6px 6px 0 0;background:${e === "Finalizado" ? "#0F4C47" : "#4FB3A6"}"></div><span style="font-size:10px;color:#5B6B66;text-align:center;height:14px;white-space:nowrap">${e.replace("Pasada ", "P")}</span></div>`).join("");
-    const c = { G: 0, Y: 0, R: 0 }; res.forEach(x => { if (x.estado === "En inspección" && x.u?.color) c[x.u.color]++; });
-    const cS = tot - c.G - c.Y - c.R;
-    const L = k => Math.floor(289 * (tot ? k / tot : 0));
-    const lG = L(c.G), lY = L(c.Y), lR = L(c.R), lS = 289 - lG - lY - lR;
-    const arco = (col, len, off, t) => `<circle cx="60" cy="60" r="46" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${len} 289" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${t}</title></circle>`;
-    const donut = `<svg width="120" height="120" viewBox="0 0 120 120" style="flex:none">${arco("#1F8A5B", lG, 0, "Verde: " + c.G)}${arco("#F2C14E", lY, lG, "Amarillo: " + c.Y)}${arco("#C8382D", lR, lG + lY, "Rojo: " + c.R)}${arco("#DCE5E2", lS, lG + lY + lR, "Sin color / finalizado: " + cS)}<text x="60" y="60" text-anchor="middle" font-size="20" font-weight="700" fill="#13261F">${tot}</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="#5B6B66">lotes</text></svg>`;
-    const fila = (col, n, v, gris) => `<div style="display:flex;justify-content:space-between${gris ? ";color:#5B6B66" : ""}"><span><span style="color:${col}">●</span> ${n}</span><b>${v}</b></div>`;
-    const legF = `<div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:12px"><div style="font-size:14px;font-weight:600">Color de la última visita</div>${fila("#1F8A5B", "Verde", c.G)}${fila("#C99A1E", "Amarillo", c.Y)}${fila("#C8382D", "Rojo", c.R)}${fila("#B9C7C2", "Sin color / finalizado", cS, 1)}</div>`;
-    return band("Avance de inspección", "Estado de cada proyecto según su última visita")
-      + `<div class="g4">${kpi("Proyectos TRI en el filtro actual", "#13261F", "Total proyectos", tot, "en el filtro actual")}${kpi("Proyectos sin visitas de floración todavía", "#DCE5E2", "Sin inspección", sinI, pc0(sinI, tot))}${kpi("Proyectos con visitas de floración y sin finalizar", "#4FB3A6", "En inspección", ins, pc0(ins, tot))}${kpi("Proyectos con el lote marcado como finalizado en Cropwise", "#0F4C47", "Finalizados", fin, pc0(fin, tot))}</div>`
+    return band("Avance de inspección", "Última inspección cargada: " + (d.ult ? ddmmyy(d.ult) : "sin datos todavía") + " · estado según la última visita")
+      + `<div class="g4">${kpi("Proyectos TRI en el filtro actual", "#13261F", "Total proyectos", tot, sinI + " sin inspección")}${kpi("Proyectos con visitas de floración y sin finalizar", "#4FB3A6", "En inspección", ins, pc0(ins, tot) + " del total")}${kpi("Proyectos con el lote marcado como finalizado en Cropwise", "#0F4C47", "Finalizados", fin, pc0(fin, tot) + " del total")}${kpi("Visitas de la última semana con color del día rojo", "#C8382D", "Días rojos (últimos 7 días)", rojos7, "Visitas con color del día rojo")}</div>`
+      + `<div class="g2"><div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Avance de inspección</div><div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">${ring}${leg}</div></div>`
+      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Color del día · última visita (en curso)</div>${nT ? `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">${donut}${legF}</div>${alerta}` : `<div style="color:#5B6B66;font-size:13px;padding:20px 0">Todavía no hay proyectos en inspección.</div>`}</div></div>`
       + `<div class="g2b"><div style="${CARD}"><div style="font-size:14px;font-weight:600">Estado por grower</div>${barras}<div style="display:flex;gap:18px;font-size:12px;color:#5B6B66;margin-top:14px;flex-wrap:wrap"><span><span style="color:#0F4C47">■</span> Finalizado</span><span><span style="color:#4FB3A6">■</span> En inspección</span><span><span style="color:#B9C7C2">■</span> Sin inspección</span></div></div>`
-      + `<div style="display:flex;flex-direction:column;gap:16px;min-width:0"><div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #E3EAE8">${columnas}</div></div>`
-      + `<div style="${CARD}display:flex;align-items:center;gap:22px">${donut}${legF}</div></div></div>`;
+      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #E3EAE8">${columnas}</div></div></div>`;
   }
 
   function pVisitas(d){
@@ -2416,7 +2407,7 @@ const CAL = (() => {
     let cuerpo;
     if (S.error && !c) cuerpo = band("Calidad de lotes", "Error") + vacio(`No se pudieron leer los datos de calidad (${escT(S.error)}).`);
     else if (!c) cuerpo = band("Calidad de lotes", "Sin datos cargados") + vacio(`Todavía no se cargó ningún archivo.<br>Exportá el <b>Monitoring consolidate report</b> de Cropwise (CSV o Excel) y subilo con <b>Subir archivo</b>.`);
-    else cuerpo = ({ portada: pPortada, avance: pAvance, visitas: pVisitas, detalle: pDetalle, alarmas: pAlarmas }[S.pag] || pPortada)(d);
+    else cuerpo = ({ avance: pAvance, visitas: pVisitas, detalle: pDetalle, alarmas: pAlarmas }[S.pag] || pAvance)(d);
     // la banda va primero; los filtros debajo
     const i = cuerpo.indexOf("</div></div>") + 12;
     const filtros = `<div class="fq-fil">
