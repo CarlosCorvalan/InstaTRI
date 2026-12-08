@@ -28,6 +28,8 @@ GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de log
   `consumo` = dosis × ha, productos de una mezcla con el mismo `grupo_id`), stock en `v_emergencia`.
 - **Clima/GDU TRI**: `tri_clima_diario` (script `clima-diario.js`, completa días faltantes),
   vistas `tri_gdu_acumulado`, `tri_split_real`, `tri_proyeccion`. Lotes: `tri_lotes`.
+- **Calidad TRI** (inspecciones de Power BI): `tri_calidad` + `tri_calidad_cargas`, se sube el Excel desde
+  InstaTRI → Calidad (cada carga reemplaza todo). Detalle en `InstaTRI/supabase/CALIDAD.md`.
 - **NDVI TRI** (Sentinel-2 vía Copernicus): tabla `tri_ndvi`, función `ndvi-tri`, corre sola cada día
   (pg_cron). Detalle en `InstaTRI/supabase/NDVI.md`. Credenciales solo en secretos de Supabase.
 
