@@ -1947,9 +1947,10 @@ const CAL = (() => {
   // Se guarda la fila cruda y acá se calculan los semáforos con las mismas reglas que el Power BI de Field Quality.
   const EXCELJS = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
   const EXCELJS_SRI = "sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz";
-  const S = { carga: null, filas: null, cargando: false, abierto: null, periodo: "7", f: { campo: "", grower: "", proyecto: "" } };
+  const S = { carga: null, filas: null, cargando: false, pag: "portada", sel: null, root: null, periodo: "7", f: { campo: "", grower: "", proyecto: "" } };
   const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/pollen/g, "polen").replace(/[^a-z0-9%]+/g, " ").trim();
   const DIA = 864e5;
+  const q = id => S.root?.getElementById(id);
   const hoyIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
   // Columnas de Cropwise (se buscan por nombre normalizado; la primera que exista)
@@ -2004,71 +2005,6 @@ const CAL = (() => {
     return v;
   }
 
-  const CSS = `
-  #calidad-host{max-width:1150px;margin:0 auto;padding:24px 24px 48px;}
-  @media (max-width:760px){#calidad-host{padding:16px 14px 40px;}}
-  .cq-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px;}
-  .cq-head h2{font-size:24px;font-weight:900;color:var(--text);letter-spacing:-.01em;}
-  .cq-act{font-size:13px;font-weight:700;color:var(--text-dim);margin-top:4px;line-height:1.4;}
-  .cq-act b{color:var(--text);}
-  .cq-btn{font:inherit;font-size:14px;font-weight:800;padding:11px 16px;border-radius:12px;border:0;background:var(--green);color:#fff;cursor:pointer;display:inline-flex;gap:8px;align-items:center;}
-  .cq-btn[disabled]{opacity:.6;cursor:wait;}
-  .cq-fil{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
-  .cq-fil select{flex:1 1 160px;min-width:0;font-size:14px;padding:10px;}
-  .cq-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px;}
-  @media (max-width:900px){.cq-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}}
-  @media (max-width:520px){.cq-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
-  .cq-kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 13px;}
-  .cq-kpi .l{font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;}
-  .cq-kpi .v{font-size:25px;font-weight:900;color:var(--text);line-height:1.15;}
-  .cq-kpi .s{font-size:12px;font-weight:700;color:var(--text-dim);}
-  .cq-sec{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px;}
-  .cq-sec h3{font-size:13px;font-weight:900;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
-  .cq-g{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--text);padding:4px 0;}
-  .cq-g .bar{display:flex;height:16px;border-radius:6px;overflow:hidden;background:var(--bg-alt);}
-  .cq-g .bar i{display:block;height:100%;}
-  .cq-g .n{text-align:right;color:var(--text-dim);}
-  .cq-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;font-weight:700;color:var(--text-dim);margin-top:8px;}
-  .cq-leg span{display:inline-flex;align-items:center;gap:5px;}
-  .cq-leg i{width:11px;height:11px;border-radius:3px;display:inline-block;}
-  .cq-et{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-  .cq-et span{font-size:12px;font-weight:800;background:var(--bg-alt);border-radius:999px;padding:4px 10px;color:var(--text);}
-  .cq-seg{display:inline-flex;background:var(--bg-alt);border-radius:10px;padding:3px;}
-  .cq-seg button{font:inherit;font-size:12.5px;font-weight:800;border:0;background:none;border-radius:8px;padding:5px 11px;color:var(--text-dim);cursor:pointer;text-transform:none;letter-spacing:0;}
-  .cq-seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(31,61,26,.12);}
-  .cq-al{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
-  @media (max-width:760px){.cq-al{grid-template-columns:1fr;}}
-  .cq-al > div{background:var(--bg-alt);border-radius:12px;padding:10px;}
-  .cq-al b.t{display:block;font-size:13.5px;font-weight:900;color:var(--text);margin-bottom:6px;}
-  .cq-al .cnt{display:flex;gap:6px;margin-bottom:8px;}
-  .cq-chipp{font:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;border:0;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;margin:0 4px 4px 0;}
-  .cq-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
-  .cq-card{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--sem,var(--border));border-radius:16px;padding:14px;cursor:pointer;}
-  .cq-card.on{grid-column:1/-1;cursor:default;}
-  .cq-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
-  .cq-top b{font-size:20px;font-weight:900;color:var(--text);}
-  .cq-sub{font-size:13px;font-weight:700;color:var(--text-dim);margin-top:2px;}
-  .cq-sem{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-  .cq-met{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:8px;}
-  .cq-met div{background:var(--bg-alt);border-radius:10px;padding:7px 9px;min-width:0;}
-  .cq-met .l{font-size:11px;font-weight:800;color:var(--text-dim);line-height:1.25;}
-  .cq-met .v{font-size:16px;font-weight:900;color:var(--text);margin-top:2px;}
-  .cq-pill{display:inline-flex;gap:5px;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;}
-  .cq-G{background:#E3F1DD;color:#2F6B24;} .cq-Y{background:var(--amber-bg);color:#8A5A12;box-shadow:inset 0 0 0 1px var(--amber-border);} .cq-R{background:var(--red-bg);color:var(--red);box-shadow:inset 0 0 0 1px var(--red-border);} .cq-N{background:var(--bg-alt);color:var(--text-faint);}
-  .cq-graf{margin-top:12px;overflow-x:auto;}
-  .cq-tbl{overflow-x:auto;margin-top:12px;}
-  .cq-tbl table{border-collapse:collapse;font-size:13px;min-width:100%;}
-  .cq-tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);padding:7px 8px;border-bottom:1px solid var(--border);background:var(--surface);white-space:nowrap;}
-  .cq-tbl td{padding:7px 8px;border-bottom:1px solid var(--bg-alt);white-space:nowrap;color:var(--text);font-weight:600;}
-  .cq-tbl td.r,.cq-tbl th.r{text-align:right;font-variant-numeric:tabular-nums;}
-  .cq-x{font:inherit;font-size:13px;font-weight:800;border:1px solid var(--border);background:var(--bg-alt);color:var(--text);border-radius:10px;padding:6px 10px;cursor:pointer;}
-  .cq-empty{background:var(--surface);border:1px dashed var(--border);border-radius:16px;padding:28px 18px;text-align:center;color:var(--text-dim);font-weight:700;line-height:1.5;}
-  `;
-  const COLOR = { G: "#4C9A3C", Y: "#E0A82E", R: "#C0442A", F: "#7C8C6E", S: "#D9E1CF" };
-  const NOMC = { G: "Verde", Y: "Amarillo", R: "Rojo" };
-  const pill = (c, txt) => `<span class="cq-pill cq-${c || "N"}">${escT(txt)}</span>`;
-  const f1 = v => v == null ? "–" : (Math.round(v * 10) / 10).toString().replace(".", ",");
-  const pct = v => v == null ? "–" : f1(v) + "%";
 
   // ----- proyectos y filtros -----
   function codigoProyecto(v){
@@ -2170,8 +2106,8 @@ const CAL = (() => {
   }
 
   async function subir(file){
-    const btn = $("cq-subir"), st = $("cq-estado");
-    btn.disabled = true; st.textContent = "Leyendo el archivo…";
+    const btns = [...S.root.querySelectorAll(".js-subir")], st = q("cq-estado");
+    btns.forEach(b => b.disabled = true); st.textContent = "Leyendo el archivo…";
     try {
       const x = await leerArchivo(file);
       if (!x.filas.length) throw new Error("El archivo no tiene visitas.");
@@ -2183,35 +2119,276 @@ const CAL = (() => {
       if (error) throw error;
       st.textContent = ""; await cargar();
     } catch (e) { console.error(e); st.textContent = "No se pudo subir: " + (e.message || e); }
-    finally { btn.disabled = false; $("cq-file").value = ""; }
+    finally { btns.forEach(b => b.disabled = false); const fi = q("cq-file"); if (fi) fi.value = ""; }
   }
 
-  // ----- gráfico: curva de coincidencia -----
+  // ----- estilo del reporte: mismo CSS y animaciones que los paneles HTML del Power BI de Field Quality -----
+  // Se dibuja dentro de un Shadow DOM para que este CSS no toque el resto del dashboard.
+  const RCSS = `@keyframes fqUp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}@keyframes fqSlide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}@keyframes fqGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes fqGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes fqDraw{from{stroke-dashoffset:377}to{stroke-dashoffset:0}}@keyframes fqLine{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}@keyframes fqFade{from{opacity:0}to{opacity:1}}@keyframes fqSpin{from{opacity:0;transform:rotate(-120deg) scale(.6)}to{opacity:1;transform:none}}@keyframes fqPop{0%{opacity:0;transform:scale(0)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}@keyframes fqRow{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}@keyframes fqPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,56,45,.65)}50%{box-shadow:0 0 0 9px rgba(200,56,45,0)}}@keyframes fqShine{from{background-position:-200px 0}to{background-position:400px 0}}div[style*='width:200px;flex:none']{animation:fqSlide .5s ease-out backwards}div[style*='border-radius:14px']{animation:fqUp .6s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .2s ease,box-shadow .2s ease}div[style*='border-radius:14px']:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(15,76,71,.16)}div[style*='border-radius:14px']:nth-child(1){animation-delay:0.00s}div[style*='border-radius:14px']:nth-child(2){animation-delay:0.09s}div[style*='border-radius:14px']:nth-child(3){animation-delay:0.18s}div[style*='border-radius:14px']:nth-child(4){animation-delay:0.27s}div[style*='border-radius:14px']:nth-child(5){animation-delay:0.36s}div[style*='border-radius:14px']:nth-child(6){animation-delay:0.45s}div[style*='border-radius:14px']:nth-child(7){animation-delay:0.54s}div[style*='height:24px;border-radius:6px'] > div,div[style*='height:38px;border-radius:8px'] > div,div[style*='height:6px;border-radius:3px;background:#14837A'],div[style*='height:5px;border-radius:3px;background:#C8382D']{transform-origin:left;animation:fqGrowX 1s cubic-bezier(.2,.8,.2,1) .25s backwards}div[style*='6px 6px 0 0']{transform-origin:bottom;animation:fqGrowY .9s cubic-bezier(.2,.8,.2,1) backwards}div[style*='height:200px']:nth-child(1) div[style*='6px 6px 0 0']{animation-delay:0.37s}div[style*='height:200px']:nth-child(2) div[style*='6px 6px 0 0']{animation-delay:0.44s}div[style*='height:200px']:nth-child(3) div[style*='6px 6px 0 0']{animation-delay:0.51s}div[style*='height:200px']:nth-child(4) div[style*='6px 6px 0 0']{animation-delay:0.58s}div[style*='height:200px']:nth-child(5) div[style*='6px 6px 0 0']{animation-delay:0.65s}div[style*='height:200px']:nth-child(6) div[style*='6px 6px 0 0']{animation-delay:0.72s}div[style*='height:200px']:nth-child(7) div[style*='6px 6px 0 0']{animation-delay:0.79s}div[style*='height:200px']:nth-child(8) div[style*='6px 6px 0 0']{animation-delay:0.86s}circle[stroke-linecap='round'][stroke-width='16']{animation:fqDraw 1.4s cubic-bezier(.2,.8,.2,1) .2s backwards}svg[viewBox='0 0 120 120']{animation:fqSpin .9s cubic-bezier(.2,.8,.2,1) .2s backwards}polyline:not([stroke-dasharray]){stroke-dasharray:2400;animation:fqLine 1.8s ease-out .2s backwards}polyline[stroke-dasharray]{animation:fqFade 1s ease-out .9s backwards}circle[r='3.5']{transform-box:fill-box;transform-origin:center;animation:fqPop .45s ease-out 1.5s backwards}span[style*='border-radius:50%']{animation:fqPop .45s ease-out .45s backwards}span[style*='border-radius:50%'][style*='background:#C8382D']{animation:fqPop .45s ease-out .45s backwards,fqPulse 1.8s ease-in-out 1s infinite}div[style*='flex-wrap:wrap'] > span{animation:fqPop .35s ease-out .9s backwards}tbody tr{animation:fqRow .45s ease-out backwards}tbody tr:nth-child(1){animation-delay:0.29s}tbody tr:nth-child(2){animation-delay:0.32s}tbody tr:nth-child(3){animation-delay:0.35s}tbody tr:nth-child(4){animation-delay:0.39s}tbody tr:nth-child(5){animation-delay:0.43s}tbody tr:nth-child(6){animation-delay:0.46s}tbody tr:nth-child(7){animation-delay:0.49s}tbody tr:nth-child(8){animation-delay:0.53s}tbody tr:nth-child(9){animation-delay:0.57s}tbody tr:nth-child(10){animation-delay:0.60s}tbody tr:nth-child(11){animation-delay:0.64s}tbody tr:nth-child(12){animation-delay:0.67s}tbody tr:nth-child(13){animation-delay:0.71s}tbody tr:nth-child(14){animation-delay:0.74s}tbody tr:nth-child(15){animation-delay:0.78s}tbody tr:nth-child(16){animation-delay:0.81s}tbody tr:nth-child(17){animation-delay:0.85s}tbody tr:nth-child(18){animation-delay:0.88s}tbody tr:nth-child(19){animation-delay:0.92s}tbody tr:nth-child(20){animation-delay:0.95s}tbody tr:nth-child(21){animation-delay:0.99s}tbody tr:nth-child(22){animation-delay:1.02s}tbody tr:nth-child(23){animation-delay:1.06s}tbody tr:nth-child(24){animation-delay:1.09s}tbody tr:hover{background:#F2F8F6}div[style*='margin-bottom:8px']{animation:fqRow .45s ease-out backwards;transition:transform .15s}div[style*='margin-bottom:8px']:nth-child(1){animation-delay:0.41s}div[style*='margin-bottom:8px']:nth-child(2){animation-delay:0.47s}div[style*='margin-bottom:8px']:nth-child(3){animation-delay:0.53s}div[style*='margin-bottom:8px']:nth-child(4){animation-delay:0.59s}div[style*='margin-bottom:8px']:nth-child(5){animation-delay:0.65s}div[style*='margin-bottom:8px']:nth-child(6){animation-delay:0.71s}div[style*='margin-bottom:8px']:nth-child(7){animation-delay:0.77s}div[style*='margin-bottom:8px']:nth-child(8){animation-delay:0.83s}div[style*='margin-bottom:8px']:nth-child(9){animation-delay:0.89s}div[style*='margin-bottom:8px']:nth-child(10){animation-delay:0.95s}div[style*='margin-bottom:8px']:nth-child(11){animation-delay:1.01s}div[style*='margin-bottom:8px']:nth-child(12){animation-delay:1.07s}div[style*='margin-bottom:8px']:hover{transform:translateX(4px)}div[style*='font-size:24px;font-weight:700']{animation:fqFade .6s ease-out backwards}span[style*='min-width:78px'][style*='background:#C8382D'],span[style*='min-width:78px'][style*='background:#F2C14E'],span[style*='min-width:78px'][style*='background:#1F8A5B']{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200px 100%;background-repeat:no-repeat;animation:fqShine 2.4s ease-in-out 1s infinite}@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}[data-tip],[data-tipb]{position:relative}[data-tip]:hover::after,[data-tipb]:hover::after{content:attr(data-tip);position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:#13261F;color:#FFFFFF;font:600 11px Segoe UI,Arial,sans-serif;padding:7px 10px;border-radius:8px;white-space:nowrap;z-index:60;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}[data-tipb]:hover::after{content:attr(data-tipb);bottom:auto;top:calc(100% + 8px)}.hv .gl,.hv .tt,.hv .pt{opacity:0;transition:opacity .15s}.hv:hover .gl,.hv:hover .tt,.hv:hover .pt{opacity:1}@keyframes fqLine2{from{stroke-dashoffset:3000}to{stroke-dashoffset:0}}path.ln{stroke-dasharray:3000;animation:fqLine2 2s ease-out .2s backwards}path.ar{animation:fqFade 1.4s ease-out .5s backwards}@keyframes fqDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}div[style*='height:74px;box-sizing:border-box']{animation:fqDown .55s cubic-bezier(.2,.8,.2,1) backwards}.gw{filter:blur(6px);opacity:.45;animation:fqFade 1.2s ease-out 1.2s backwards}@keyframes fqSpark{0%{stroke-dashoffset:24;opacity:1}88%{opacity:1}100%{stroke-dashoffset:-1000;opacity:0}}.spk{stroke-dasharray:24 2000;stroke-dashoffset:24;opacity:0;animation:fqSpark 1.9s cubic-bezier(.3,.6,.3,1) 1.9s 1 forwards}@keyframes fqRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}.rg{transform-box:fill-box;transform-origin:center;animation:fqRing 2.2s ease-out 3.6s infinite;opacity:0}
+  :host{display:block;}
+  *{box-sizing:border-box;}
+  button,select{font-family:inherit;}
+  .fq{position:relative;isolation:isolate;font-family:Segoe UI,Arial,sans-serif;display:flex;min-height:calc(100dvh - 60px);background:#F3F6F5;color:#13261F;overflow:hidden;}
+  .fq-main{flex:1;min-width:0;padding:16px 22px 40px;display:flex;flex-direction:column;}
+  .fq-nav{display:flex;flex-direction:column;gap:4px;margin-top:26px;}
+  .fq-nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;color:#CFE6E0;}
+  .fq-nav button:hover{background:rgba(255,255,255,.08);color:#FFFFFF;}
+  .fq-nav button.on{background:rgba(255,255,255,.16);color:#FFFFFF;box-shadow:inset 3px 0 0 #E8B23A;}
+  .fq-nav button i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7;}
+  .fq-up{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:8px;background:#E8B23A;color:#13261F;font-size:13px;font-weight:700;margin-bottom:10px;}
+  .fq-up[disabled]{opacity:.6;cursor:wait;}
+  .fq-tabs,.fq-mob{display:none;}
+  .fq-fil{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;}
+  .fq-fil select{flex:1 1 160px;min-width:0;font-size:13px;padding:9px 10px;border-radius:10px;border:1px solid #E3EAE8;background:#FFFFFF;color:#13261F;}
+  .fq-seg{display:inline-flex;background:#FFFFFF;border:1px solid #E3EAE8;border-radius:10px;padding:3px;}
+  .fq-seg button{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:6px 12px;border-radius:7px;color:#5B6B66;}
+  .fq-seg button.on{background:#0F4C47;color:#FFFFFF;}
+  .fq-est{font-size:12px;font-weight:600;color:#8A2219;}
+  .fq-est:empty{display:none;}
+  .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+  .g2b{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:16px;}
+  .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+  .clk{cursor:pointer;}
+  .chipP{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:#F7FAF9;border:1px solid #E3EAE8;font-size:13px;font-weight:700;}
+  .chipP:hover{background:#EAF3F0;}
+  .scr{overflow:auto;}
+  .ficha{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;}
+  .ficha .dat{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:11px;color:#B9D6CF;}
+  @media (max-width:860px){
+    .fq-side{display:none !important;}
+    .fq{flex-direction:column;min-height:0;}
+    .fq-tabs{display:flex;gap:6px;overflow-x:auto;background:#0F4C47;padding:8px 10px;scrollbar-width:none;}
+    .fq-tabs button{all:unset;cursor:pointer;flex:none;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;color:#CFE6E0;}
+    .fq-tabs button.on{background:#E8B23A;color:#13261F;}
+    .fq-mob{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:11px;color:#5B6B66;margin-bottom:10px;}
+    .fq-mob .fq-up{margin:0;padding:8px 12px;flex:none;}
+    .fq-main{padding:12px 12px 32px;}
+    .band{margin:-12px -12px 12px !important;padding:10px 14px !important;}
+    .band > div{font-size:18px !important;}
+    .band > div + div{font-size:11px !important;}
+    .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .g4 > div{padding:12px !important;gap:10px !important;}
+    .g4 > div div[style*='font-size:28px']{font-size:22px !important;}
+    .g2,.g2b,.g3{grid-template-columns:1fr;}
+    .t3{grid-template-columns:1fr;gap:8px;}
+    .ficha .dat > div{min-width:40%;}
+    [data-tip]:hover::after,[data-tipb]:hover::after{display:none;}
+  }
+  `;
+  const CARD = "background:#FFFFFF;border:1px solid #E3EAE8;border-radius:14px;padding:16px 18px;box-sizing:border-box;";
+  const SEM = { G: "background:#1F8A5B;color:#FFFFFF", Y: "background:#F2C14E;color:#3D2E00", R: "background:#C8382D;color:#FFFFFF" };
+  const NOMC = { G: "Verde", Y: "Amarillo", R: "Rojo" };
+  const f1 = v => v == null ? "–" : (Math.round(v * 10) / 10).toString().replace(".", ",");
+  const f0 = v => v == null ? "–" : String(Math.round(v));
+  const pct = v => v == null ? "–" : f1(v) + "%";
+  const pc0 = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%";
+  const ddmm = f => f ? `${f.slice(8, 10)}-${f.slice(5, 7)}` : "–";
+  const ddmmyy = f => f ? `${f.slice(8, 10)}-${f.slice(5, 7)}-${f.slice(2, 4)}` : "–";
+  const circ = (c, n, tip) => `<span${tip ? ` data-tipb="${escT(tip)}"` : ""} style="display:inline-flex;width:${n}px;height:${n}px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex:none;${SEM[c] || "background:#EEF3F1;color:#7A8984"}">${c || "–"}</span>`;
+  const kpi = (tip, col, l, v, s) => `<div data-tip="${escT(tip)}" style="${CARD}display:flex;gap:14px;align-items:center"><div style="width:10px;height:46px;border-radius:5px;background:${col};flex:none"></div><div style="min-width:0"><div style="font-size:12px;color:#5B6B66">${l}</div><div style="font-size:28px;font-weight:700">${v}</div><div style="font-size:11px;color:#5B6B66">${s}</div></div></div>`;
+  const ICONO = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F4C47" stroke-width="2.2" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5z"/><path d="M12 11c3 0 5-2 5-5-3 0-5 2-5 5z"/></svg>`;
+  const BGSVG = `<svg width="440" height="440" viewBox="0 0 200 200" fill="none" stroke="#0F4C47" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:-40px;bottom:-60px;opacity:.07;pointer-events:none;z-index:-1"><g transform="rotate(-24 100 100)"><path d="M100 28c17 0 27 32 27 72s-10 72-27 72-27-32-27-72 10-72 27-72z"/><path d="M87 40v120M100 28v144M113 40v120"/><path d="M75 58q25 7 50 0M74 78q26 7 52 0M73 98q27 7 54 0M74 118q26 7 52 0M75 138q25 7 50 0M78 156q22 6 44 0"/><path d="M100 176c-34-2-56-34-62-78 22 16 40 42 48 74"/><path d="M100 176c34-2 56-34 62-78-22 16-40 42-48 74"/><path d="M100 28c-3-10 0-18 6-23M100 28c6-7 13-10 21-9M100 28c-8-5-16-6-24-3"/></g></svg>`;
+  const BANDSVG = `<svg width="150" height="150" viewBox="0 0 200 200" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:46%;top:-34px;opacity:.13;pointer-events:none;z-index:-1"><path d="M100 196V70"/><path d="M100 70l-18-46M100 70l-6-52M100 70l6-52M100 70l18-46M100 82l-30-30M100 82l30-30"/><path d="M100 156c-30-6-52-24-64-52 26 6 48 22 64 44"/><path d="M100 132c30-6 52-24 64-52-26 6-48 22-64 44"/></svg>`;
+  const UPSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>`;
+  const band = (t, s) => `<div class="band" style="position:relative;isolation:isolate;overflow:hidden;flex:none;height:74px;box-sizing:border-box;margin:-16px -22px 16px;padding:10px 22px;background:linear-gradient(120deg,#0F4C47 0%,#14837A 72%,#2A9D8F 100%);display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 14px rgba(15,76,71,.18)">${BANDSVG}<div style="font-size:22px;font-weight:700;color:#FFFFFF;max-width:520px">${t}</div><div style="font-size:12px;color:#CFE6E0;margin-top:3px;max-width:520px">${s}</div></div>`;
+  const vacio = t => `<div style="${CARD}color:#5B6B66;font-size:14px;padding:40px 24px;text-align:center;line-height:1.5">${t}</div>`;
+  const PAGINAS = [["portada", "Portada"], ["avance", "Avance"], ["visitas", "Visitas"], ["detalle", "Detalle"], ["alarmas", "Alarmas"]];
+  const ETAPAS = ["Avanzada", "Cutter", "Puller", "Pasada 1", "Pasada 2", "Pasada 3", "Pasada 4"];
+  const esFlor = v => v.labor !== "Sin inspección" || v.est != null;
+  const sinDesp = v => v.labor === "Avanzada" || v.labor === "Cutter";
+
+  // ----- curva de coincidencia (misma construcción que el panel Detalle del Power BI) -----
   function curva(vs){
-    const D = vs.filter(v => v.fecha && (v.est != null || v.m1 != null || v.m2 != null || v.desp != null));
-    if (D.length < 1) return "";
-    const w = 640, h = 220, l = 34, r = 12, tp = 12, b = 26;
-    const t = f => new Date(f + "T00:00:00").getTime();
-    const t0 = t(D[0].fecha), t1 = Math.max(t(D[D.length - 1].fecha), t0 + DIA);
-    const X = f => l + (w - l - r) * (t(f) - t0) / (t1 - t0), Y = v => tp + (h - tp - b) * (1 - Math.max(0, Math.min(100, v)) / 100);
-    const S4 = [["est", "Estigmas %", "#B23A7A"], ["m1", "Macho 1 %", "#2A78D6"], ["m2", "Macho 2 %", "#6FA8E8"], ["desp", "Despanoje %", "#4C9A3C"]];
-    let g = "";
-    for (let k = 0; k <= 4; k++){ const v = k * 25; g += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3EADB"/><text x="${l - 5}" y="${Y(v) + 4}" font-size="11" font-weight="700" fill="#93A186" text-anchor="end">${v}</text>`; }
-    const ticks = [...new Set(D.map(v => v.fecha))]; const paso = Math.max(1, Math.ceil(ticks.length / 7));
-    ticks.forEach((f, i) => { if (i % paso === 0 || i === ticks.length - 1) g += `<text x="${X(f)}" y="${h - 7}" font-size="11" font-weight="700" fill="#93A186" text-anchor="middle">${f.slice(8, 10)}/${f.slice(5, 7)}</text>`; });
-    for (const [k, , c] of S4){
-      const pts = D.filter(v => v[k] != null);
-      if (!pts.length) continue;
-      g += `<polyline points="${pts.map(v => `${X(v.fecha)},${Y(v[k])}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`;
-      g += pts.map(v => `<circle cx="${X(v.fecha)}" cy="${Y(v[k])}" r="3.2" fill="#fff" stroke="${c}" stroke-width="2"><title>${fmtDate(v.fecha)} · ${pct(v[k])}</title></circle>`).join("");
+    const porF = {};
+    vs.filter(v => v.fecha && (v.est != null || v.m1 != null || v.m2 != null || v.desp != null)).forEach(v => {
+      const a = porF[v.fecha] || (porF[v.fecha] = { fecha: v.fecha, e: null, m1: null, m2: null, d: null, c: null });
+      const mx = (x, y) => y == null ? x : x == null ? y : Math.max(x, y);
+      a.e = mx(a.e, v.est); a.m1 = mx(a.m1, v.m1); a.m2 = mx(a.m2, v.m2); a.d = mx(a.d, sinDesp(v) ? 0 : v.desp); a.c = v.cCoin || a.c;
+    });
+    const D = Object.values(porF).sort((a, b) => a.fecha.localeCompare(b.fecha)), N = D.length;
+    if (!N) return { svg: "", sec: "" };
+    const X = i => Math.round(50 + i * 930 / Math.max(N - 1, 1)), Y = v => Math.round(14 + (1 - Math.min(Math.max(v || 0, 0), 100) / 100) * 216);
+    const cl = y => Math.round(Math.min(230, Math.max(14, y)));
+    const path = k => D.map((d, i) => {
+      const p = j => D[Math.max(0, Math.min(N - 1, j))];
+      if (i === 0) return `M${X(0)},${Y(d[k])}`;
+      const x0 = X(Math.max(0, i - 2)), y0 = Y(p(i - 2)[k]), x1 = X(i - 1), y1 = Y(p(i - 1)[k]), x2 = X(i), y2 = Y(d[k]), x3 = X(Math.min(N - 1, i + 1)), y3 = Y(p(i + 1)[k]);
+      return ` C${Math.round(x1 + (x2 - x0) / 6)},${cl(y1 + (y2 - y0) / 6)} ${Math.round(x2 - (x3 - x1) / 6)},${cl(y2 - (y3 - y1) / 6)} ${x2},${y2}`;
+    }).join("");
+    const xU = X(N - 1);
+    let g = `<defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8A35C" stop-opacity="0.35"/><stop offset="1" stop-color="#E8A35C" stop-opacity="0"/></linearGradient><linearGradient id="gM2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3A5F" stop-opacity="0.30"/><stop offset="1" stop-color="#1F3A5F" stop-opacity="0"/></linearGradient><linearGradient id="gM1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F80ED" stop-opacity="0.28"/><stop offset="1" stop-color="#2F80ED" stop-opacity="0"/></linearGradient><linearGradient id="gE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F8A5B" stop-opacity="0.40"/><stop offset="1" stop-color="#1F8A5B" stop-opacity="0"/></linearGradient></defs>`;
+    for (const v of [0, 25, 50, 75, 100]) g += `<line x1="50" x2="980" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF3F1"/><text x="42" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#5B6B66">${v}</text>`;
+    const serie = (k, col, grad, delay, punteada) => {
+      if (!D.some(d => d[k] != null)) return "";
+      const P = path(k);
+      return `<path class="ar" d="${P} L${xU},230 L50,230 Z" fill="url(#${grad})"/>`
+        + (punteada ? `<path d="${P}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>`
+          : `<path class="gw" d="${P}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/><path class="ln" d="${P}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="spk" pathLength="1000" d="${P}" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" style="animation-delay:${delay}s;filter:drop-shadow(0 0 4px ${col}) drop-shadow(0 0 9px ${col})"/>`)
+        + D.map((d, i) => `<circle cx="${X(i)}" cy="${Y(d[k])}" r="3.2" fill="${col}" stroke="#FFFFFF" stroke-width="1.5"/>`).join("");
+    };
+    g += serie("d", "#E8A35C", "gD", 0, true) + serie("m2", "#1F3A5F", "gM2", 1.9) + serie("m1", "#2F80ED", "gM1", 2.15) + serie("e", "#1F8A5B", "gE", 2.4);
+    if (D.some(d => d.e != null)){ const yU = Y(D[N - 1].e); g += `<circle class="rg" cx="${xU}" cy="${yU}" r="6" fill="#1F8A5B"/><circle cx="${xU}" cy="${yU}" r="5.5" fill="#1F8A5B" stroke="#FFFFFF" stroke-width="2.5"/>`; }
+    const paso = Math.max(Math.ceil(N / 14), 1), ancho = Math.max(Math.round(930 / Math.max(N - 1, 1)), 14);
+    D.forEach((d, i) => { if (i % paso === 0) g += `<text x="${X(i)}" y="254" text-anchor="middle" font-size="11" fill="#5B6B66">${ddmm(d.fecha)}</text>`; });
+    D.forEach((d, i) => {
+      const x = X(i), tx = x > 790 ? x - 186 : x + 14;
+      g += `<g class="hv"><line class="gl" x1="${x}" x2="${x}" y1="14" y2="230" stroke="#13261F" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`
+        + `<g class="tt" opacity="0"><rect x="${tx}" y="16" width="172" height="118" rx="9" fill="#13261F" fill-opacity="0.94"/>`
+        + `<text x="${tx + 12}" y="36" fill="#FFFFFF" font-size="12" font-weight="700">${ddmmyy(d.fecha)} · ${d.c || "–"}</text>`
+        + [["#3DBB7A", "Estigmas", d.e], ["#5AA2F5", "Macho 1", d.m1], ["#9DB4D3", "Macho 2", d.m2], ["#E8A35C", "Despanoje", d.d]].map(([c, n, v], j) => `<circle cx="${tx + 16}" cy="${52 + j * 18}" r="4" fill="${c}"/><text x="${tx + 26}" y="${56 + j * 18}" fill="#E6F2EF" font-size="11">${n} ${pct(v)}</text>`).join("")
+        + `<text x="${tx + 12}" y="126" fill="#B9D6CF" font-size="10">Polen total ${f0((d.m1 || 0) + (d.m2 || 0))}%</text></g>`
+        + `<rect x="${x - ancho / 2}" y="10" width="${ancho}" height="224" fill="#000000" fill-opacity="0"/></g>`;
+    });
+    const svg = `<svg viewBox="0 0 1000 266" style="width:100%;min-width:620px;height:auto;display:block" role="img" aria-label="Curva de coincidencia">${g}</svg>`;
+    const sec = D.map(d => circ(d.c, 28, `${ddmm(d.fecha)} · estigmas ${f0(d.e)}% · polen ${f0((d.m1 || 0) + (d.m2 || 0))}%`)).join("");
+    return { svg, sec };
+  }
+
+  // ----- tabla de visitas (panel Visitas) -----
+  function tablaVisitas(L, conProy){
+    const th = (t, c) => `<th style="position:sticky;top:0;z-index:2;background:#F7FAF9;padding:10px ${c ? "6px;text-align:center" : "6px"};font-weight:600;white-space:nowrap">${t}</th>`;
+    const hayAisl = L.some(r => r.v.cAisl);
+    const filas = L.map(({ v, x }) => {
+      const e = Math.min(Math.max(v.est || 0, 0), 100);
+      return `<tr class="clk" data-p="${escT(x.cod)}" style="border-top:1px solid #EEF3F1">`
+        + `<td style="padding:8px 12px;color:#5B6B66;white-space:nowrap">${ddmm(v.fecha)}</td>`
+        + (conProy ? `<td style="padding:8px 6px;font-weight:700;white-space:nowrap">${escT(x.cod)}</td><td style="padding:8px 6px;white-space:nowrap">${escT(x.p?.grower || "–")} <span style="color:#5B6B66">· ${escT(x.p?.tri_campos?.nombre || "")}</span></td>` : "")
+        + `<td style="padding:8px 6px"><span style="padding:3px 8px;border-radius:6px;background:#EEF3F1;font-weight:600;font-size:11px;white-space:nowrap">${escT(v.finalizado ? "Finalizado" : v.labor)}</span></td>`
+        + `<td style="padding:5px 6px;text-align:center">${circ(v.color, 22, "Color del día: panojas y FT con polen")}</td>`
+        + `<td style="padding:5px 6px;text-align:center">${circ(v.cCoin, 22, `Estigmas ${f0(v.est)}% · polen total ${f0(v.polen)}%`)}</td>`
+        + `<td style="padding:5px 6px;text-align:center">${circ(v.cPan, 22, `Panojas con polen ${pct(v.pan)}`)}</td>`
+        + `<td style="padding:5px 6px;text-align:center">${circ(v.cFT, 22, `FT con polen ${v.ft == null ? "–" : pct(v.ft * 100)}`)}</td>`
+        + (hayAisl ? `<td style="padding:5px 6px;text-align:center">${circ(v.cAisl, 22, v.aislDist != null ? `Distancia ${f0(v.aislDist)} m` : "Aislamiento activo: " + (v.aislActivo || "–"))}</td>` : "")
+        + `<td style="padding:8px 6px"><div style="display:flex;align-items:center;gap:6px"><div style="width:54px;height:6px;border-radius:3px;background:#EEF3F1;flex:none"><div style="height:6px;border-radius:3px;background:#14837A;width:${Math.round(e)}%"></div></div>${v.est == null ? "–" : Math.round(e) + "%"}</div></td>`
+        + `<td style="padding:8px 6px;font-weight:600;text-align:right">${sinDesp(v) || v.desp == null ? "—" : f1(v.desp)}</td>`
+        + `<td style="padding:8px 12px;text-align:right;color:#5B6B66">${pct(v.polen)}</td></tr>`;
+    }).join("");
+    return `<div style="${CARD}padding:0;overflow:auto;max-height:68vh"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:#5B6B66;text-align:left">`
+      + th("Fecha") + (conProy ? th("Proyecto") + th("Grower · Campo") : "") + th("Labor") + th("Día", 1) + th("Coincid.", 1) + th("Panojas", 1) + th("FT", 1) + (hayAisl ? th("Aislam.", 1) : "") + th("Estigmas") + th("Despanoje %") + th("Polen M1+M2")
+      + `</tr></thead><tbody>${filas}</tbody></table></div>`;
+  }
+
+  // ----- páginas -----
+  function pPortada(d){
+    const { res, tot, fin, ins, sinI, visitas, hoy, desde7 } = d;
+    const pI = tot ? (fin + ins) / tot : 0;
+    const rojos7 = visitas.filter(r => r.v.fecha >= desde7 && r.v.color === "R").length;
+    const ring = `<svg width="150" height="150" viewBox="0 0 150 150" style="flex:none"><circle cx="75" cy="75" r="60" fill="none" stroke="#EEF3F1" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="#14837A" stroke-width="16" stroke-linecap="round" stroke-dasharray="${Math.round(377 * pI)} 377" transform="rotate(-90 75 75)"><title>Inspeccionados: ${fin + ins} de ${tot}</title></circle><text x="75" y="83" text-anchor="middle" font-size="28" font-weight="700" fill="#13261F">${Math.round(pI * 100)}%</text></svg>`;
+    const li = (c, n, v) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${n}<b style="margin-left:auto">${v}</b></div>`;
+    const leg = `<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;min-width:170px;flex:1">${li("#0F4C47", "Finalizados", fin)}${li("#14837A", "En inspección", ins)}${li("#DCE5E2", "Sin inspección", sinI)}</div>`;
+    // reemplaza el bloque FRA: color del día de la última visita de los lotes en inspección
+    const enC = res.filter(x => x.estado === "En inspección" && x.u?.color);
+    const n = { G: 0, Y: 0, R: 0 }; enC.forEach(x => n[x.u.color]++);
+    const nT = enC.length, rojos = enC.filter(x => x.u.color === "R");
+    const seg = (c, k) => n[k] ? `<div data-tip="${NOMC[k]}: ${n[k]} proyecto(s)" style="width:${Math.round(n[k] / nT * 100)}%;${SEM[k]};display:flex;align-items:center;padding-left:10px">${n[k]}</div>` : "";
+    const col = !nT ? `<div style="color:#5B6B66;font-size:13px;padding:20px 0">Todavía no hay proyectos en inspección.</div>`
+      : `<div style="display:flex;height:38px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:700">${seg(0, "G")}${seg(0, "Y")}${seg(0, "R")}</div>
+         <div style="display:flex;gap:16px;font-size:12px;color:#5B6B66;margin-top:10px;flex-wrap:wrap"><span>Verde ${pc0(n.G, nT)}</span><span>Amarillo ${pc0(n.Y, nT)}</span><span>Rojo ${pc0(n.R, nT)}</span></div>
+         ${rojos.length ? `<div class="clk" data-go="alarmas" style="margin-top:16px;padding:12px;border-radius:10px;background:#FBEDEB;color:#8A2219;font-size:12px;line-height:1.5"><b>${rojos.length} proyecto(s) en rojo</b> · ${rojos.map(x => escT(x.cod)).join(", ")} · ver Alarmas.</div>` : ""}`;
+    return band("Inspecciones de campo · Maíz TRI", "Última inspección cargada: " + (d.ult ? ddmmyy(d.ult) : "sin datos todavía"))
+      + `<div class="g4">${kpi("Proyectos TRI en el filtro actual", "#13261F", "Total proyectos", tot, "Ensayos TRI · campaña")}${kpi("Proyectos con al menos una visita de floración", "#14837A", "Inspeccionados", fin + ins, pc0(fin + ins, tot) + " del total")}${kpi("Proyectos con el lote marcado como finalizado en Cropwise", "#0F4C47", "Finalizados", fin, pc0(fin, tot) + " del total")}${kpi("Visitas de la última semana con color del día rojo", "#C8382D", "Días rojos (últimos 7 días)", rojos7, "Visitas con color del día rojo")}</div>`
+      + `<div class="g2"><div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Avance de inspección</div><div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">${ring}${leg}</div></div>`
+      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Color del día · última visita (en curso)</div>${col}</div></div>`;
+  }
+
+  function pAvance(d){
+    const { res, tot, fin, ins, sinI } = d;
+    const gs = {}; res.forEach(x => { const g = x.p?.grower || "(sin grower)"; (gs[g] = gs[g] || []).push(x); });
+    const barras = Object.entries(gs).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([g, L]) => {
+      const t = L.length, f = L.filter(x => x.estado === "Finalizado").length, i = L.filter(x => x.estado === "En inspección").length, s = t - f - i;
+      return `<div data-tip="${escT(g)}: ${f} finalizados · ${i} en inspección · ${s} sin inspección" style="display:grid;grid-template-columns:minmax(70px,110px) 1fr 34px;align-items:center;gap:10px;margin:9px 0;cursor:default">`
+        + `<span style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escT(g)}</span>`
+        + `<div style="display:flex;height:24px;border-radius:6px;overflow:hidden;background:#DCE5E2;font-size:11px;font-weight:700">`
+        + (f ? `<div style="width:${Math.floor(f / t * 100)}%;background:#0F4C47;color:#FFFFFF;display:flex;align-items:center;justify-content:center">${f}</div>` : "")
+        + (i ? `<div style="width:${Math.floor(i / t * 100)}%;background:#4FB3A6;color:#0B2E2A;display:flex;align-items:center;justify-content:center">${i}</div>` : "")
+        + (s ? `<div style="flex:1;color:#3B4A45;display:flex;align-items:center;justify-content:center">${s}</div>` : "")
+        + `</div><span style="font-size:12px;color:#5B6B66;text-align:right">${t}</span></div>`;
+    }).join("");
+    const et = ETAPAS.map(e => [e, res.filter(x => x.estado === "En inspección" && x.u?.labor === e).length]).concat([["Finalizado", fin]]);
+    const mx = Math.max(1, ...et.map(e => e[1]));
+    const columnas = et.map(([e, n]) => `<div data-tip="${e}: ${n} proyecto(s)" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:200px;min-width:0"><b style="font-size:13px">${n}</b><div style="width:70%;max-width:46px;height:${Math.floor(n / mx * 150) + 4}px;border-radius:6px 6px 0 0;background:${e === "Finalizado" ? "#0F4C47" : "#4FB3A6"}"></div><span style="font-size:10px;color:#5B6B66;text-align:center;height:14px;white-space:nowrap">${e.replace("Pasada ", "P")}</span></div>`).join("");
+    const c = { G: 0, Y: 0, R: 0 }; res.forEach(x => { if (x.estado === "En inspección" && x.u?.color) c[x.u.color]++; });
+    const cS = tot - c.G - c.Y - c.R;
+    const L = k => Math.floor(289 * (tot ? k / tot : 0));
+    const lG = L(c.G), lY = L(c.Y), lR = L(c.R), lS = 289 - lG - lY - lR;
+    const arco = (col, len, off, t) => `<circle cx="60" cy="60" r="46" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${len} 289" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${t}</title></circle>`;
+    const donut = `<svg width="120" height="120" viewBox="0 0 120 120" style="flex:none">${arco("#1F8A5B", lG, 0, "Verde: " + c.G)}${arco("#F2C14E", lY, lG, "Amarillo: " + c.Y)}${arco("#C8382D", lR, lG + lY, "Rojo: " + c.R)}${arco("#DCE5E2", lS, lG + lY + lR, "Sin color / finalizado: " + cS)}<text x="60" y="60" text-anchor="middle" font-size="20" font-weight="700" fill="#13261F">${tot}</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="#5B6B66">lotes</text></svg>`;
+    const fila = (col, n, v, gris) => `<div style="display:flex;justify-content:space-between${gris ? ";color:#5B6B66" : ""}"><span><span style="color:${col}">●</span> ${n}</span><b>${v}</b></div>`;
+    const legF = `<div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:12px"><div style="font-size:14px;font-weight:600">Color de la última visita</div>${fila("#1F8A5B", "Verde", c.G)}${fila("#C99A1E", "Amarillo", c.Y)}${fila("#C8382D", "Rojo", c.R)}${fila("#B9C7C2", "Sin color / finalizado", cS, 1)}</div>`;
+    return band("Avance de inspección", "Estado de cada proyecto según su última visita")
+      + `<div class="g4">${kpi("Proyectos TRI en el filtro actual", "#13261F", "Total proyectos", tot, "en el filtro actual")}${kpi("Proyectos sin visitas de floración todavía", "#DCE5E2", "Sin inspección", sinI, pc0(sinI, tot))}${kpi("Proyectos con visitas de floración y sin finalizar", "#4FB3A6", "En inspección", ins, pc0(ins, tot))}${kpi("Proyectos con el lote marcado como finalizado en Cropwise", "#0F4C47", "Finalizados", fin, pc0(fin, tot))}</div>`
+      + `<div class="g2b"><div style="${CARD}"><div style="font-size:14px;font-weight:600">Estado por grower</div>${barras}<div style="display:flex;gap:18px;font-size:12px;color:#5B6B66;margin-top:14px;flex-wrap:wrap"><span><span style="color:#0F4C47">■</span> Finalizado</span><span><span style="color:#4FB3A6">■</span> En inspección</span><span><span style="color:#B9C7C2">■</span> Sin inspección</span></div></div>`
+      + `<div style="display:flex;flex-direction:column;gap:16px;min-width:0"><div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #E3EAE8">${columnas}</div></div>`
+      + `<div style="${CARD}display:flex;align-items:center;gap:22px">${donut}${legF}</div></div></div>`;
+  }
+
+  function pVisitas(d){
+    const V = d.visitas.filter(r => esFlor(r.v));
+    const n = V.length, k = c => V.filter(r => r.v.color === c).length;
+    const res = `<div class="g4" style="margin-bottom:14px">${[["Visitas", n, ""], ["Días verdes", pc0(k("G"), n), "#1F7A50"], ["Días amarillos", pc0(k("Y"), n), "#8A6400"], ["Días rojos", pc0(k("R"), n), "#B02E24"]].map(([l, v, c]) => `<div style="${CARD}padding:12px 16px"><div style="font-size:11px;color:#5B6B66">${l}</div><div style="font-size:22px;font-weight:700${c ? ";color:" + c : ""}">${v}</div></div>`).join("")}</div>`;
+    const L = V.slice().sort((a, b) => String(b.v.fecha || "").localeCompare(String(a.v.fecha || "")) || a.x.cod.localeCompare(b.x.cod)).slice(0, 150);
+    return band("Reporte de visitas", "Una fila por visita · calificación por criterio · tocá una fila para ver el proyecto")
+      + res + (n ? tablaVisitas(L, true) + (n > 150 ? `<div style="font-size:11px;color:#5B6B66;margin-top:8px">Se muestran las 150 visitas más recientes. Filtrá por campo, grower o proyecto para ver el resto.</div>` : "") : vacio("Todavía no hay visitas cargadas para este filtro."));
+  }
+
+  function pDetalle(d){
+    const cod = S.sel || S.f.proyecto;
+    const x = cod && d.res.find(r => r.cod === cod);
+    if (!x){
+      const ordE = { R: 0, Y: 1, G: 2 };
+      const L = d.res.filter(r => r.vs.length).sort((a, b) => (a.estado === "Finalizado") - (b.estado === "Finalizado") || (ordE[a.u.color] ?? 3) - (ordE[b.u.color] ?? 3) || a.cod.localeCompare(b.cod));
+      return band("Detalle por proyecto", "Elegí un proyecto")
+        + (L.length ? `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Proyectos con inspecciones · color de la última visita</div><div style="display:flex;gap:8px;flex-wrap:wrap">${L.map(r => `<button type="button" class="chipP" data-p="${escT(r.cod)}">${r.estado === "Finalizado" ? `<span style="display:inline-flex;width:24px;height:24px;border-radius:6px;background:#0F4C47;color:#fff;align-items:center;justify-content:center;font-size:11px">F</span>` : circ(r.u.color, 24)}${escT(r.cod)}</button>`).join("")}</div></div>` : vacio("No hay proyectos con inspecciones en este filtro."));
     }
-    return `<div class="cq-graf"><svg viewBox="0 0 ${w} ${h}" width="100%" style="min-width:300px;max-width:${w}px" role="img" aria-label="Curva de coincidencia">${g}</svg></div>
-      <div class="cq-leg">${S4.map(([, n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>`;
+    const p = x.p, u = x.u, vs = x.vs;
+    const dato = (l, v) => [l, `<b style="color:#FFFFFF;font-size:13px">${escT(v ?? "–")}</b>`];
+    const datos = [dato("Campo", p?.tri_campos?.nombre), dato("Grower", p?.grower), dato("Superficie", p?.superficie_ha != null ? f1(p.superficie_ha) + " ha" : "–"), dato("Visitas", vs.length)];
+    const pillB = (t, am) => `<span style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:${am ? 700 : 600};${am ? "background:#E8B23A;color:#3D2E00" : "background:rgba(255,255,255,0.16);color:#FFFFFF"}">${t}</span>`;
+    const ficha = `<div class="ficha" style="background:#0F4C47;color:#FFFFFF;border-radius:14px;padding:14px 20px;margin-bottom:14px">`
+      + `<div><div style="font-size:11px;color:#B9D6CF">Proyecto</div><div style="font-size:24px;font-weight:700">${escT(x.cod)}</div></div>`
+      + `<div class="dat">${datos.map(r => `<div><div>${r[0]}</div>${r[1]}</div>`).join("")}</div>`
+      + `<div style="margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end">${pillB(p?.trait_macho === true ? "Trait en macho" : "Sin trait en macho", p?.trait_macho === true)}${pillB(escT(x.estado) + (u ? " · " + escT(u.labor) : ""))}</div>`
+      + `<button type="button" data-volver="1" style="all:unset;cursor:pointer;font-size:12px;font-weight:600;color:#CFE6E0;padding:4px 0">← Todos los proyectos</button></div>`;
+    if (!vs.length) return band("Detalle por proyecto", "Sin visitas todavía") + ficha + vacio("Este proyecto todavía no tiene inspecciones cargadas.");
+    const ultCon = k => vs.filter(v => v[k] != null).pop();
+    const vP = ultCon("pan"), vF = ultCon("ft");
+    const aisl = vs.filter(v => v.cAisl), minD = vs.map(v => v.aislDist).filter(v => v != null);
+    const cA = aisl.some(v => v.cAisl === "R") ? "R" : aisl.some(v => v.cAisl === "Y") ? "Y" : aisl.length ? "G" : null;
+    const tile = (c, l, v, s) => `<div style="${CARD}display:flex;align-items:center;gap:12px;padding:12px 16px">${circ(c, 34)}<div><div style="font-size:11px;color:#5B6B66">${l}</div><div style="font-size:20px;font-weight:700">${v} <span style="font-size:11px;font-weight:500;color:#5B6B66">${s}</span></div></div></div>`;
+    const tiles = `<div class="t3">${tile(vP?.cPan, "Panoja con polen", vP ? pct(vP.pan) : "—", "última visita")}${tile(vF?.cFT, "FT con polen", vF ? pct(vF.ft * 100) : "—", "última visita")}${tile(cA, "Aislamiento", minD.length ? f0(Math.min(...minD)) + " m" : "Sin desvíos", minD.length ? "distancia mínima" : "sin aislamiento cargado")}</div>`;
+    const cv = curva(vs);
+    const peorC = vs.map(v => v.cCoin).filter(Boolean);
+    const curvaH = `<div style="${CARD}margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div style="font-size:14px;font-weight:600">Curva de coincidencia</div>`
+      + `<div style="display:flex;gap:14px;font-size:11px;color:#5B6B66;flex-wrap:wrap"><span><b style="color:#1F8A5B">━</b> Estigmas %</span><span><b style="color:#2F80ED">━</b> Macho 1 %</span><span><b style="color:#1F3A5F">━</b> Macho 2 %</span><span><b style="color:#E8A35C">┄</b> Despanoje %</span></div></div>`
+      + `<div class="scr">${cv.svg || `<div style="color:#5B6B66;font-size:13px;padding:20px 0">Sin datos de coincidencia.</div>`}</div>`
+      + (cv.sec ? `<div style="font-size:11px;color:#5B6B66;font-weight:600;margin:6px 0">Secuencia de coincidencia · ${peorC.filter(c => c === "G").length} verde · ${peorC.filter(c => c === "Y").length} amarillo · ${peorC.filter(c => c === "R").length} rojo</div><div style="display:flex;gap:4px;flex-wrap:wrap">${cv.sec}</div>` : "") + `</div>`;
+    const L = vs.slice().reverse().map(v => ({ v, x }));
+    return band("Detalle por proyecto", "Última visita: " + ddmmyy(u.fecha)) + ficha + tiles + curvaH + tablaVisitas(L, false);
+  }
+
+  function pAlarmas(d){
+    const desde = S.periodo === "hoy" ? d.hoy : S.periodo === "7" ? d.desde6 : "0000";
+    const V = d.visitas.filter(r => (r.v.fecha || "") >= desde);
+    const NOMP = { hoy: "Hoy", 7: "7 días", camp: "Campaña" };
+    const colA = (tit, sub, k, val, det) => {
+      const n = c => V.filter(r => r.v[k] === c).length;
+      const L = V.filter(r => r.v[k] === "R" || r.v[k] === "Y").sort((a, b) => String(b.v.fecha || "").localeCompare(String(a.v.fecha || "")) || a.x.cod.localeCompare(b.x.cod));
+      const items = L.map(({ v, x }) => `<div class="clk" data-p="${escT(x.cod)}" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#F7FAF9;margin-bottom:8px">${circ(v[k], 30)}<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">${escT(x.cod)} <span style="font-weight:500;color:#5B6B66;font-size:11px">· ${escT(x.p?.tri_campos?.nombre || "")}</span></div><div style="font-size:11px;color:#5B6B66">${ddmm(v.fecha)} · ${escT(x.p?.grower || "–")} · ${det(v)}</div></div><div style="font-size:15px;font-weight:700;text-align:right;white-space:nowrap">${val(v)}</div></div>`).join("");
+      const caja = (bg, col, l, v) => `<span style="flex:1;padding:8px 10px;border-radius:8px;background:${bg};color:${col};font-size:11px">${l}<b style="display:block;font-size:20px">${v}</b></span>`;
+      return `<div style="${CARD}padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0"><div style="flex:none;padding:16px 18px 12px;border-bottom:1px solid #EEF3F1"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:15px">${tit}</b><span style="font-size:11px;color:#5B6B66">${sub}</span></div>`
+        + `<div style="display:flex;gap:8px;margin-top:10px">${caja("#C8382D", "#FFFFFF", "Rojo", n("R"))}${caja("#F2C14E", "#3D2E00", "Amarillo", n("Y"))}${caja("#E6F3EC", "#155C3C", "Verde", n("G"))}</div></div>`
+        + `<div style="padding:10px 12px;overflow:auto;max-height:62vh">${items || `<div style="font-size:12px;color:#5B6B66;padding:8px">Sin alarmas en el período.</div>`}</div></div>`;
+    };
+    const est = v => "Estigmas " + f0(v.est) + "%";
+    return band("Alarmas", "Visitas en amarillo o rojo, más recientes primero · período: " + NOMP[S.periodo])
+      + `<div class="g3">${colA("Panojas con polen", "según trait y estigmas", "cPan", v => pct(v.pan), est)}${colA("FT con polen", "más de 1% con estigmas", "cFT", v => v.ft == null ? "–" : pct(v.ft * 100), est)}${colA("Aislamiento", "distancia según trait", "cAisl", v => v.aislDist != null ? f0(v.aislDist) + " m" : "–", v => "Activo: " + escT(v.aislActivo || "–"))}</div>`;
   }
 
   // ----- pantalla -----
   function render(){
-    const host = $("calidad-host"); if (!host) return;
+    const root = S.root; if (!root) return;
     const c = S.carga;
     const cuando = c ? new Date(c.cargado) : null;
     const fh = cuando ? `${fmtDate(cuando.toISOString().slice(0, 10))} ${cuando.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })} hs` : null;
@@ -2225,99 +2402,66 @@ const CAL = (() => {
     const porP = {};
     (S.filas || []).filter(f => pasa(f.proyecto)).forEach(f => { const p = proyDe(f.proyecto); (porP[f.proyecto] = porP[f.proyecto] || []).push(calcular(f, p?.trait_macho === true)); });
     for (const k in porP) porP[k].sort((a, b) => String(a.fecha || "").localeCompare(String(b.fecha || "")));
-    const hoy = hoyIso();
     const res = Object.keys(porP).map(cod => {
-      const vs = porP[cod], u = vs[vs.length - 1], p = proyDe(cod);
-      const fin = vs.some(v => v.finalizado);
-      return { cod, p, vs, u, fin, dias: u.fecha ? Math.round((new Date(hoy) - new Date(u.fecha)) / DIA) : null, estado: fin ? "F" : (u.color || "S") };
+      const vs = porP[cod], u = vs[vs.length - 1], fin = vs.some(v => v.finalizado);
+      return { cod, p: proyDe(cod), vs, u, estado: fin ? "Finalizado" : vs.some(esFlor) ? "En inspección" : "Sin inspección" };
     });
-    // proyectos de InstaTRI sin inspección
-    proysF.forEach(p => { if (!porP[codP(p)]) res.push({ cod: codP(p), p, vs: [], u: null, fin: false, dias: null, estado: "S" }); });
+    proysF.forEach(p => { if (!porP[codP(p)]) res.push({ cod: codP(p), p, vs: [], u: null, estado: "Sin inspección" }); });
+    const hoy = hoyIso(), menos = n => new Date(new Date(hoy) - n * DIA).toISOString().slice(0, 10);
+    const visitas = res.flatMap(x => x.vs.map(v => ({ v, x })));
+    const tot = res.length, fin = res.filter(x => x.estado === "Finalizado").length, ins = res.filter(x => x.estado === "En inspección").length;
+    const d = { res, visitas, tot, fin, ins, sinI: tot - fin - ins, hoy, desde7: menos(7), desde6: menos(6), ult: visitas.map(r => r.v.fecha).filter(Boolean).sort().pop() };
+    const ultTodas = (S.filas || []).map(f => f.fecha).filter(Boolean).sort().pop();
 
-    let cuerpo = "";
-    if (S.error && !c) cuerpo = `<div class="cq-empty">No se pudieron leer los datos de calidad (${escT(S.error)}).</div>`;
-    else if (!c) cuerpo = `<div class="cq-empty">Todavía no se cargó ningún archivo.<br>Exportá el <b>Monitoring consolidate report</b> de Cropwise (CSV o Excel) y subilo con <b>Subir archivo</b>.</div>`;
-    else {
-      const insp = res.filter(x => x.vs.length), tot = res.length;
-      const ult = insp.map(x => x.u.fecha).filter(Boolean).sort().pop();
-      const desde7 = new Date(new Date(hoy) - 7 * DIA).toISOString().slice(0, 10);
-      const rojos7 = insp.filter(x => x.vs.some(v => v.fecha >= desde7 && v.color === "R")).length;
-      // Portada
-      cuerpo += `<div class="cq-kpis">
-        <div class="cq-kpi"><div class="l">Proyectos</div><div class="v">${tot}</div></div>
-        <div class="cq-kpi"><div class="l">Inspeccionados</div><div class="v">${insp.length}</div><div class="s">${tot ? Math.round(insp.length / tot * 100) : 0}% del total</div></div>
-        <div class="cq-kpi"><div class="l">Finalizados</div><div class="v">${res.filter(x => x.fin).length}</div></div>
-        <div class="cq-kpi"><div class="l">Visitas</div><div class="v">${insp.reduce((a, x) => a + x.vs.length, 0)}</div></div>
-        <div class="cq-kpi"><div class="l">Última inspección</div><div class="v" style="font-size:20px">${ult ? fmtDate(ult) : "–"}</div></div>
-        <div class="cq-kpi" style="border-color:var(--red-border);background:var(--red-bg)"><div class="l" style="color:var(--red)">Rojos 7 días</div><div class="v" style="color:var(--red)">${rojos7}</div></div>
-      </div>`;
-      // Avance por grower
-      const gs = {}; res.forEach(x => { const g = x.p?.grower || "Sin grower"; (gs[g] = gs[g] || []).push(x); });
-      const ORD = ["F", "G", "Y", "R", "S"], NOM = { F: "Finalizado", G: "Verde", Y: "Amarillo", R: "Rojo", S: "Sin inspección" };
-      const etapas = {}; res.forEach(x => { const e = x.fin ? "Finalizado" : x.u ? x.u.labor : "Sin inspección"; etapas[e] = (etapas[e] || 0) + 1; });
-      cuerpo += `<div class="cq-sec"><h3>Avance por grower</h3>
-        ${Object.keys(gs).sort().map(g => { const L = gs[g], n = L.length; return `<div class="cq-g"><span>${escT(g)}</span><span class="bar">${ORD.map(k => { const m = L.filter(x => x.estado === k).length; return m ? `<i style="width:${m / n * 100}%;background:${COLOR[k]}" title="${NOM[k]}: ${m}"></i>` : ""; }).join("")}</span><span class="n">${n}</span></div>`; }).join("")}
-        <div class="cq-leg">${ORD.map(k => `<span><i style="background:${COLOR[k]}"></i>${NOM[k]}</span>`).join("")}<span>· color = semáforo de la última visita</span></div>
-        <div class="cq-et">${Object.entries(etapas).sort((a, b) => b[1] - a[1]).map(([e, n]) => `<span>${escT(e)}: ${n}</span>`).join("")}</div>
-      </div>`;
-      // Alarmas
-      const desde = S.periodo === "hoy" ? hoy : S.periodo === "7" ? desde7 : "0000";
-      const bloque = (tit, k, val) => {
-        const hits = []; insp.forEach(x => { const vv = x.vs.filter(v => (v.fecha || "") >= desde && (v[k] === "R" || v[k] === "Y")); if (vv.length){ const peor = vv.find(v => v[k] === "R") || vv[vv.length - 1]; hits.push({ x, c: peor[k], v: peor }); } });
-        hits.sort((a, b) => (a.c === "R" ? 0 : 1) - (b.c === "R" ? 0 : 1) || a.x.cod.localeCompare(b.x.cod));
-        const nR = hits.filter(h => h.c === "R").length, nY = hits.length - nR;
-        return `<div><b class="t">${tit}</b><div class="cnt">${pill("R", nR + " rojo" + (nR === 1 ? "" : "s"))}${pill("Y", nY + " amarillo" + (nY === 1 ? "" : "s"))}</div>
-          ${hits.length ? hits.map(h => `<button type="button" class="cq-chipp cq-${h.c}" data-p="${escT(h.x.cod)}">${escT(h.x.cod)} · ${val(h.v)}</button>`).join("") : `<span style="font-size:12.5px;font-weight:700;color:var(--text-faint)">Sin alarmas</span>`}</div>`;
-      };
-      cuerpo += `<div class="cq-sec"><h3><span>Alarmas</span><span class="cq-seg" id="cq-per">${[["hoy", "Hoy"], ["7", "7 días"], ["camp", "Campaña"]].map(([k, n]) => `<button type="button" data-k="${k}" class="${S.periodo === k ? "on" : ""}">${n}</button>`).join("")}</span></h3>
-        <div class="cq-al">${bloque("Panojas con polen", "cPan", v => pct(v.pan))}${bloque("FT con polen", "cFT", v => pct(v.ft * 100))}${bloque("Aislamiento", "cAisl", v => v.aislDist != null ? f1(v.aislDist) + " m" : "activo")}</div></div>`;
-      // Proyectos
-      const ordE = { R: 0, Y: 1, G: 2, F: 3, S: 4 };
-      const lista = res.filter(x => x.vs.length).sort((a, b) => ordE[a.estado] - ordE[b.estado] || a.cod.localeCompare(b.cod));
-      cuerpo += lista.length ? `<div class="cq-list">${lista.map(x => {
-        const u = x.u, on = S.abierto === x.cod, hayAisl = x.vs.some(v => v.cAisl);
-        const sub = [x.p?.tri_campos?.nombre, u.fecha ? "última visita " + fmtDate(u.fecha) + (x.dias != null ? ` (hace ${x.dias} d)` : "") : null, `${x.vs.length} visita${x.vs.length > 1 ? "s" : ""}`].filter(Boolean).map(escT).join(" · ");
-        const sem = `${pill(u.cCoin, "Coincidencia" + (u.cCoin ? " " + NOMC[u.cCoin].toLowerCase() : " –"))}${pill(u.cPan, "Panojas con polen" + (u.cPan ? "" : " –"))}${pill(u.cFT, "FT con polen" + (u.cFT ? "" : " –"))}${hayAisl ? pill(x.vs.filter(v => v.cAisl).pop().cAisl, "Aislamiento") : ""}`;
-        const met = [["Labor", escT(x.fin ? "Finalizado" : u.labor)], ["Estigmas", pct(u.est)], ["Polen M1+M2", pct(u.polen)], ["Despanoje", pct(u.desp)], ["Panoja c/ polen", pct(u.pan)], ["Fuera rec. panojas", u.fueraPan == null ? "–" : f1(u.fueraPan)]].map(([l, v]) => `<div><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
-        const det = on ? curva(x.vs) + `<div class="cq-tbl"><table><thead><tr><th>Fecha</th><th>Labor</th><th>Coincid.</th><th>Panojas</th><th>FT</th>${hayAisl ? "<th>Aislam.</th>" : ""}<th class="r">Estigmas</th><th class="r">Polen M1+M2</th><th class="r">M1</th><th class="r">M2</th><th class="r">Despanoje</th><th class="r">Asomando</th></tr></thead><tbody>${x.vs.slice().reverse().map(v => `<tr><td>${v.fecha ? fmtDate(v.fecha) : "–"}</td><td>${escT(v.labor)}</td><td>${pill(v.cCoin, v.cCoin ? NOMC[v.cCoin] : "–")}</td><td>${pill(v.cPan, pct(v.pan))}</td><td>${pill(v.cFT, v.ft == null ? "–" : pct(v.ft * 100))}</td>${hayAisl ? `<td>${pill(v.cAisl, v.aislDist != null ? f1(v.aislDist) + " m" : v.aislActivo || "–")}</td>` : ""}<td class="r">${pct(v.est)}</td><td class="r">${pct(v.polen)}</td><td class="r">${pct(v.m1)}</td><td class="r">${pct(v.m2)}</td><td class="r">${pct(v.desp)}</td><td class="r">${v.asom == null ? "–" : f1(v.asom)}</td></tr>`).join("")}</tbody></table></div>` : "";
-        return `<div class="cq-card ${on ? "on" : ""}" data-p="${escT(x.cod)}" style="--sem:${COLOR[x.estado] || "var(--border)"}">
-          <div class="cq-top"><div><b>${escT(x.cod)}</b>${x.p?.grower ? " " + chipGrower(x.p.grower) : ""}<div class="cq-sub">${sub}</div></div>${on ? `<button type="button" class="cq-x" data-cerrar="1">Cerrar</button>` : ""}</div>
-          <div class="cq-sem">${sem}</div><div class="cq-met">${met}</div>${det}</div>`;
-      }).join("")}</div>` : `<div class="cq-empty">No hay inspecciones con este filtro.</div>`;
-    }
-
-    host.innerHTML = `
-      <div class="cq-head">
-        <div><h2>Calidad de lotes</h2>
-          <div class="cq-act">${c ? `Última actualización: <b>${escT(fh)}</b> · ${escT(c.archivo || "")} · ${c.filas} visitas${c.email ? " · " + escT(c.email) : ""}` : "Sin datos cargados"}</div>
-          <div class="cq-act" id="cq-estado" role="status"></div>
-        </div>
-        <div><input type="file" id="cq-file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-          <button type="button" class="cq-btn" id="cq-subir"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Subir archivo</button></div>
-      </div>
-      <div class="cq-fil">
+    let cuerpo;
+    if (S.error && !c) cuerpo = band("Calidad de lotes", "Error") + vacio(`No se pudieron leer los datos de calidad (${escT(S.error)}).`);
+    else if (!c) cuerpo = band("Calidad de lotes", "Sin datos cargados") + vacio(`Todavía no se cargó ningún archivo.<br>Exportá el <b>Monitoring consolidate report</b> de Cropwise (CSV o Excel) y subilo con <b>Subir archivo</b>.`);
+    else cuerpo = ({ portada: pPortada, avance: pAvance, visitas: pVisitas, detalle: pDetalle, alarmas: pAlarmas }[S.pag] || pPortada)(d);
+    // la banda va primero; los filtros debajo
+    const i = cuerpo.indexOf("</div></div>") + 12;
+    const filtros = `<div class="fq-fil">
         <select id="cq-campo" aria-label="Campo"><option value="">Todos los campos</option>${campos.map(v => opt(v, S.f.campo)).join("")}</select>
         <select id="cq-grower" aria-label="Grower"><option value="">Todos los growers</option>${growers.map(v => opt(v, S.f.grower)).join("")}</select>
         <select id="cq-proyecto" aria-label="Proyecto"><option value="">Todos los proyectos</option>${codigos.map(v => opt(v, S.f.proyecto)).join("")}</select>
+        ${S.pag === "alarmas" ? `<span class="fq-seg">${[["hoy", "Hoy"], ["7", "7 días"], ["camp", "Campaña"]].map(([k, n]) => `<button type="button" data-per="${k}" class="${S.periodo === k ? "on" : ""}">${n}</button>`).join("")}</span>` : ""}
+      </div><div class="fq-est" id="cq-estado" role="status"></div>`;
+    const act = c ? `<b style="color:#FFFFFF;font-size:13px">${escT(fh)}</b><br>${escT(c.archivo || "")}<br>${c.filas} visitas${c.email ? "<br>" + escT(c.email) : ""}` : "sin datos";
+    root.innerHTML = `<style>${RCSS}</style>
+      <div class="fq-tabs">${PAGINAS.map(([k, n]) => `<button type="button" data-go="${k}" class="${S.pag === k ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="fq">${BGSVG}
+        <div class="fq-side" style="width:200px;flex:none;background:#0F4C47;color:#FFFFFF;box-sizing:border-box;padding:22px 16px;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;gap:10px"><div style="width:30px;height:30px;border-radius:8px;background:#E8B23A;display:flex;align-items:center;justify-content:center;flex:none">${ICONO}</div><div><div style="font-weight:700;font-size:14px">Field Quality</div><div style="font-size:11px;color:#B9D6CF">Maíz · ensayos TRI</div></div></div>
+          <div class="fq-nav">${PAGINAS.map(([k, n]) => `<button type="button" data-go="${k}" class="${S.pag === k ? "on" : ""}"><i></i>${n}</button>`).join("")}</div>
+          <div style="flex:1;min-height:24px"></div>
+          <button type="button" class="fq-up js-subir">${UPSVG}Subir archivo</button>
+          <div style="padding:12px;border-radius:8px;background:rgba(0,0,0,0.18);font-size:11px;color:#B9D6CF;line-height:1.5;margin-bottom:10px;word-break:break-word">Última actualización<br>${act}</div>
+          <div style="padding:12px;border-radius:8px;background:rgba(0,0,0,0.18);font-size:11px;color:#B9D6CF;line-height:1.5">Última inspección<br><b style="color:#FFFFFF;font-size:13px">${ultTodas ? ddmmyy(ultTodas) : "sin datos"}</b></div>
+        </div>
+        <div class="fq-main">
+          ${cuerpo.slice(0, i)}
+          <div class="fq-mob"><span>${c ? `Actualizado <b style="color:#13261F">${escT(fh)}</b> · ${c.filas} visitas` : "Sin datos cargados"}</span><button type="button" class="fq-up js-subir">${UPSVG}Subir</button></div>
+          ${filtros}${cuerpo.slice(i)}
+        </div>
       </div>
-      ${cuerpo}`;
+      <input type="file" id="cq-file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>`;
 
-    $("cq-subir").addEventListener("click", () => $("cq-file").click());
-    $("cq-file").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) subir(f); });
-    ["campo", "grower", "proyecto"].forEach(k => $("cq-" + k).addEventListener("change", e => { S.f[k] = e.target.value; S.abierto = null; render(); }));
-    host.querySelectorAll("#cq-per button").forEach(b => b.addEventListener("click", () => { S.periodo = b.dataset.k; render(); }));
-    const abrir = cod => { S.abierto = cod; render(); const el = host.querySelector(`.cq-card.on`); el?.scrollIntoView?.({ behavior: "smooth", block: "start" }); };
-    host.querySelectorAll(".cq-chipp").forEach(b => b.addEventListener("click", () => abrir(b.dataset.p)));
-    host.querySelectorAll(".cq-card").forEach(el => el.addEventListener("click", e => {
-      if (e.target.closest("[data-cerrar]")){ S.abierto = null; render(); return; }
-      if (el.classList.contains("on")) return;
-      abrir(el.dataset.p);
-    }));
+    root.querySelectorAll(".js-subir").forEach(b => b.addEventListener("click", () => q("cq-file").click()));
+    q("cq-file").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) subir(f); });
+    ["campo", "grower", "proyecto"].forEach(k => q("cq-" + k).addEventListener("change", e => { S.f[k] = e.target.value; if (k === "proyecto"){ S.sel = e.target.value || null; if (e.target.value) S.pag = "detalle"; } render(); }));
+  }
+  function clic(e){
+    const t = e.target.closest("[data-go],[data-p],[data-per],[data-volver]"); if (!t) return;
+    if (t.dataset.go){ S.pag = t.dataset.go; if (S.pag !== "detalle") S.sel = null; }
+    else if (t.dataset.per) S.periodo = t.dataset.per;
+    else if (t.dataset.volver){ S.sel = null; S.f.proyecto = ""; }
+    else if (t.dataset.p){ S.sel = t.dataset.p; S.pag = "detalle"; }
+    render();
+    S.root.host.closest(".view")?.scrollTo?.({ top: 0, behavior: "smooth" });
   }
 
-  let estilo = false;
   function mostrar(){
-    if (!estilo){ const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); estilo = true; }
+    const host = $("calidad-host"); if (!host) return;
+    if (!S.root){ S.root = host.shadowRoot || host.attachShadow({ mode: "open" }); S.root.addEventListener("click", clic); }
     if (S.filas) render(); else cargar();
   }
   return { mostrar, _calcular: calcular, _leer: leerArchivo };

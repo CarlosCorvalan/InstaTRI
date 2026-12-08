@@ -11,9 +11,10 @@
   (security definer; logueados menos invitado).
 - **Tablas**: `tri_calidad_cargas` (fecha y hora, archivo, filas, columnas, quién) y `tri_calidad`
   (proyecto, fecha, `datos` jsonb). Lectura: logueados menos invitado. Migración en `supabase/migrations/`.
-- **Pantalla**: última actualización (fecha y hora), filtros campo / grower / proyecto, resumen (proyectos,
-  inspeccionados, finalizados, visitas, última inspección, rojos 7 días), avance por grower, alarmas
-  (hoy / 7 días / campaña) y una tarjeta por proyecto con semáforos, curva de coincidencia y tabla de visitas.
+- **Pantalla**: mismo diseño que los paneles HTML del Power BI (mismos colores, CSS y animaciones, dentro de un
+  Shadow DOM). Páginas Portada, Avance (por grower), Visitas, Detalle (ficha, semáforos, curva de coincidencia,
+  secuencia y visitas) y Alarmas (hoy / 7 días / campaña). Barra lateral en compu, pestañas en celular.
+  Filtros campo / grower / proyecto y última actualización (fecha y hora). Sin FRA ni Entrega.
 
 ## Plan acordado (pantallas del Power BI → pestaña Calidad)
 - Origen de datos: export diario de **Cropwise** (datos crudos de las visitas). A futuro: bajada automática por
