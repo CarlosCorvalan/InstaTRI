@@ -2049,8 +2049,10 @@ const CAL = (() => {
   // Columnas de Cropwise (se buscan por nombre normalizado; la primera que exista)
   const C = {
     est: ["Coincidencia - Hembra - Estigma receptivo (%)"],
-    polen: ["Coincidencia - Macho 2 - Polen total (%)", "Coincidencia - Macho 1 - Polen total (%)"],
+    polen: ["Coincidencia - Macho 2 - Polen total (%)", "Coincidencia - Macho 1 - Polen total (%)", "Coincidencia - Macho 2 - Polen Total"],
     m1: ["Coincidencia - Macho 1 - Macho 1 con polen (%)"],
+    m1n: ["Coincidencia - Macho 1 - Macho 1 con polen"], m1t: ["Coincidencia - Macho 1 - Total Plantas"],
+    m2n: ["Coincidencia - Macho 2 - Macho 2 con polen"], m2t: ["Coincidencia - Macho 2 - Total Plantas"],
     m2: ["Coincidencia - Macho 2 - Macho 2 con polen (%)"],
     desp: ["Irregularidades en recuento - Despanoje (%)"],
     pan: ["Irregularidades en recuento - Panoja con polen (%)"],
@@ -2073,10 +2075,17 @@ const CAL = (() => {
     for (const k in d) idx[norm(k)] = d[k];
     const g = k => { for (const n of C[k]) { const v = idx[norm(n)]; if (v != null && v !== "") return v; } return null; };
     const v = { fecha: f.fecha, proyecto: f.proyecto };
-    for (const k of ["est", "polen", "m1", "m2", "desp", "pan", "ftN", "totRec", "fueraPan", "fueraMFT", "fueraHFT", "asom", "h1", "h2", "h3", "h4", "cmEst", "aislDist"]) v[k] = num(g(k));
-    const z = g("zona"); v.labor = z == null ? "Sin inspección" : (LABOR[String(z).trim()] || String(z));
+    for (const k of ["est", "polen", "m1n", "m1t", "m2n", "m2t", "m1", "m2", "desp", "pan", "ftN", "totRec", "fueraPan", "fueraMFT", "fueraHFT", "asom", "h1", "h2", "h3", "h4", "cmEst", "aislDist"]) v[k] = num(g(k));
+    // Polen total = machos con polen / total de machos (M1 + M2). El "Polen Total" de Cropwise divide por
+    // las plantas de M2 solamente y puede pasar el 100%, por eso se recalcula cuando vienen los conteos.
+    if (v.m1t || v.m2t) v.polen = ((v.m1n || 0) + (v.m2n || 0)) / ((v.m1t || 0) + (v.m2t || 0)) * 100;
+    // Aislamiento: Cropwise numera los vecinos ("Aislamento - 1 - Distancia", "- 2 -"...); vale la distancia mínima.
+    const dists = [], acts = [];
+    for (const k in idx){ const m = k.match(/^aisla(?:m|mi)ento(?: \d+)? (distancia|activo)$/); if (!m || idx[k] == null || idx[k] === "") continue; (m[1] === "distancia" ? dists : acts).push(idx[k]); }
+    const dn = dists.map(num).filter(x => x != null); if (dn.length) v.aislDist = Math.min(...dn);
+    const z = g("zona"); v.labor = z == null ? ([v.asom, v.h1, v.h2, v.h3, v.h4, v.cmEst].some(x => x != null) ? "Avanzada" : Object.keys(idx).some(k => k.startsWith("densidad ")) ? "Densidad" : "Sin inspección") : (LABOR[String(z).trim()] || String(z));
     const fin = g("fin"); v.finalizado = fin != null && /^(1|si|sí|true|finalizado)$/i.test(String(fin).trim());
-    const aa = g("aislAct"); v.aislActivo = aa == null ? null : (/^(1|si|sí)$/i.test(String(aa).trim()) ? "Si" : /^(2|no)$/i.test(String(aa).trim()) ? "No" : String(aa));
+    const aa = g("aislAct") ?? acts[0] ?? null; v.aislActivo = aa == null ? null : (/^(1|100|si|sí)$/i.test(String(aa).trim()) ? "Si" : /^(0|2|no)$/i.test(String(aa).trim()) ? "No" : String(aa));
     v.ft = v.ftN != null && v.totRec ? v.ftN / v.totRec : (v.ftN != null ? 0 : null);
     // Coincidencia
     const P = v.polen, E = v.est;
@@ -3978,7 +3987,7 @@ function initMapa(){
   tray.addEventListener("click", e => {
     const b = e.target.closest("[data-pid]"); if (!b) return;
     const pb = state.proyectos.find(x => String(x.id) === b.dataset.pid), l = loteDeProyecto(pb);
-    if (l) leafletMap.fitBounds(l.geom.coordinates[0].map(c => [c[1], c[0]]), { padding: [60, 60], maxZoom: 18 });
+    if (l) leafletMap.fitBounds(anillosLote(l).flat().map(c => [c[1], c[0]]), { padding: [60, 60], maxZoom: 18 });
     abrirStory(b.dataset.pid);
   });
   draftLayer = L.layerGroup().addTo(leafletMap);
@@ -4015,9 +4024,9 @@ function renderMapa(){
   (state.lotes || []).forEach(l => {
     const p = proyectoDeLote(l);
     if (!pasa(p)) return;
-    const col = colorLote(p), ll = l.geom.coordinates[0].map(c => [c[1], c[0]]);
+    const col = colorLote(p), ll = anillosLote(l).map(r => r.map(c => [c[1], c[0]]));
     const poly = L.polygon(ll, { color: col, weight: 2.5, fillColor: col, fillOpacity: .28 }).addTo(lotesLayer);
-    ll.forEach(x => bounds.push(x));
+    ll.flat().forEach(x => bounds.push(x));
     poly.bindPopup(`<div style="font-family:Manrope,sans-serif;min-width:190px">
       <div style="font-weight:800;font-size:15px;color:#1F3D1A">${escT(l.proyecto)}${escT(p?.tri_campos?.nombre ? " · " + p.tri_campos.nombre : "")}</div>
       <div style="font-size:13px;color:#647159;margin:3px 0 8px">${fmt2(l.area_ha)} ha · ${l.perimetro_m != null ? Math.round(l.perimetro_m) + " m perímetro" : "perímetro sin dato"}${p?.superficie_ha != null ? "<br>Superficie cargada: " + fmt2(p.superficie_ha) + " ha" : ""}</div>
@@ -4035,7 +4044,7 @@ function renderMapa(){
     const n = p.tri_campos?.nombre; if (!n) return;
     const c = campos[n] = campos[n] || { n, p, pts: [], lotes: 0 };
     const l = loteDeProyecto(p);
-    if (l){ c.lotes++; l.geom.coordinates[0].forEach(q => c.pts.push([q[1], q[0]])); }
+    if (l){ c.lotes++; anillosLote(l).flat().forEach(q => c.pts.push([q[1], q[0]])); }
     else if (p.tri_campos.lat != null && !c.fallback) c.fallback = [p.tri_campos.lat, p.tri_campos.lon];
   });
   campoData = Object.values(campos).map(c => {
@@ -4133,10 +4142,12 @@ function ptEnPoligono(x, y, ring){            // ring: [[lon,lat],...]
   return d;
 }
 function prng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Anillos exteriores de un lote (Polygon o MultiPolygon: un lote puede tener varias partes)
+function anillosLote(l){ const g = l.geom; return g.type === "MultiPolygon" ? g.coordinates.map(p => p[0]) : [g.coordinates[0]]; }
 function hashStr(x){ let h = 2166136261; for (const c of String(x)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function reubicarFotos(puntos, proyectoPorId){
   const out = {};
-  const anillo = p => { const l = loteDeProyecto(p); return l ? l.geom.coordinates[0] : null; };
+  const anillo = p => { const l = loteDeProyecto(p); return l ? anillosLote(l).reduce((a, r) => areaPerim(r).ha > areaPerim(a).ha ? r : a) : null; };
   const ocupados = {};                                     // proyecto → posiciones [lon,lat] ya usadas
   const fuera = [];
   puntos.forEach(ev => {
@@ -4247,7 +4258,9 @@ async function guardarBorrador(){
   if (ok){ cancelarModo(); toastMapa(`Lote ${proy} guardado · ${fmt2(a.ha)} ha`); }
 }
 async function upsertLotes(items){
-  const rows = items.map(it => { const a = areaPerim(it.ring); return { proyecto: it.proyecto, geom: { type: "Polygon", coordinates: [it.ring.map(c => [+c[0].toFixed(7), +c[1].toFixed(7)])] }, area_ha: +a.ha.toFixed(5), perimetro_m: +a.m.toFixed(1), fuente: it.fuente, updated_at: new Date().toISOString() }; });
+  const r7 = r => r.map(c => [+c[0].toFixed(7), +c[1].toFixed(7)]);
+  const rows = items.map(it => { const rs = it.rings || [it.ring], a = rs.map(areaPerim).reduce((x, y) => ({ ha: x.ha + y.ha, m: x.m + y.m }), { ha: 0, m: 0 });
+    return { proyecto: it.proyecto, geom: rs.length > 1 ? { type: "MultiPolygon", coordinates: rs.map(r => [r7(r)]) } : { type: "Polygon", coordinates: [r7(rs[0])] }, area_ha: +a.ha.toFixed(5), perimetro_m: +a.m.toFixed(1), fuente: it.fuente, updated_at: new Date().toISOString() }; });
   const { data, error } = await sb.from("tri_lotes").upsert(rows, { onConflict: "proyecto" }).select();
   if (error){ toastMapa("No se pudo guardar: " + error.message + " (¿corriste patch_16?)"); return false; }
   const m = {}; (state.lotes || []).forEach(l => m[l.proyecto] = l); (data || rows).forEach(l => m[l.proyecto] = l);
@@ -4283,10 +4296,13 @@ function parsearKml(txt){
   [...doc.getElementsByTagName("Placemark")].forEach(pm => {
     const sd = {}; [...pm.getElementsByTagName("SimpleData")].forEach(s => sd[s.getAttribute("name")] = s.textContent.trim());
     const nm = pm.getElementsByTagName("name")[0]?.textContent.trim();
-    const cEl = pm.getElementsByTagName("Polygon")[0]?.getElementsByTagName("coordinates")[0]; if (!cEl) return;
-    const ring = cEl.textContent.trim().split(/\s+/).map(s => s.split(",").slice(0, 2).map(Number)).filter(c => c.length === 2 && !isNaN(c[0]) && !isNaN(c[1]));
-    if (ring.length < 4) return;
-    out.push({ codigo: (sd.field_name || nm || "").toUpperCase().replace(/\s+/g, ""), granja: sd.farm_name || "", ring });
+    const rings = [...pm.getElementsByTagName("Polygon")].map(pg => {
+      const cEl = pg.getElementsByTagName("outerBoundaryIs")[0]?.getElementsByTagName("coordinates")[0] || pg.getElementsByTagName("coordinates")[0]; if (!cEl) return null;
+      const r = cEl.textContent.trim().split(/\s+/).map(s => s.split(",").slice(0, 2).map(Number)).filter(c => c.length === 2 && !isNaN(c[0]) && !isNaN(c[1]));
+      return r.length >= 4 ? r : null;
+    }).filter(Boolean);
+    if (!rings.length) return;
+    out.push({ codigo: (sd.field_name || nm || "").toUpperCase().replace(/\s+/g, "").replace(/_/g, "-"), granja: sd.farm_name || "", ring: rings[0], rings });
   });
   return out;
 }
@@ -4296,7 +4312,7 @@ async function importarArchivos(files){
   if (!todos.length) return toastMapa("No encontré polígonos en el archivo.");
   // el nombre del polígono puede ser "ITR034-A", "ITR034A" o "ITR034" (proyecto sin sublote)
   const porCod = {}; state.proyectos.forEach(p => { porCod[codP(p).toUpperCase()] = p; if (p.sublote) porCod[(p.proyecto + p.sublote).toUpperCase()] = p; else porCod[p.proyecto.toUpperCase()] = p; });
-  herr.importados = todos.map(t => { const p = porCod[t.codigo]; return { ...t, ok: !!p, destino: p ? codP(p) : null, area: areaPerim(t.ring).ha }; });
+  herr.importados = todos.map(t => { const p = porCod[t.codigo]; return { ...t, ok: !!p, destino: p ? codP(p) : null, area: t.rings.reduce((x, r) => x + areaPerim(r).ha, 0) }; });
   const pn = $("mp-panel"); pn.classList.remove("hidden");
   const buenos = herr.importados.filter(x => x.ok).length;
   pn.innerHTML = `<div class="mp-h">Importar ${todos.length} polígono${todos.length > 1 ? "s" : ""} · ${buenos} coinciden con un proyecto</div>
@@ -4305,9 +4321,9 @@ async function importarArchivos(files){
     <div class="mp-row"><button class="mp-btn" id="mp-cancel">Cancelar</button><button class="mp-btn mp-ok" id="mp-save" ${buenos ? "" : "disabled"}>Importar ${buenos}</button></div>`;
   $("mp-cancel").onclick = () => cancelarModo();
   $("mp-save").onclick = async () => {
-    const usar = $("mp-sup").checked, items = herr.importados.filter(x => x.ok).map(x => ({ proyecto: x.destino, ring: x.ring, fuente: "kml" }));
+    const usar = $("mp-sup").checked, items = herr.importados.filter(x => x.ok).map(x => ({ proyecto: x.destino, ring: x.ring, rings: x.rings, fuente: "kml" }));
     if (await upsertLotes(items)){ if (usar) for (const it of items) await usarComoSuperficie(it.proyecto, true); cancelarModo(); toastMapa(`${items.length} lotes importados`);
-      const bb = items.flatMap(i => i.ring.map(c => [c[1], c[0]])); if (bb.length) leafletMap.fitBounds(bb, { padding: [40, 40], maxZoom: 17 }); }
+      const bb = items.flatMap(i => i.rings.flat().map(c => [c[1], c[0]])); if (bb.length) leafletMap.fitBounds(bb, { padding: [40, 40], maxZoom: 17 }); }
   };
 }
 function toastMapa(msg){

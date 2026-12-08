@@ -6,6 +6,10 @@
 - **Cálculos en el navegador** con las mismas reglas que el Power BI de Field Quality: coincidencia
   (estigmas − polen M1+M2), panojas con polen, FT con polen, aislamiento (si hay datos) y color del día.
   Umbrales según `tri_proyectos.trait_macho` (vacío = sin trait). Labor = código de *Zona de labor*.
+- **Polen total** = machos con polen / total de machos (M1 + M2). El "Polen Total" de Cropwise divide solo por
+  las plantas de M2 (da más de 100%), así que se recalcula con los conteos. Aislamiento: columnas
+  "Aislamento - N - Distancia/Activo" (vale la distancia mínima; Activo 100 = sí). Visita sin zona de labor:
+  Avanzada si trae datos de Avanzada, Densidad si trae recuentos.
 - **Sin FRA ni Entrega**: los TRI no tienen entrega y se decidió no mostrar el FRA.
 - **Cada carga reemplaza todo** (el Excel trae la campaña entera). Función `public.tri_calidad_subir`
   (security definer; logueados menos invitado).
