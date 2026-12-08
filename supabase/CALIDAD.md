@@ -10,6 +10,11 @@
   las plantas de M2 (da más de 100%), así que se recalcula con los conteos. Aislamiento: columnas
   "Aislamento - N - Distancia/Activo" (vale la distancia mínima; Activo 100 = sí). Visita sin zona de labor:
   Avanzada si trae datos de Avanzada, Densidad si trae recuentos.
+- **Solo calidad**: las visitas sin datos de calidad (por ejemplo, densidad) no se suben ni se muestran.
+- **Descargar Excel** (respeta los filtros): hoja Visitas con los semáforos pintados, Resumen por proyecto,
+  una hoja por proyecto con la curva de coincidencia como gráfico de Excel (nativo, armado con JSZip porque
+  ExcelJS no hace gráficos; en Detalle sale solo el proyecto elegido) y Criterios.
+- **Pantalla**: usa todo el ancho y escala con el monitor (zoom según el ancho de la ventana).
 - **Sin FRA ni Entrega**: los TRI no tienen entrega y se decidió no mostrar el FRA.
 - **Cada carga reemplaza todo** (el Excel trae la campaña entera). Función `public.tri_calidad_subir`
   (security definer; logueados menos invitado).
