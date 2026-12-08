@@ -47,5 +47,5 @@ GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de log
 - Fungicidas: usar solo productos con el cultivo en el marbete (Miravis Duo NO tiene maíz).
 
 ## Pendientes conocidos
-- Polígonos faltantes en InstaTRI: ITR008, ITR010, ITR034-A, ITR034-B.
+- Polígono faltante en InstaTRI: ITR034-A.
 - Miravis Duo: el usuario va a corroborar stock antes de darlo de alta.
