@@ -510,7 +510,8 @@
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8"/><path d="M8 12h12"/><path d="M6 18h9"/><circle cx="17" cy="6" r="1.6" fill="#fff"/><circle cx="9" cy="18" r="0"/></svg>
     <span class="nav-lbl">Proyección</span>
     </button>
-    <button class="navbtn" id="nav-satelite" aria-label="Satélite (NDVI)" title="Satélite (NDVI)">
+    <!-- Satélite / NDVI: deshabilitado por ahora. Para volver: sacar el hidden y poner SATELITE_ON = true. -->
+    <button hidden class="navbtn" id="nav-satelite" aria-label="Satélite (NDVI)" title="Satélite (NDVI)">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/></svg>
     <span class="nav-lbl">Satélite</span>
     </button>
@@ -1629,6 +1630,8 @@ function renderAislamiento() {
   AI.mount($("aislamiento-host"));
 }
 
+// Satélite y NDVI deshabilitados por ahora (pestaña y bloque de la ficha). Los datos y la función siguen en Supabase.
+const SATELITE_ON = false;
 // ---------- SATÉLITE: NDVI / NDRE / NDMI por lote (tri_ndvi + función ndvi-tri) ----------
 const SAT = (() => {
   const IND = {
@@ -2476,6 +2479,7 @@ function renderCalidad(){ if (!state.proyectos.length) return; CAL.mostrar(); } 
 
 // ---------- nav ----------
 function showView(name){
+  if (name === "satelite" && !SATELITE_ON) name = "dashboard";
   $("view-dashboard").classList.toggle("hidden", name !== "dashboard");
   $("view-galeria").classList.toggle("hidden", name !== "galeria");
   $("view-mapa").classList.toggle("hidden", name !== "mapa");
@@ -2524,7 +2528,7 @@ showView(
   location.hash === "#clima" ? "clima" :
   location.hash === "#pronostico" ? "pronostico" :
   location.hash === "#proyeccion" ? "proyeccion" :
-  location.hash === "#satelite" ? "satelite" :
+  (SATELITE_ON && location.hash === "#satelite") ? "satelite" :
   location.hash === "#calidad" ? "calidad" :
   "dashboard"
 );
@@ -2914,7 +2918,7 @@ async function abrirFicha(proyectoId){
     el.addEventListener("click", () => abrirLightbox(el.getAttribute("data-ev"), proyectoPorId, etapaPorId));
   });
   $("ficha-modal").classList.remove("hidden");
-  cargarNdviFicha(p);
+  if (SATELITE_ON) cargarNdviFicha(p);
 }
 
 // ---------- NDVI satelital (Sentinel-2, tabla tri_ndvi, función ndvi-tri) ----------

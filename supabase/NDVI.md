@@ -1,5 +1,10 @@
 # Índices satelitales (Sentinel-2)
 
+> **Deshabilitado por ahora** (dic-2026): pestaña Satélite y bloque NDVI de la ficha ocultos (`SATELITE_ON = false`
+> en `dashboard.html`) y job de pg_cron `ndvi-tri-diario` pausado (`cron.alter_job(1, active := false)`).
+> Datos y función siguen en Supabase. Para volver: `SATELITE_ON = true`, sacar el `hidden` del botón y
+> `select cron.alter_job(1, active := true);`.
+
 - **Fuente**: Copernicus Data Space (Sentinel Hub Statistical / Process API), Sentinel-2 L2A.
 - **Índices**: NDVI = vigor (B08/B04, 10 m), NDRE = clorofila/nitrógeno (B8A/B05, 20 m),
   NDMI = agua en la hoja (B8A/B11, 20 m).

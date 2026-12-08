@@ -30,8 +30,8 @@ GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de log
   vistas `tri_gdu_acumulado`, `tri_split_real`, `tri_proyeccion`. Lotes: `tri_lotes`.
 - **Calidad TRI** (inspecciones de Power BI): `tri_calidad` + `tri_calidad_cargas`, se sube el Excel desde
   InstaTRI → Calidad (cada carga reemplaza todo). Detalle en `InstaTRI/supabase/CALIDAD.md`.
-- **NDVI TRI** (Sentinel-2 vía Copernicus): tabla `tri_ndvi`, función `ndvi-tri`, corre sola cada día
-  (pg_cron). Detalle en `InstaTRI/supabase/NDVI.md`. Credenciales solo en secretos de Supabase.
+- **NDVI TRI** (Sentinel-2 vía Copernicus): tabla `tri_ndvi`, función `ndvi-tri`. **Deshabilitado por ahora**
+  (pestaña Satélite oculta, `SATELITE_ON = false`, pg_cron `ndvi-tri-diario` pausado). Detalle en `InstaTRI/supabase/NDVI.md`.
 
 ## Criterios acordados
 - **GDU**: se cuenta desde el día de siembra de la hembra (incluido). Split real = GDU de
