@@ -13,7 +13,7 @@
   (proyecto, fecha, `datos` jsonb). Lectura: logueados menos invitado. Migración en `supabase/migrations/`.
 - **Pantalla**: mismo diseño que los paneles HTML del Power BI (mismos colores, CSS y animaciones, dentro de un
   Shadow DOM). Páginas Avance (une Portada y Avance; por grower), Visitas, Detalle (ficha, semáforos, curva de coincidencia,
-  secuencia y visitas) y Alarmas (hoy / 7 días / campaña). Barra lateral en compu, pestañas en celular.
+  secuencia y visitas) y Alarmas (hoy / 7 días / campaña). Pestañas arriba (sin barra lateral propia), colores de InstaTRI; el semáforo y la curva mantienen los colores del reporte.
   Filtros campo / grower / proyecto y última actualización (fecha y hora). Sin FRA ni Entrega.
 
 ## Plan acordado (pantallas del Power BI → pestaña Calidad)
