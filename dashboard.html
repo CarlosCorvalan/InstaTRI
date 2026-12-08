@@ -2040,6 +2040,7 @@ const CAL = (() => {
   // Se guarda la fila cruda y acá se calculan los semáforos con las mismas reglas que el Power BI de Field Quality.
   const EXCELJS = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
   const EXCELJS_SRI = "sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz";
+  const excelJS = () => window.ExcelJS ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = EXCELJS; s.integrity = EXCELJS_SRI; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => no(new Error("No se pudo cargar ExcelJS")); document.head.append(s); });
   const S = { carga: null, filas: null, cargando: false, pag: "avance", sel: null, root: null, periodo: "7", f: { campo: "", grower: "", proyecto: "" } };
   const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/pollen/g, "polen").replace(/[^a-z0-9%]+/g, " ").trim();
   const DIA = 864e5;
@@ -2083,7 +2084,7 @@ const CAL = (() => {
     const dists = [], acts = [];
     for (const k in idx){ const m = k.match(/^aisla(?:m|mi)ento(?: \d+)? (distancia|activo)$/); if (!m || idx[k] == null || idx[k] === "") continue; (m[1] === "distancia" ? dists : acts).push(idx[k]); }
     const dn = dists.map(num).filter(x => x != null); if (dn.length) v.aislDist = Math.min(...dn);
-    const z = g("zona"); v.labor = z == null ? ([v.asom, v.h1, v.h2, v.h3, v.h4, v.cmEst].some(x => x != null) ? "Avanzada" : Object.keys(idx).some(k => k.startsWith("densidad ")) ? "Densidad" : "Sin inspección") : (LABOR[String(z).trim()] || String(z));
+    const z = g("zona"); v.labor = z == null ? ([v.asom, v.h1, v.h2, v.h3, v.h4, v.cmEst].some(x => x != null) ? "Avanzada" : "Sin inspección") : (LABOR[String(z).trim()] || String(z));
     const fin = g("fin"); v.finalizado = fin != null && /^(1|si|sí|true|finalizado)$/i.test(String(fin).trim());
     const aa = g("aislAct") ?? acts[0] ?? null; v.aislActivo = aa == null ? null : (/^(1|100|si|sí)$/i.test(String(aa).trim()) ? "Si" : /^(0|2|no)$/i.test(String(aa).trim()) ? "No" : String(aa));
     v.ft = v.ftN != null && v.totRec ? v.ftN / v.totRec : (v.ftN != null ? 0 : null);
@@ -2107,6 +2108,8 @@ const CAL = (() => {
     return v;
   }
 
+
+  const esCalidad = f => Object.keys(f.datos || {}).some(k => /^(coincidencia|irregularidades|avanzada|aisla|zona de labor|finaliza)/.test(norm(k)));
 
   // ----- proyectos y filtros -----
   function codigoProyecto(v){
@@ -2135,6 +2138,8 @@ const CAL = (() => {
           const { data, error: e2 } = await sb.from("tri_calidad").select("proyecto,fecha,datos").eq("carga_id", c.id).order("proyecto").order("fecha").range(i, i + 999);
           if (e2) throw e2; S.filas.push(...data); if (data.length < 1000) break;
         }
+        // Solo calidad: afuera las visitas que no traen datos de calidad (por ejemplo las de densidad)
+        S.filas = S.filas.filter(esCalidad);
       }
       S.error = null;
     } catch (e) { console.error(e); S.error = e.message || String(e); }
@@ -2183,7 +2188,7 @@ const CAL = (() => {
       let txt; try { txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (_) { txt = new TextDecoder("windows-1252").decode(buf); }
       tabla = parseCSV(txt.replace(/^﻿/, "")); hoja = "CSV";
     } else {
-      if (!window.ExcelJS) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = EXCELJS; s.integrity = EXCELJS_SRI; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => no(new Error("No se pudo cargar el lector de Excel")); document.head.append(s); });
+      await excelJS();
       const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
       let mejor = null; wb.eachSheet(ws => { if (!mejor || ws.rowCount > mejor.rowCount) mejor = ws; });
       tabla = []; mejor.eachRow({ includeEmpty: true }, r => tabla.push(r.values.slice(1).map(valorCelda))); hoja = mejor.name;
@@ -2212,7 +2217,8 @@ const CAL = (() => {
     btns.forEach(b => b.disabled = true); st.textContent = "Leyendo el archivo…";
     try {
       const x = await leerArchivo(file);
-      if (!x.filas.length) throw new Error("El archivo no tiene visitas.");
+      x.filas = x.filas.filter(esCalidad);   // solo calidad (afuera densidad y otros monitoreos)
+      if (!x.filas.length) throw new Error("El archivo no tiene visitas de calidad.");
       const cods = [...new Set(x.filas.map(f => f.proyecto))], rec = cods.filter(c => proyDe(c));
       const fechas = x.filas.map(f => f.fecha).filter(Boolean).sort();
       if (!confirm(`${x.filas.length} visitas de ${cods.length} lotes (${fechas.length ? fmtDate(fechas[0]) + " al " + fmtDate(fechas[fechas.length - 1]) : "sin fechas"}).\n${rec.length} de ${cods.length} lotes coinciden con InstaTRI.\n\nEsto reemplaza los datos de calidad cargados antes. ¿Subir?`)){ st.textContent = ""; return; }
@@ -2231,7 +2237,16 @@ const CAL = (() => {
   *{box-sizing:border-box;}
   button,select{font-family:inherit;}
   .fq{position:relative;isolation:isolate;font-family:Manrope,system-ui,sans-serif;min-height:calc(100dvh - 60px);background:#F5F8EF;color:#1A2317;overflow:hidden;}
-  .fq-main{max-width:1280px;margin:0 auto;padding:16px 22px 40px;display:flex;flex-direction:column;}
+  .fq-main{max-width:none;margin:0;padding:16px 28px 40px;display:flex;flex-direction:column;}
+  /* monitores grandes: todo crece en proporción (letras, círculos, gráficos) */
+  @media (min-width:1400px){.fq-main{zoom:1.1;}}
+  @media (min-width:1650px){.fq-main{zoom:1.22;}}
+  @media (min-width:1900px){.fq-main{zoom:1.36;}}
+  @media (min-width:2300px){.fq-main{zoom:1.6;}}
+  @media (min-width:2900px){.fq-main{zoom:1.95;}}
+  .fq-dl{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 13px;border-radius:10px;background:#FFFFFF;border:1px solid #4C9A3C;color:#1F3D1A;font-size:13px;font-weight:700;transition:transform .15s,box-shadow .15s;}
+  .fq-dl:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(31,61,26,.16);}
+  .fq-dl[disabled]{opacity:.6;cursor:wait;}
   .fq-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;}
   .fq-tabs{display:inline-flex;gap:4px;background:#FFFFFF;border:1px solid #E1E8D5;border-radius:12px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%;}
   .fq-tabs button{all:unset;cursor:pointer;flex:none;padding:8px 16px;border-radius:9px;font-size:14px;font-weight:700;color:#647159;}
@@ -2293,6 +2308,7 @@ const CAL = (() => {
   const kpi = (tip, col, l, v, s) => `<div data-tip="${escT(tip)}" style="${CARD}display:flex;gap:14px;align-items:center"><div style="width:10px;height:46px;border-radius:5px;background:${col};flex:none"></div><div style="min-width:0"><div style="font-size:12px;color:#647159">${l}</div><div style="font-size:28px;font-weight:700">${v}</div><div style="font-size:11px;color:#647159">${s}</div></div></div>`;
   const BGSVG = `<svg width="440" height="440" viewBox="0 0 200 200" fill="none" stroke="#1F3D1A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:-40px;bottom:-60px;opacity:.07;pointer-events:none;z-index:-1"><g transform="rotate(-24 100 100)"><path d="M100 28c17 0 27 32 27 72s-10 72-27 72-27-32-27-72 10-72 27-72z"/><path d="M87 40v120M100 28v144M113 40v120"/><path d="M75 58q25 7 50 0M74 78q26 7 52 0M73 98q27 7 54 0M74 118q26 7 52 0M75 138q25 7 50 0M78 156q22 6 44 0"/><path d="M100 176c-34-2-56-34-62-78 22 16 40 42 48 74"/><path d="M100 176c34-2 56-34 62-78-22 16-40 42-48 74"/><path d="M100 28c-3-10 0-18 6-23M100 28c6-7 13-10 21-9M100 28c-8-5-16-6-24-3"/></g></svg>`;
   const BANDSVG = `<svg width="150" height="150" viewBox="0 0 200 200" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:46%;top:-34px;opacity:.13;pointer-events:none;z-index:-1"><path d="M100 196V70"/><path d="M100 70l-18-46M100 70l-6-52M100 70l6-52M100 70l18-46M100 82l-30-30M100 82l30-30"/><path d="M100 156c-30-6-52-24-64-52 26 6 48 22 64 44"/><path d="M100 132c30-6 52-24 64-52-26 6-48 22-64 44"/></svg>`;
+  const DLSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>`;
   const UPSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>`;
   const band = (t, s) => `<div class="band" style="position:relative;isolation:isolate;overflow:hidden;flex:none;height:74px;box-sizing:border-box;margin:-16px -22px 16px;padding:10px 22px;background:linear-gradient(120deg,#1F3D1A 0%,#2F5E26 62%,#4C9A3C 100%);display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 14px rgba(31,61,26,.18)">${BANDSVG}<div style="font-size:22px;font-weight:700;color:#FFFFFF;max-width:520px">${t}</div><div style="font-size:12px;color:#D6E8CC;margin-top:3px;max-width:520px">${s}</div></div>`;
   const vacio = t => `<div style="${CARD}color:#647159;font-size:14px;padding:40px 24px;text-align:center;line-height:1.5">${t}</div>`;
@@ -2302,14 +2318,17 @@ const CAL = (() => {
   const sinDesp = v => v.labor === "Avanzada" || v.labor === "Cutter";
 
   // ----- curva de coincidencia (misma construcción que el panel Detalle del Power BI) -----
-  function curva(vs){
+  function datosCurva(vs){
     const porF = {};
     vs.filter(v => v.fecha && (v.est != null || v.m1 != null || v.m2 != null || v.desp != null)).forEach(v => {
-      const a = porF[v.fecha] || (porF[v.fecha] = { fecha: v.fecha, e: null, m1: null, m2: null, d: null, c: null });
+      const a = porF[v.fecha] || (porF[v.fecha] = { fecha: v.fecha, e: null, m1: null, m2: null, d: null, p: null, c: null });
       const mx = (x, y) => y == null ? x : x == null ? y : Math.max(x, y);
-      a.e = mx(a.e, v.est); a.m1 = mx(a.m1, v.m1); a.m2 = mx(a.m2, v.m2); a.d = mx(a.d, sinDesp(v) ? 0 : v.desp); a.c = v.cCoin || a.c;
+      a.e = mx(a.e, v.est); a.m1 = mx(a.m1, v.m1); a.m2 = mx(a.m2, v.m2); a.p = mx(a.p, v.polen); a.d = mx(a.d, sinDesp(v) ? 0 : v.desp); a.c = v.cCoin || a.c;
     });
-    const D = Object.values(porF).sort((a, b) => a.fecha.localeCompare(b.fecha)), N = D.length;
+    return Object.values(porF).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  }
+  function curva(vs){
+    const D = datosCurva(vs), N = D.length;
     if (!N) return { svg: "", sec: "" };
     const X = i => Math.round(50 + i * 930 / Math.max(N - 1, 1)), Y = v => Math.round(14 + (1 - Math.min(Math.max(v || 0, 0), 100) / 100) * 216);
     const cl = y => Math.round(Math.min(230, Math.max(14, y)));
@@ -2340,11 +2359,11 @@ const CAL = (() => {
         + `<g class="tt" opacity="0"><rect x="${tx}" y="16" width="172" height="118" rx="9" fill="#1A2317" fill-opacity="0.94"/>`
         + `<text x="${tx + 12}" y="36" fill="#FFFFFF" font-size="12" font-weight="700">${ddmmyy(d.fecha)} · ${d.c || "–"}</text>`
         + [["#3DBB7A", "Estigmas", d.e], ["#5AA2F5", "Macho 1", d.m1], ["#9DB4D3", "Macho 2", d.m2], ["#E8A35C", "Despanoje", d.d]].map(([c, n, v], j) => `<circle cx="${tx + 16}" cy="${52 + j * 18}" r="4" fill="${c}"/><text x="${tx + 26}" y="${56 + j * 18}" fill="#E8F0DE" font-size="11">${n} ${pct(v)}</text>`).join("")
-        + `<text x="${tx + 12}" y="126" fill="#B7D3AC" font-size="10">Polen total ${f0((d.m1 || 0) + (d.m2 || 0))}%</text></g>`
+        + `<text x="${tx + 12}" y="126" fill="#B7D3AC" font-size="10">Polen total ${f0(d.p)}%</text></g>`
         + `<rect x="${x - ancho / 2}" y="10" width="${ancho}" height="224" fill="#000000" fill-opacity="0"/></g>`;
     });
     const svg = `<svg viewBox="0 0 1000 266" style="width:100%;min-width:620px;height:auto;display:block" role="img" aria-label="Curva de coincidencia">${g}</svg>`;
-    const sec = D.map(d => circ(d.c, 28, `${ddmm(d.fecha)} · estigmas ${f0(d.e)}% · polen ${f0((d.m1 || 0) + (d.m2 || 0))}%`)).join("");
+    const sec = D.map(d => circ(d.c, 28, `${ddmm(d.fecha)} · estigmas ${f0(d.e)}% · polen ${f0(d.p)}%`)).join("");
     return { svg, sec };
   }
 
@@ -2504,6 +2523,7 @@ const CAL = (() => {
     const visitas = res.flatMap(x => x.vs.map(v => ({ v, x })));
     const tot = res.length, fin = res.filter(x => x.estado === "Finalizado").length, ins = res.filter(x => x.estado === "En inspección").length;
     const d = { res, visitas, tot, fin, ins, sinI: tot - fin - ins, hoy, desde7: menos(7), desde6: menos(6), ult: visitas.map(r => r.v.fecha).filter(Boolean).sort().pop() };
+    S.d = d;
     const ultTodas = (S.filas || []).map(f => f.fecha).filter(Boolean).sort().pop();
 
     let cuerpo;
@@ -2519,7 +2539,7 @@ const CAL = (() => {
         ${S.pag === "alarmas" ? `<span class="fq-seg">${[["hoy", "Hoy"], ["7", "7 días"], ["camp", "Campaña"]].map(([k, n]) => `<button type="button" data-per="${k}" class="${S.periodo === k ? "on" : ""}">${n}</button>`).join("")}</span>` : ""}
       </div><div class="fq-est" id="cq-estado" role="status"></div>`;
     const tabs = `<div class="fq-bar"><div class="fq-tabs">${PAGINAS.map(([k, n]) => `<button type="button" data-go="${k}" class="${S.pag === k ? "on" : ""}">${n}</button>`).join("")}</div>
-          <div class="fq-act"><span${c ? ` title="${escT((c.archivo || "") + (c.email ? " · " + c.email : ""))}"` : ""}>${c ? `Actualizado <b>${escT(fh)}</b> · ${c.filas} visitas${ultTodas ? " · última inspección " + ddmmyy(ultTodas) : ""}` : "Sin datos cargados"}</span><button type="button" class="fq-up js-subir">${UPSVG}Subir archivo</button></div></div>`;
+          <div class="fq-act"><span${c ? ` title="${escT((c.archivo || "") + (c.email ? " · " + c.email : ""))}"` : ""}>${c ? `Actualizado <b>${escT(fh)}</b> · ${(S.filas || []).length} visitas${ultTodas ? " · última inspección " + ddmmyy(ultTodas) : ""}` : "Sin datos cargados"}</span>${c ? `<button type="button" class="fq-dl js-xls">${DLSVG}Descargar Excel</button>` : ""}<button type="button" class="fq-up js-subir">${UPSVG}Subir archivo</button></div></div>`;
     root.innerHTML = `<style>${RCSS}</style>
       <div class="fq">${BGSVG}
         <div class="fq-main">
@@ -2531,9 +2551,179 @@ const CAL = (() => {
       <input type="file" id="cq-file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>`;
 
     root.querySelectorAll(".js-subir").forEach(b => b.addEventListener("click", () => q("cq-file").click()));
+    root.querySelectorAll(".js-xls").forEach(b => b.addEventListener("click", exportar));
     q("cq-file").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) subir(f); });
     ["campo", "grower", "proyecto"].forEach(k => q("cq-" + k).addEventListener("change", e => { S.f[k] = e.target.value; if (k === "proyecto"){ S.sel = e.target.value || null; if (e.target.value) S.pag = "detalle"; } render(); }));
   }
+  // ----- descarga en Excel: visitas con los colores del día, resumen por proyecto y curva de coincidencia -----
+  // La curva es un gráfico de líneas de Excel (nativo): ExcelJS no arma gráficos, así que se agrega el XML del
+  // gráfico al archivo con JSZip (ya cargado para los KMZ).
+  const XF = { G: "1F8A5B", Y: "F2C14E", R: "C8382D" }, XT = { G: "FFFFFF", Y: "3D2E00", R: "FFFFFF" };
+  const xesc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const fechaX = f => f ? new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10))) : null;
+  const serialX = f => (Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10)) - Date.UTC(1899, 11, 30)) / DIA;
+  const r1 = x => x == null ? null : Math.round(x * 10) / 10;
+
+  function xmlGrafico(hoja, n, titulo, D){
+    const ref = (col, a, b) => `'${hoja.replace(/'/g, "''")}'!$${col}$${a}${b ? ":$" + col + "$" + b : ""}`;
+    const i0 = 6, i1 = 5 + n;   // filas de datos en la hoja de la curva
+    const cache = (k, fmt) => `<c:numCache><c:formatCode>${fmt}</c:formatCode><c:ptCount val="${n}"/>${D.map((d, i) => d[k] == null ? "" : `<c:pt idx="${i}"><c:v>${k === "fecha" ? serialX(d.fecha) : r1(d[k])}</c:v></c:pt>`).join("")}</c:numCache>`;
+    const txt = (sz, col, b) => `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${sz}"${b ? ' b="1"' : ""}><a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:latin typeface="Calibri"/></a:defRPr></a:pPr><a:endParaRPr lang="es-AR"/></a:p></c:txPr>`;
+    const ser = (i, col, k, nombre, color, guion) => `<c:ser><c:idx val="${i}"/><c:order val="${i}"/>`
+      + `<c:tx><c:strRef><c:f>${ref(col, 5)}</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${xesc(nombre)}</c:v></c:pt></c:strCache></c:strRef></c:tx>`
+      + `<c:spPr><a:ln w="${guion ? 22225 : 34925}" cap="rnd"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:prstDash val="${guion ? "dash" : "solid"}"/><a:round/></a:ln></c:spPr>`
+      + `<c:marker><c:symbol val="circle"/><c:size val="${guion ? 5 : 7}"/><c:spPr><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:ln w="15875"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:marker>`
+      + `<c:cat><c:numRef><c:f>${ref("A", i0, i1)}</c:f>${cache("fecha", "dd/mm")}</c:numRef></c:cat>`
+      + `<c:val><c:numRef><c:f>${ref(col, i0, i1)}</c:f>${cache(k, "0.0")}</c:numRef></c:val><c:smooth val="1"/></c:ser>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="1"/><c:chart>`
+      + `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="es-AR" sz="1400" b="1"><a:solidFill><a:srgbClr val="1F3D1A"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>${xesc(titulo)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`
+      + `<c:plotArea><c:layout/><c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>`
+      + ser(0, "E", "d", "Despanoje %", "E8A35C", true) + ser(1, "D", "m2", "Macho 2 con polen %", "1F3A5F") + ser(2, "C", "m1", "Macho 1 con polen %", "2F80ED") + ser(3, "B", "e", "Estigmas receptivos %", "1F8A5B")
+      + `<c:marker val="1"/><c:axId val="51001"/><c:axId val="51002"/></c:lineChart>`
+      + `<c:dateAx><c:axId val="51001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="dd/mm" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="C9D6BA"/></a:solidFill></a:ln></c:spPr>${txt(900, "647159")}<c:crossAx val="51002"/><c:crosses val="autoZero"/><c:auto val="0"/><c:lblOffset val="100"/><c:baseTimeUnit val="days"/></c:dateAx>`
+      + `<c:valAx><c:axId val="51002"/><c:scaling><c:orientation val="minMax"/><c:max val="100"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="EDF3E4"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="0&quot;%&quot;" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txt(900, "647159")}<c:crossAx val="51001"/><c:crosses val="autoZero"/><c:crossBetween val="between"/><c:majorUnit val="25"/></c:valAx>`
+      + `<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></c:spPr></c:plotArea>`
+      + `<c:legend><c:legendPos val="b"/><c:overlay val="0"/>${txt(1000, "1A2317")}</c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>`
+      + `<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="12700"><a:solidFill><a:srgbClr val="E1E8D5"/></a:solidFill></a:ln></c:spPr></c:chartSpace>`;
+  }
+  const xmlDibujo = (desde, hasta) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${desde[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${desde[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${hasta[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${hasta[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Curva de coincidencia"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`;
+
+  // agrega los gráficos al xlsx que arma ExcelJS (graficos: [{ hojaN, hoja, n, titulo, D }])
+  async function conGraficos(buf, graficos){
+    if (!graficos.length || typeof JSZip === "undefined") return buf;
+    const z = await JSZip.loadAsync(buf), R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    let ct = await z.file("[Content_Types].xml").async("string"), over = "";
+    for (const [k, g] of graficos.entries()){
+      const i = k + 1, hp = `xl/worksheets/sheet${g.hojaN}.xml`, rp = `xl/worksheets/_rels/sheet${g.hojaN}.xml.rels`;
+      z.file(`xl/charts/chart${i}.xml`, xmlGrafico(g.hoja, g.n, g.titulo, g.D));
+      z.file(`xl/drawings/drawing${i}.xml`, xmlDibujo([7, 3], [19, 27]));
+      z.file(`xl/drawings/_rels/drawing${i}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/chart" Target="../charts/chart${i}.xml"/></Relationships>`);
+      let rels = z.file(rp) ? await z.file(rp).async("string") : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+      rels = rels.replace("</Relationships>", `<Relationship Id="rIdGraf${i}" Type="${R}/drawing" Target="../drawings/drawing${i}.xml"/></Relationships>`);
+      z.file(rp, rels);
+      let hx = await z.file(hp).async("string");
+      if (!/xmlns:r=/.test(hx.slice(0, 600))) hx = hx.replace("<worksheet ", `<worksheet xmlns:r="${R}" `);
+      const tag = `<drawing r:id="rIdGraf${i}"/>`, m = hx.search(/<(legacyDrawing|legacyDrawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)[\s>\/]/);
+      hx = m >= 0 ? hx.slice(0, m) + tag + hx.slice(m) : hx.replace("</worksheet>", tag + "</worksheet>");
+      z.file(hp, hx);
+      over += `<Override PartName="/xl/charts/chart${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/><Override PartName="/xl/drawings/drawing${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`;
+    }
+    z.file("[Content_Types].xml", ct.replace("</Types>", over + "</Types>"));
+    return await z.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
+  }
+
+  async function exportar(){
+    const d = S.d, st = q("cq-estado");
+    if (!d || !d.visitas.length){ if (st) st.textContent = "No hay visitas para descargar con estos filtros."; return; }
+    const btns = [...S.root.querySelectorAll(".js-xls")]; btns.forEach(b => b.disabled = true);
+    if (st) st.textContent = "Armando el Excel…";
+    try {
+      await excelJS();
+      const wb = new ExcelJS.Workbook(); wb.creator = "InstaTRI"; wb.created = new Date();
+      const VERDE = "FF1F3D1A", MEDIO = "FF2F5E26", CLARO = "FFF7FAF2", BORDE = "FFE1E8D5", GRIS = "FF647159";
+      const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: c.length === 6 ? "FF" + c : c } });
+      const linea = { bottom: { style: "thin", color: { argb: BORDE } } };
+      const filtrosTxt = [S.f.campo && "Campo " + S.f.campo, S.f.grower && "Grower " + S.f.grower, S.f.proyecto && "Proyecto " + S.f.proyecto].filter(Boolean).join(" · ") || "Todos los proyectos";
+      const hoy = new Date(), p2 = n => String(n).padStart(2, "0"), hoyTxt = `${p2(hoy.getDate())}/${p2(hoy.getMonth() + 1)}/${hoy.getFullYear()} ${p2(hoy.getHours())}:${p2(hoy.getMinutes())}`;
+      const banda = (ws, ncol, titulo, sub) => {
+        ws.mergeCells(1, 1, 1, ncol); ws.mergeCells(2, 1, 2, ncol);
+        const a = ws.getCell(1, 1), b = ws.getCell(2, 1);
+        a.value = titulo; a.font = { name: "Calibri", size: 18, bold: true, color: { argb: "FFFFFFFF" } }; a.fill = fill(VERDE); a.alignment = { vertical: "middle", indent: 1 };
+        b.value = sub; b.font = { name: "Calibri", size: 10, color: { argb: "FFD6E8CC" } }; b.fill = fill(MEDIO); b.alignment = { vertical: "middle", indent: 1 };
+        ws.getRow(1).height = 34; ws.getRow(2).height = 20; ws.getRow(3).height = 8;
+      };
+      const encabezado = (ws, fila, nombres) => {
+        const r = ws.getRow(fila); r.values = nombres; r.height = 30;
+        r.eachCell(c => { c.font = { bold: true, size: 10, color: { argb: VERDE } }; c.fill = fill("FFEDF3E4"); c.alignment = { vertical: "middle", horizontal: "center", wrapText: true }; c.border = { bottom: { style: "medium", color: { argb: "FF4C9A3C" } } }; });
+      };
+      const semaforo = (c, k) => { c.value = k ? NOMC[k] : "–"; c.alignment = { horizontal: "center", vertical: "middle" };
+        if (k){ c.fill = fill(XF[k]); c.font = { bold: true, size: 10, color: { argb: "FF" + XT[k] } }; } else c.font = { color: { argb: "FF93A186" } }; };
+
+      // Hoja 1: visitas
+      const ws = wb.addWorksheet("Visitas", { views: [{ state: "frozen", ySplit: 4, xSplit: 2, showGridLines: false }] });
+      const COLS = [["Fecha", 11], ["Proyecto", 16], ["Grower", 16], ["Campo", 16], ["Labor", 12], ["Color del día", 13], ["Coincidencia", 13], ["Panojas con polen", 13], ["FT con polen", 12], ["Aislamiento", 12],
+        ["Estigmas %", 11], ["Macho 1 con polen %", 12], ["Macho 2 con polen %", 12], ["Polen total %", 11], ["Despanoje %", 11], ["Panojas con polen %", 12], ["FT con polen %", 11], ["Distancia aislamiento (m)", 13]];
+      ws.columns = COLS.map(([, w]) => ({ width: w }));
+      banda(ws, COLS.length, "Calidad de lotes TRI · Reporte de visitas", `${filtrosTxt} · ${d.visitas.length} visitas · generado ${hoyTxt}`);
+      encabezado(ws, 4, COLS.map(c => c[0]));
+      const L = d.visitas.slice().sort((a, b) => String(b.v.fecha || "").localeCompare(String(a.v.fecha || "")) || a.x.cod.localeCompare(b.x.cod));
+      L.forEach(({ v, x }, i) => {
+        const r = ws.getRow(5 + i), cero = sinDesp(v);
+        r.values = [fechaX(v.fecha), x.cod, x.p?.grower || "", x.p?.tri_campos?.nombre || "", v.finalizado ? "Finalizado" : v.labor, null, null, null, null, null,
+          r1(v.est), r1(v.m1), r1(v.m2), r1(v.polen), cero ? null : r1(v.desp), r1(v.pan), v.ft == null ? null : r1(v.ft * 100), v.aislDist];
+        r.height = 20;
+        r.eachCell({ includeEmpty: true }, (c, j) => { c.border = linea; c.alignment = { vertical: "middle", horizontal: j <= 5 ? "left" : "center" }; if (i % 2) c.fill = fill(CLARO); c.font = { size: 10 }; });
+        r.getCell(1).numFmt = "dd/mm/yy"; r.getCell(2).font = { size: 10, bold: true };
+        [[6, v.color], [7, v.cCoin], [8, v.cPan], [9, v.cFT], [10, v.cAisl]].forEach(([j, k]) => semaforo(r.getCell(j), k));
+        for (let j = 11; j <= 17; j++) r.getCell(j).numFmt = "0.0";
+      });
+      ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + L.length, column: COLS.length } };
+      // barritas de datos en los porcentajes (formato condicional)
+      [[11, "FF1F8A5B"], [14, "FF2F80ED"], [15, "FFE8A35C"]].forEach(([j, col]) => ws.addConditionalFormatting({ ref: `${ws.getColumn(j).letter}5:${ws.getColumn(j).letter}${4 + L.length}`,
+        rules: [{ type: "dataBar", minLength: 0, maxLength: 100, cfvo: [{ type: "num", value: 0 }, { type: "num", value: 100 }], color: { argb: col }, gradient: false }] }));
+
+      // Hoja 2: resumen por proyecto (última visita)
+      const wr = wb.addWorksheet("Resumen", { views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
+      const CR = [["Proyecto", 16], ["Grower", 16], ["Campo", 16], ["Estado", 15], ["Visitas", 9], ["Última visita", 12], ["Labor", 12], ["Color del día", 13], ["Coincidencia", 13], ["Panojas", 12], ["FT", 12], ["Aislamiento", 12], ["Días verdes", 10], ["Días amarillos", 10], ["Días rojos", 10]];
+      wr.columns = CR.map(([, w]) => ({ width: w }));
+      banda(wr, CR.length, "Calidad de lotes TRI · Resumen por proyecto", `${filtrosTxt} · color de la última visita · generado ${hoyTxt}`);
+      encabezado(wr, 4, CR.map(c => c[0]));
+      const RS = d.res.filter(x => x.vs.length).sort((a, b) => ({ R: 0, Y: 1, G: 2 }[a.u?.color] ?? 3) - ({ R: 0, Y: 1, G: 2 }[b.u?.color] ?? 3) || a.cod.localeCompare(b.cod));
+      RS.forEach((x, i) => {
+        const u = x.u, r = wr.getRow(5 + i), cnt = k => x.vs.filter(v => v.color === k).length;
+        r.values = [x.cod, x.p?.grower || "", x.p?.tri_campos?.nombre || "", x.estado, x.vs.length, fechaX(u?.fecha), u ? (u.finalizado ? "Finalizado" : u.labor) : "", null, null, null, null, null, cnt("G"), cnt("Y"), cnt("R")];
+        r.height = 20;
+        r.eachCell({ includeEmpty: true }, (c, j) => { c.border = linea; c.alignment = { vertical: "middle", horizontal: j <= 4 ? "left" : "center" }; if (i % 2) c.fill = fill(CLARO); c.font = { size: 10 }; });
+        r.getCell(1).font = { size: 10, bold: true }; r.getCell(6).numFmt = "dd/mm/yy";
+        [[8, u?.color], [9, u?.cCoin], [10, u?.cPan], [11, u?.cFT], [12, u?.cAisl]].forEach(([j, k]) => semaforo(r.getCell(j), k));
+        [[13, "G"], [14, "Y"], [15, "R"]].forEach(([j, k]) => { if (cnt(k)) r.getCell(j).font = { size: 10, bold: true, color: { argb: "FF" + (k === "Y" ? "B07D00" : XF[k]) } }; });
+      });
+
+      // Hojas de curva: una por proyecto con datos de coincidencia (el elegido en Detalle o todos los filtrados)
+      const graficos = [], usados = new Set(["visitas", "resumen", "criterios"]);
+      const conCurva = (S.pag === "detalle" && S.sel ? d.res.filter(x => x.cod === S.sel) : d.res).map(x => ({ x, D: datosCurva(x.vs) })).filter(o => o.D.length).sort((a, b) => a.x.cod.localeCompare(b.x.cod)).slice(0, 60);
+      for (const { x, D } of conCurva){
+        let nom = ("Curva " + x.cod).replace(/[\\\/\?\*\[\]:']/g, " ").slice(0, 31).trim(), k = 2;
+        while (usados.has(nom.toLowerCase())) nom = nom.slice(0, 28) + " " + k++;
+        usados.add(nom.toLowerCase());
+        const wc = wb.addWorksheet(nom, { views: [{ showGridLines: false }] });
+        wc.columns = [{ width: 11 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 11 }, { width: 13 }];
+        banda(wc, 20, `Curva de coincidencia · ${x.cod}`, `${[x.p?.grower, x.p?.tri_campos?.nombre].filter(Boolean).join(" · ") || "Sin grower"} · ${D.length} días con datos · generado ${hoyTxt}`);
+        const rt = wc.getRow(4); rt.getCell(1).value = "Datos de la curva"; rt.getCell(1).font = { bold: true, size: 11, color: { argb: VERDE } };
+        encabezado(wc, 5, ["Fecha", "Estigmas %", "Macho 1 %", "Macho 2 %", "Despanoje %", "Polen total %", "Coincidencia"]);
+        D.forEach((p, i) => {
+          const r = wc.getRow(6 + i);
+          r.values = [fechaX(p.fecha), r1(p.e), r1(p.m1), r1(p.m2), r1(p.d), r1(p.p), null];
+          r.eachCell({ includeEmpty: true }, (c, j) => { c.border = linea; c.alignment = { horizontal: "center", vertical: "middle" }; c.font = { size: 10 }; if (i % 2) c.fill = fill(CLARO); if (j > 1 && j < 7) c.numFmt = "0.0"; });
+          r.getCell(1).numFmt = "dd/mm/yy"; semaforo(r.getCell(7), p.c);
+        });
+        graficos.push({ hojaN: wb.worksheets.length, hoja: nom, n: D.length, titulo: `Curva de coincidencia · ${x.cod}`, D });
+      }
+
+      // Hoja final: criterios
+      const wk = wb.addWorksheet("Criterios", { views: [{ showGridLines: false }] });
+      wk.getColumn(1).width = 110;
+      banda(wk, 1, "Criterios de los semáforos", "Mismas reglas que el Power BI de Field Quality");
+      ["Color del día: rojo si panojas con polen o FT con polen están en rojo; amarillo si panojas está en amarillo; si no, verde.",
+        "Coincidencia: estigmas receptivos − polen total. Sin polen: verde hasta 5%, amarillo hasta 10%, rojo más. Con polen: verde hasta 10 puntos, amarillo hasta 20, rojo más.",
+        "Polen total = machos con polen (M1 + M2) / total de machos (M1 + M2).",
+        "Panojas con polen (%): sin trait verde hasta 0,2%, rojo más de 0,5% con estigmas ≥ 3%; con trait 0,1% / 0,3%. Sin estigmas receptivos (< 1%) es verde.",
+        "FT con polen: rojo si supera el 1% de las plantas del recuento con estigmas receptivos.",
+        "Aislamiento: sin trait rojo menos de 270 m, amarillo hasta 300 m; con trait rojo menos de 360 m, amarillo hasta 400 m.",
+        "Despanoje: no se mide en Avanzada ni Cutter.",
+        "Origen: export Monitoring consolidate report de Cropwise."].forEach((t, i) => { const c = wk.getCell(4 + i, 1); c.value = "•  " + t; c.alignment = { wrapText: true, vertical: "top" }; c.font = { size: 11 }; wk.getRow(4 + i).height = 30; });
+
+      wb.worksheets.forEach(w => { w.pageSetup = { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: .4, right: .4, top: .5, bottom: .5, header: .2, footer: .2 } }; });
+      const buf = await conGraficos(await wb.xlsx.writeBuffer(), graficos);
+      const nm = `Calidad_TRI_${hoy.getFullYear()}-${p2(hoy.getMonth() + 1)}-${p2(hoy.getDate())}${S.pag === "detalle" && S.sel ? "_" + S.sel.replace(/[^\w-]+/g, "_") : ""}.xlsx`;
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = nm; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      if (st) st.textContent = "";
+    } catch (e) { console.error(e); if (st) st.textContent = "No se pudo armar el Excel: " + (e.message || e); }
+    finally { btns.forEach(b => b.disabled = false); }
+  }
+
   function clic(e){
     const t = e.target.closest("[data-go],[data-p],[data-per],[data-volver]"); if (!t) return;
     if (t.dataset.go){ S.pag = t.dataset.go; if (S.pag !== "detalle") S.sel = null; }
