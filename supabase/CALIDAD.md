@@ -12,7 +12,7 @@
   Avanzada si trae datos de Avanzada.
 - **Solo calidad**: las visitas sin datos de calidad (por ejemplo, densidad) no se suben ni se muestran.
 - **Valores en las calificaciones** (tabla de visitas y Excel): cada celda va pintada en color pastel con el valor
-  que la compone adentro; coincidencia = estigmas % · M1 % · M2 % (en Excel, 3 columnas bajo "Coincidencia").
+  que la compone adentro; coincidencia = estigmas % · M1 % · M2 % · polen total % (en Excel, 4 columnas bajo "Coincidencia").
 - **Descargar Excel** (respeta los filtros): hoja Visitas con los semáforos pintados, Resumen por proyecto,
   una hoja por proyecto con la curva de coincidencia como gráfico de Excel (nativo, armado con JSZip porque
   ExcelJS no hace gráficos; en Detalle sale solo el proyecto elegido) y Criterios.

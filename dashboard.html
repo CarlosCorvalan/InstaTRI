@@ -2384,14 +2384,14 @@ const CAL = (() => {
         + (conProy ? `<td style="padding:8px 6px;font-weight:700;white-space:nowrap">${escT(x.cod)}</td><td style="padding:8px 6px;white-space:nowrap">${escT(x.p?.grower || "–")} <span style="color:#647159">· ${escT(x.p?.tri_campos?.nombre || "")}</span></td>` : "")
         + `<td style="padding:8px 6px"><span style="padding:3px 8px;border-radius:6px;background:#EDF3E4;font-weight:600;font-size:11px;white-space:nowrap">${escT(v.finalizado ? "Finalizado" : v.labor)}</span></td>`
         + `<td style="padding:5px 6px;text-align:center">${pill(v.color, [v.color ? NOMC[v.color] : "–"], "Color del día: panojas y FT con polen")}</td>`
-        + `<td style="padding:5px 6px;text-align:center">${v.cCoin ? pill(v.cCoin, [f0(v.est), f0(v.m1), f0(v.m2)], `Estigmas ${pct(v.est)} · M1 ${pct(v.m1)} · M2 ${pct(v.m2)} · polen total ${pct(v.polen)}`) : pill(null, ["–"])}</td>`
+        + `<td style="padding:5px 6px;text-align:center">${v.cCoin ? pill(v.cCoin, [f0(v.est), f0(v.m1), f0(v.m2), f0(v.polen)], `Estigmas ${pct(v.est)} · M1 ${pct(v.m1)} · M2 ${pct(v.m2)} · polen total ${pct(v.polen)}`) : pill(null, ["–"])}</td>`
         + `<td style="padding:5px 6px;text-align:center">${pill(v.cPan, [pct(v.pan)], "Panojas con polen")}</td>`
         + `<td style="padding:5px 6px;text-align:center">${pill(v.cFT, [v.ft == null ? "–" : pct(v.ft * 100)], "FT con polen")}</td>`
         + (hayAisl ? `<td style="padding:5px 6px;text-align:center">${pill(v.cAisl, [v.aislDist != null ? f0(v.aislDist) + " m" : (v.aislActivo || "–")], "Distancia de aislamiento")}</td>` : "")
         + `<td style="padding:8px 12px;font-weight:600;text-align:right">${sinDesp(v) || v.desp == null ? "—" : f1(v.desp)}</td></tr>`;
     }).join("");
     return `<div style="${CARD}padding:0;overflow:auto;max-height:68vh"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:#647159;text-align:left">`
-      + th("Fecha") + (conProy ? th("Proyecto") + th("Grower · Campo") : "") + th("Labor") + th("Día", 1) + th(`Coincidencia<div style="font-size:10px;font-weight:600;color:#93A186">Estig. · M1 · M2 %</div>`, 1) + th("Panojas<br>con polen", 1) + th("FT<br>con polen", 1) + (hayAisl ? th("Aislam.", 1) : "") + th("Despanoje %")
+      + th("Fecha") + (conProy ? th("Proyecto") + th("Grower · Campo") : "") + th("Labor") + th("Día", 1) + th(`Coincidencia<div style="font-size:10px;font-weight:600;color:#93A186">Estig. · M1 · M2 · Polen total %</div>`, 1) + th("Panojas<br>con polen", 1) + th("FT<br>con polen", 1) + (hayAisl ? th("Aislam.", 1) : "") + th("Despanoje %")
       + `</tr></thead><tbody>${filas}</tbody></table></div>`;
   }
 
@@ -2648,13 +2648,13 @@ const CAL = (() => {
       // Hoja 1: visitas (cada calificación pintada con el valor que la compone adentro)
       const ws = wb.addWorksheet("Visitas", { views: [{ state: "frozen", ySplit: 5, xSplit: 2, showGridLines: false }] });
       const COLS = [["Fecha", 11], ["Proyecto", 16], ["Grower", 16], ["Campo", 16], ["Labor", 12], ["Color del día", 13],
-        ["Estigmas %", 11], ["M1 con polen %", 11], ["M2 con polen %", 11], ["Panojas con polen %", 13], ["FT con polen %", 12], ["Aislamiento (m)", 13], ["Despanoje %", 12], ["Polen total %", 11]];
+        ["Estigmas %", 11], ["M1 con polen %", 11], ["M2 con polen %", 11], ["Polen total %", 11], ["Panojas con polen %", 13], ["FT con polen %", 12], ["Aislamiento (m)", 13], ["Despanoje %", 12]];
       ws.columns = COLS.map(([, w]) => ({ width: w }));
       banda(ws, COLS.length, "Calidad de lotes TRI · Reporte de visitas", `${filtrosTxt} · ${d.visitas.length} visitas · generado ${hoyTxt}`);
       encabezado(ws, 5, COLS.map(c => c[0]));
       encabezado(ws, 4, COLS.map(c => c[0])); ws.getRow(4).height = 18;
-      ws.mergeCells(4, 7, 4, 9); ws.getCell(4, 7).value = "Coincidencia";
-      for (const j of [1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14]) ws.mergeCells(4, j, 5, j);
+      ws.mergeCells(4, 7, 4, 10); ws.getCell(4, 7).value = "Coincidencia";
+      for (const j of [1, 2, 3, 4, 5, 6, 11, 12, 13, 14]) ws.mergeCells(4, j, 5, j);
       const L = d.visitas.slice().sort((a, b) => String(b.v.fecha || "").localeCompare(String(a.v.fecha || "")) || a.x.cod.localeCompare(b.x.cod));
       L.forEach(({ v, x }, i) => {
         const r = ws.getRow(6 + i);
@@ -2664,13 +2664,13 @@ const CAL = (() => {
         r.getCell(1).numFmt = "dd/mm/yy"; r.getCell(2).font = { size: 10, bold: true };
         semaforo(r.getCell(6), v.color);
         const coin = v.cCoin || null;
-        [[7, v.est], [8, v.m1], [9, v.m2]].forEach(([j, x]) => semaforo(r.getCell(j), coin, r1(x)));
-        semaforo(r.getCell(10), v.cPan, r1(v.pan)); semaforo(r.getCell(11), v.cFT, v.ft == null ? null : r1(v.ft * 100)); semaforo(r.getCell(12), v.cAisl, v.aislDist ?? (v.aislActivo || null));
-        const dc = r.getCell(13); dc.value = sinDesp(v) ? null : r1(v.desp); const pc = r.getCell(14); pc.value = r1(v.polen);
-        for (let j = 7; j <= 14; j++) if (j !== 12) r.getCell(j).numFmt = "0.0";
+        [[7, v.est], [8, v.m1], [9, v.m2], [10, v.polen]].forEach(([j, x]) => semaforo(r.getCell(j), coin, r1(x)));
+        semaforo(r.getCell(11), v.cPan, r1(v.pan)); semaforo(r.getCell(12), v.cFT, v.ft == null ? null : r1(v.ft * 100)); semaforo(r.getCell(13), v.cAisl, v.aislDist ?? (v.aislActivo || null));
+        r.getCell(14).value = sinDesp(v) ? null : r1(v.desp);
+        for (let j = 7; j <= 14; j++) if (j !== 13) r.getCell(j).numFmt = "0.0";
       });
       ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5 + L.length, column: COLS.length } };
-      ws.addConditionalFormatting({ ref: `M6:M${5 + L.length}`, rules: [{ type: "dataBar", minLength: 0, maxLength: 100, cfvo: [{ type: "num", value: 0 }, { type: "num", value: 100 }], color: { argb: "FFF2C99A" }, gradient: false }] });
+      ws.addConditionalFormatting({ ref: `N6:N${5 + L.length}`, rules: [{ type: "dataBar", minLength: 0, maxLength: 100, cfvo: [{ type: "num", value: 0 }, { type: "num", value: 100 }], color: { argb: "FFF2C99A" }, gradient: false }] });
 
       // Hoja 2: resumen por proyecto (última visita)
       const wr = wb.addWorksheet("Resumen", { views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
