@@ -11,6 +11,7 @@
   "Aislamento - N - Distancia/Activo" (vale la distancia mínima; Activo 100 = sí). Visita sin zona de labor:
   Avanzada si trae datos de Avanzada.
 - **Solo calidad**: las visitas sin datos de calidad (por ejemplo, densidad) no se suben ni se muestran.
+  La densidad va aparte, en `tri_densidad` (ver `DENSIDAD.md`).
 - **Valores en las calificaciones** (tabla de visitas y Excel): cada celda va pintada en color pastel con el valor
   que la compone adentro; coincidencia = estigmas % · M1 % · M2 % · polen total % (en Excel, 4 columnas bajo "Coincidencia").
 - **Descargar Excel** (respeta los filtros): hoja Visitas con los semáforos pintados, Resumen por proyecto,
