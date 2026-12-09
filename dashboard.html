@@ -2078,12 +2078,11 @@ const CAL = (() => {
     const v = { fecha: f.fecha, proyecto: f.proyecto };
     for (const k of ["est", "polen", "m1n", "m1t", "m2n", "m2t", "m1", "m2", "desp", "pan", "ftN", "totRec", "fueraPan", "fueraMFT", "fueraHFT", "asom", "h1", "h2", "h3", "h4", "cmEst", "aislDist"]) v[k] = num(g(k));
     // Cada macho se cuenta siempre en 50 plantas: M1 % = M1 con polen / 50, M2 % = M2 con polen / 50 y
-    // polen total = (M1 + M2 con polen) / 100 (o / 50 si hay un solo macho). No se usa el "Total Plantas" ni el
-    // "Polen Total" de Cropwise (divide solo por las plantas de M2 y puede pasar el 100%).
-    const MACHO = 50, mach = [v.m1n, v.m2n].filter(x => x != null);
+    // polen total = M1 % + M2 %. No se usan el "Total Plantas" ni el "Polen Total" de Cropwise.
+    const MACHO = 50;
     if (v.m1n != null) v.m1 = v.m1n / MACHO * 100;
     if (v.m2n != null) v.m2 = v.m2n / MACHO * 100;
-    if (mach.length) v.polen = mach.reduce((a, b) => a + b, 0) / (MACHO * mach.length) * 100;
+    if (v.m1 != null || v.m2 != null) v.polen = (v.m1 || 0) + (v.m2 || 0);
     // Aislamiento: Cropwise numera los vecinos ("Aislamento - 1 - Distancia", "- 2 -"...); vale la distancia mínima.
     const dists = [], acts = [];
     for (const k in idx){ const m = k.match(/^aisla(?:m|mi)ento(?: \d+)? (distancia|activo)$/); if (!m || idx[k] == null || idx[k] === "") continue; (m[1] === "distancia" ? dists : acts).push(idx[k]); }
@@ -2717,7 +2716,7 @@ const CAL = (() => {
       banda(wk, 1, "Criterios de los semáforos", "Mismas reglas que el Power BI de Field Quality");
       ["Color del día: rojo si panojas con polen o FT con polen están en rojo; amarillo si panojas está en amarillo; si no, verde.",
         "Coincidencia: estigmas receptivos − polen total. Sin polen: verde hasta 5%, amarillo hasta 10%, rojo más. Con polen: verde hasta 10 puntos, amarillo hasta 20, rojo más.",
-        "Machos: cada uno se cuenta en 50 plantas. M1 % = M1 con polen / 50; M2 % = M2 con polen / 50; polen total = (M1 + M2 con polen) / 100.",
+        "Machos: cada uno se cuenta en 50 plantas. M1 % = M1 con polen / 50; M2 % = M2 con polen / 50; polen total = M1 % + M2 %.",
         "Panojas con polen (%): sin trait verde hasta 0,2%, rojo más de 0,5% con estigmas ≥ 3%; con trait 0,1% / 0,3%. Sin estigmas receptivos (< 1%) es verde.",
         "FT con polen: rojo si supera el 1% de las plantas del recuento con estigmas receptivos.",
         "Aislamiento: sin trait rojo menos de 270 m, amarillo hasta 300 m; con trait rojo menos de 360 m, amarillo hasta 400 m.",

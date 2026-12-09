@@ -7,8 +7,7 @@
   (estigmas − polen M1+M2), panojas con polen, FT con polen, aislamiento (si hay datos) y color del día.
   Umbrales según `tri_proyectos.trait_macho` (vacío = sin trait). Labor = código de *Zona de labor*.
 - **Machos: siempre 50 plantas cada uno.** M1 % = M1 con polen / 50, M2 % = M2 con polen / 50,
-  **polen total** = (M1 + M2 con polen) / 100 (/ 50 si hay un solo macho). No se usan el "Total Plantas" ni el
-  "Polen Total" de Cropwise (divide solo por las plantas de M2 y da más de 100%). Aislamiento: columnas
+  **polen total = M1 % + M2 %**. No se usan el "Total Plantas" ni el "Polen Total" de Cropwise. Aislamiento: columnas
   "Aislamento - N - Distancia/Activo" (vale la distancia mínima; Activo 100 = sí). Visita sin zona de labor:
   Avanzada si trae datos de Avanzada.
 - **Solo calidad**: las visitas sin datos de calidad (por ejemplo, densidad) no se suben ni se muestran.
