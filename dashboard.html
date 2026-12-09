@@ -701,7 +701,7 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#EEF3F8;}
         <div class="card" style="overflow-x:auto;">
           <table style="width:100%;border-collapse:collapse;min-width:1020px;">
             <thead><tr>
-              <th style="padding-left:20px;">Proyecto</th><th>Campo / Grower</th><th>Siembra hembra</th><th>Macho 1 (centro)</th><th>Macho 2 (orillas)</th><th>Split M1 · sug. → real</th><th>Split M2 · sug. → real</th>
+              <th style="padding-left:20px;">Proyecto</th><th>Campo / Grower</th><th>Siembra hembra</th><th>Macho 1 (centro)</th><th>Macho 2 (orillas)</th><th>Split M1 · sug. → real</th><th>Split M2 · sug. → real</th><th title="Plantas por hectárea, último muestreo">Dens. H</th><th title="Plantas por hectárea, último muestreo">Dens. M1</th><th title="Plantas por hectárea, último muestreo">Dens. M2</th>
             </tr></thead>
             <tbody id="resumen-tbody"></tbody>
           </table>
@@ -2818,6 +2818,10 @@ async function cargarTodo(){
     sb.from("tri_lotes").select("*"),        // patch_16; si no existe todavía, queda vacío y no rompe
     sb.from("tri_clima_diario").select("campo_id,fecha,gdu_dia"),
   ]);
+  // densidad poblacional (tri_densidad): una fila por proyecto y fecha de muestreo
+  const { data: densRows } = await sb.from("tri_densidad").select("proyecto,fecha,dens_h,dens_m1,dens_m2,puntos").order("fecha");
+  state.densidad = {};
+  (densRows || []).forEach(r => { (state.densidad[r.proyecto] = state.densidad[r.proyecto] || []).push(r); });
   state.proyectos = proyectos || [];
   state.lotes = lotesRows || [];
   state.etapas = etapas || [];
@@ -3171,6 +3175,7 @@ async function abrirFicha(proyectoId){
       ${htmlFilaSplit("Macho 1 (centro)", est.m1, p.male)}
       ${htmlFilaSplit("Macho 2 (orillas)", est.m2, p.male)}
     </div>
+    ${htmlDensidadFicha(p)}
     ${htmlSplitReal(p)}
     ${htmlAvanceCiclo(p, est)}
     ${htmlFenologia(est.gduAcumCrudo, false, p)}
@@ -4001,6 +4006,19 @@ async function renderPronostico(){
 $("pronostico-proyecto").addEventListener("change", renderPronostico);
 
 // ---------- resumen ----------
+// ---------- densidad poblacional ----------
+function densidadesDe(p){ const d = state.densidad || {}; return d[codP(p)] || d[p.proyecto] || []; }
+function fmtDens(v){ return (v == null || Number(v) <= 0) ? null : Math.round(Number(v)).toLocaleString("es-AR"); }
+function htmlDensidadFicha(p){
+  const rows = densidadesDe(p);
+  if (!rows.length) return `<div class="ficha-titulo">Densidad poblacional</div><div class="empty" style="padding:10px 0;">Todavía no hay muestreo de densidad para este proyecto.</div>`;
+  const u = rows[rows.length - 1];
+  const tile = (lbl, v) => { const t = fmtDens(v); return `<div style="background:var(--bg-alt);border-radius:12px;padding:12px 14px;"><div class="lbl" style="font-size:11px;font-weight:600;color:#5B6877;">${lbl}</div><div class="mono" style="font-size:22px;font-weight:800;margin-top:2px;color:${t ? "var(--text)" : "var(--text-faint)"};">${t || "—"}</div><div style="font-size:11px;color:var(--text-faint);font-weight:600;">pl/ha</div></div>`; };
+  const hist = rows.length > 1 ? `<table style="width:100%;margin-top:10px;font-size:13px;border-collapse:collapse;"><thead><tr style="color:var(--text-faint);text-align:left;"><th style="padding:4px 0;">Fecha</th><th>Hembra</th><th>Macho 1</th><th>Macho 2</th></tr></thead><tbody>${rows.slice().reverse().map(r => `<tr class="mono" style="border-top:1px solid var(--border);"><td style="padding:5px 0;">${fmtDate(r.fecha)}</td><td>${fmtDens(r.dens_h) || "—"}</td><td>${fmtDens(r.dens_m1) || "—"}</td><td>${fmtDens(r.dens_m2) || "—"}</td></tr>`).join("")}</tbody></table>` : "";
+  return `<div class="ficha-titulo">Densidad poblacional <span style="font-weight:600;color:var(--text-faint);font-size:12.5px;">· muestreo ${fmtDate(u.fecha)}${u.puntos ? ` · ${u.puntos} puntos` : ""}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">${tile("Hembra", u.dens_h)}${tile("Macho 1", u.dens_m1)}${tile("Macho 2", u.dens_m2)}</div>${hist}`;
+}
+
 function renderResumen(){
   const etapaHembraObj = state.etapas.find(e => e.nombre === "Siembra Hembra");
   const etapaM1Obj = state.etapas.find(e => e.nombre === "Siembra Macho 1");
@@ -4040,12 +4058,20 @@ function renderResumen(){
     const x = splitRealDe(p, c);
     if (!x) return `<span style="color:var(--text-faint);font-weight:700;">${p["macho" + c.slice(1) + "_gdu_objetivo"] != null ? "falta hembra" : "—"}</span>`;
     const col = x.dentro == null ? "#637080" : (x.dentro ? "#255C8A" : "#A34324");
-    return `<div class="mono" style="font-weight:800;font-size:16px;">${x.obj != null ? sgn(x.obj) : "—"} → <span style="color:${col};">${sgn(x.real)}</span>${x.faltan > 0 ? '<span title="Faltan días de clima" style="color:#8A5A0F;"> *</span>' : ""}</div>
+    return `<div class="mono" style="font-weight:800;font-size:16px;white-space:nowrap;">${x.obj != null ? sgn(x.obj) : "—"} → <span style="color:${col};">${sgn(x.real)}</span>${x.faltan > 0 ? '<span title="Faltan días de clima" style="color:#8A5A0F;"> *</span>' : ""}</div>
       ${x.desvio != null ? `<div style="font-size:13px;font-weight:700;color:${col};">${sgn(x.desvio)} GDU</div>` : ""}`;
+  };
+  const celdasDens = (p) => {
+    const rows = densidadesDe(p), u = rows[rows.length - 1];
+    return ["dens_h", "dens_m1", "dens_m2"].map(k => {
+      const t = u ? fmtDens(u[k]) : null;
+      return t ? `<td title="Muestreo ${fmtDate(u.fecha)}"><span class="mono" style="font-size:15px;font-weight:800;">${t}</span></td>`
+               : `<td><span style="color:var(--text-faint);font-weight:700;">—</span></td>`;
+    }).join("");
   };
   const tbody = $("resumen-tbody");
   if (iniciados.length === 0){
-    tbody.innerHTML = `<tr><td colspan="7" class="empty">Todavía no hay ningún proyecto con la hembra sembrada.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty">Todavía no hay ningún proyecto con la hembra sembrada.</td></tr>`;
     return;
   }
   tbody.innerHTML = iniciados.map(({p, fechaHembra, fechaM1, fechaM2}) => {
@@ -4053,12 +4079,13 @@ function renderResumen(){
     return `
       <tr>
         <td style="padding-left:20px;"><span class="mono" style="color:var(--text);font-weight:800;font-size:18px;">${escT(codP(p))}</span><div class="mono" style="color:var(--text-faint);font-size:13px;font-weight:600;">${escT(p.genotype || "")}</div></td>
-        <td style="font-size:16px;font-weight:700;"><span style="margin-right:9px;">${escT(campoNombre)}</span>${chipGrower(p.grower)}</td>
+        <td style="font-size:16px;font-weight:700;"><span style="margin-right:9px;white-space:nowrap;">${escT(campoNombre)}</span><span style="white-space:nowrap;">${chipGrower(p.grower)}</span></td>
         <td>${celda(fechaHembra)}</td>
         <td>${celda(fechaM1)}</td>
         <td>${celda(fechaM2)}</td>
         <td>${celdaSplit(p, "m1", fechaM1)}</td>
         <td>${celdaSplit(p, "m2", fechaM2)}</td>
+        ${celdasDens(p)}
       </tr>`;
   }).join("");
 }
