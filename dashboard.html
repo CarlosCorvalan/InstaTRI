@@ -427,6 +427,50 @@
   .ai-sv i:hover{background:var(--red-bg);color:var(--red);}
   .ai-lb{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;} .ai-lb img{max-width:100%;max-height:100%;border-radius:8px;}
   @media(prefers-reduced-motion:reduce){.ai-dot,.ai-th{animation:none;}}
+
+  /* ---- Portada (login) ---- */
+  #view-login{padding:0 !important;background:none !important;min-height:100vh;min-height:100dvh;}
+  #view-login .pt{--pa:var(--pt-a);container-type:inline-size;width:100%;flex:1;align-self:stretch;min-height:100%;font-family:Manrope,Inter,system-ui,sans-serif;color:#17222D;background:var(--pt-bg);}
+  .pt-lm{--pt-d1:#123a22;--pt-d2:#1f5c33;--pt-a:#2e7d46;--pt-bg:#f4f7f3;--pt-ic:#3fbf73;}
+  .pt-tri{--pt-d1:#122f47;--pt-d2:#1C4666;--pt-a:#2F6FA0;--pt-bg:#F3F7FA;--pt-ic:#3A7FC0;}
+  .pt-in{display:grid;grid-template-columns:1fr;min-height:100vh;min-height:100dvh;}
+  .pt-hero{position:relative;overflow:hidden;color:#fff;padding:22px 20px 74px;background:radial-gradient(120% 90% at 20% 10%,var(--pt-a) 0%,var(--pt-d2) 45%,var(--pt-d1) 100%);}
+  .pt-ilu{position:absolute;right:-28%;bottom:-6px;width:120%;opacity:.3;pointer-events:none;}
+  .pt-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .pt-ico{width:46px;height:46px;border-radius:13px;background:linear-gradient(150deg,var(--pt-ic),var(--pt-a));display:grid;place-items:center;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);}
+  .pt-org{font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;opacity:.6;}
+  .pt-claim{position:relative;z-index:1;margin-top:24px;max-width:520px;}
+  .pt-eye{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);padding:6px 11px;border-radius:999px;margin-bottom:14px;}
+  .pt-claim h1{font-size:38px;line-height:1;font-weight:800;letter-spacing:-.025em;margin:0;color:#fff;}
+  .pt-claim h1 em{font-style:normal;color:#7BE0A3;}
+  .pt-tri .pt-claim h1 em{color:#9CC8EE;}
+  .pt-claim p{font-size:14px;line-height:1.5;opacity:.85;margin:12px 0 0;font-weight:500;}
+  .pt-chips{display:none;gap:8px;flex-wrap:wrap;margin-top:20px;}
+  .pt-chips span{font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.14);}
+  .pt-side{display:flex;align-items:flex-start;justify-content:center;padding:0 16px 24px;margin-top:-50px;position:relative;z-index:2;}
+  .pt-card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:22px 18px;box-shadow:0 18px 40px -18px rgba(15,22,30,.35);}
+  .pt-card h2{font-size:21px;font-weight:800;letter-spacing:-.01em;margin:0;color:#17222D;}
+  .pt-sub{color:#5B6877;font-size:13.5px;font-weight:600;margin:5px 0 14px;}
+  .pt .pt-card label,.pt .pt-card .field-label{display:block;font-size:12px;font-weight:700;color:#5B6877;margin:12px 0 6px;text-transform:none;letter-spacing:0;font-family:inherit;}
+  .pt .pt-card input{width:100%;height:48px;border-radius:12px;border:1px solid #DCE4EC;background:#fff;padding:0 14px;font:inherit;font-size:15px;color:#17222D;margin:0;box-sizing:border-box;}
+  .pt .pt-card input:focus{outline:none;border-color:var(--pt-a);box-shadow:0 0 0 3px color-mix(in srgb,var(--pt-a) 18%,transparent);}
+  .pt .pt-card button{width:100%;height:50px;border:0;border-radius:12px;background:var(--pt-a);color:#fff;font:inherit;font-weight:800;font-size:15px;margin:20px 0 0;padding:0;cursor:pointer;box-shadow:0 10px 22px -10px var(--pt-a);}
+  .pt .pt-card .input-wrap{display:block;}
+  .pt-foot{margin-top:18px;font-size:12px;color:#8C98A6;font-weight:600;display:flex;justify-content:space-between;gap:10px;}
+  .pt-foot a{color:var(--pt-a);text-decoration:none;font-weight:800;}
+  @container (min-width:820px){
+    .pt-in{grid-template-columns:1.15fr 1fr;}
+    .pt-hero{padding:44px 56px;display:flex;flex-direction:column;}
+    .pt-ilu{right:-40px;bottom:-10px;width:86%;max-width:720px;opacity:.95;}
+    .pt-claim{margin:auto 0 26vh;}
+    .pt-claim h1{font-size:64px;}
+    .pt-claim p{font-size:16.5px;}
+    .pt-chips{display:flex;}
+    .pt-side{align-items:center;margin:0;padding:40px;}
+    .pt-card{background:none;box-shadow:none;padding:0;max-width:380px;}
+    .pt-card h2{font-size:27px;}
+    .pt-sub{margin-bottom:22px;font-size:14px;}
+  }
 </style>
 
 <style id="fx-css">
@@ -526,18 +570,23 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#EEF3F8;}
 
 <!-- ============ LOGIN ============ -->
 <div id="view-login">
-  <div id="login-box">
-    <div>
-      <div class="mono" style="color:var(--text-faint);font-size:12px;">CAMPAÑA 26–27</div>
-      <h1>InstaTRI — Escritorio</h1>
-    </div>
-    <form id="login-form" style="display:flex;flex-direction:column;gap:14px;">
-      <div class="input-wrap"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required></div>
-      <div class="input-wrap"><label for="login-pass">Contraseña</label><input id="login-pass" type="password" autocomplete="current-password" required></div>
-      <div id="login-error"></div>
-      <button type="submit" class="btn-primary" id="login-btn">Ingresar</button>
-    </form>
-  </div>
+<div class="pt pt-tri"><div class="pt-in">
+    <section class="pt-hero">
+      <div class="pt-top"><div class="pt-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></div><div class="pt-org">Syngenta Argentina</div></div>
+      <div class="pt-claim"><span class="pt-eye">Syngenta · ITR Proyectos</span><h1>InstaTRI</h1><p>Registro de evidencias fotográficas de proyectos TRI — floración, inspecciones y etapas fenológicas con geolocalización.</p><div class="pt-chips"><span>Fotos GPS</span><span>Fenología</span><span>Proyectos ITR</span><span>PWA</span></div></div>
+      <svg class="pt-ilu" aria-hidden="true" viewBox="0 0 720 560" xmlns="http://www.w3.org/2000/svg"><line x1="414" y1="300" x2="-510" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="418" y1="300" x2="-440" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="422" y1="300" x2="-370" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="426" y1="300" x2="-300" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="430" y1="300" x2="-230" y2="560" stroke="#E9B949" stroke-opacity="0.85" stroke-width="3"/><line x1="434" y1="300" x2="-160" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="438" y1="300" x2="-90" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="442" y1="300" x2="-20" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="446" y1="300" x2="50" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="450" y1="300" x2="120" y2="560" stroke="#E9B949" stroke-opacity="0.85" stroke-width="3"/><line x1="454" y1="300" x2="190" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="458" y1="300" x2="260" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="462" y1="300" x2="330" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="466" y1="300" x2="400" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="470" y1="300" x2="470" y2="560" stroke="#E9B949" stroke-opacity="0.85" stroke-width="3"/><line x1="474" y1="300" x2="540" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="478" y1="300" x2="610" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="482" y1="300" x2="680" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="486" y1="300" x2="750" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="490" y1="300" x2="820" y2="560" stroke="#E9B949" stroke-opacity="0.85" stroke-width="3"/><line x1="494" y1="300" x2="890" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="498" y1="300" x2="960" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="502" y1="300" x2="1030" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="506" y1="300" x2="1100" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="510" y1="300" x2="1170" y2="560" stroke="#E9B949" stroke-opacity="0.85" stroke-width="3"/><line x1="514" y1="300" x2="1240" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="518" y1="300" x2="1310" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="522" y1="300" x2="1380" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><line x1="526" y1="300" x2="1450" y2="560" stroke="#fff" stroke-opacity="0.2" stroke-width="1.6"/><rect x="0" y="298" width="720" height="4" fill="#fff" opacity=".25"/><g opacity="0.9" stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M330 560 C332.1 480.0 328.6 410.0 330 360" stroke-width="2.2399999999999998"/><path d="M330 524.0 q26.950000000000003 -24.5 49.0 5.88" stroke-width="1.68"/><path d="M330 496.0 q-23.87 -21.7 -43.4 5.207999999999999" stroke-width="1.68"/><path d="M330 466.0 q20.79 -18.9 37.8 4.536" stroke-width="1.68"/><path d="M330 436.0 q-17.71 -16.099999999999998 -32.199999999999996 3.8639999999999994" stroke-width="1.68"/><path d="M330 408.0 q14.63 -13.299999999999999 26.599999999999998 3.1919999999999997" stroke-width="1.68"/><path d="M330 360 l-12.9 -10.9" stroke-width="1.26"/><path d="M330 360 l-6.5 -14.4" stroke-width="1.26"/><path d="M330 360 l0.0 -15.4" stroke-width="1.26"/><path d="M330 360 l6.5 -14.4" stroke-width="1.26"/><path d="M330 360 l12.9 -10.9" stroke-width="1.26"/><ellipse cx="338.4" cy="453.0" rx="4.8999999999999995" ry="14.0" transform="rotate(18 338.4 453.0)" stroke-width="1.4"/></g><g opacity="0.9" stroke="#F3D98A" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M400 560 C402.25 468.0 398.5 387.5 400 330" stroke-width="2.4000000000000004"/><path d="M400 518.6 q28.875000000000004 -26.25 52.5 6.3" stroke-width="1.7999999999999998"/><path d="M400 486.4 q-25.575000000000003 -23.25 -46.5 5.58" stroke-width="1.7999999999999998"/><path d="M400 451.9 q22.275000000000002 -20.25 40.5 4.859999999999999" stroke-width="1.7999999999999998"/><path d="M400 417.4 q-18.975 -17.25 -34.5 4.14" stroke-width="1.7999999999999998"/><path d="M400 385.2 q15.675 -14.25 28.5 3.42" stroke-width="1.7999999999999998"/><path d="M400 330 l-13.9 -11.7" stroke-width="1.35"/><path d="M400 330 l-7.0 -15.4" stroke-width="1.35"/><path d="M400 330 l0.0 -16.5" stroke-width="1.35"/><path d="M400 330 l7.0 -15.4" stroke-width="1.35"/><path d="M400 330 l13.9 -11.7" stroke-width="1.35"/><ellipse cx="409.0" cy="437.5" rx="5.25" ry="15.0" transform="rotate(18 409.0 437.5)" stroke-width="1.5"/></g><circle cx="359" cy="302" r="2.0" fill="#F3D98A" opacity=".8"/><circle cx="379" cy="389" r="1.3" fill="#F3D98A" opacity=".8"/><circle cx="402" cy="332" r="2.3" fill="#F3D98A" opacity=".8"/><circle cx="433" cy="324" r="2.5" fill="#F3D98A" opacity=".8"/><circle cx="353" cy="358" r="1.6" fill="#F3D98A" opacity=".8"/><circle cx="377" cy="315" r="1.6" fill="#F3D98A" opacity=".8"/><circle cx="437" cy="386" r="2.4" fill="#F3D98A" opacity=".8"/><circle cx="387" cy="376" r="1.7" fill="#F3D98A" opacity=".8"/><circle cx="389" cy="322" r="1.5" fill="#F3D98A" opacity=".8"/><circle cx="378" cy="385" r="2.3" fill="#F3D98A" opacity=".8"/><circle cx="444" cy="376" r="1.2" fill="#F3D98A" opacity=".8"/><circle cx="379" cy="363" r="1.6" fill="#F3D98A" opacity=".8"/><circle cx="427" cy="318" r="1.8" fill="#F3D98A" opacity=".8"/><circle cx="379" cy="341" r="1.5" fill="#F3D98A" opacity=".8"/><circle cx="376" cy="372" r="1.3" fill="#F3D98A" opacity=".8"/><circle cx="396" cy="390" r="1.9" fill="#F3D98A" opacity=".8"/><circle cx="415" cy="363" r="1.4" fill="#F3D98A" opacity=".8"/><circle cx="417" cy="306" r="2.5" fill="#F3D98A" opacity=".8"/></svg>
+    </section>
+    <section class="pt-side"><div class="pt-card">
+      <h2>Iniciá sesión</h2><div class="pt-sub">Con tu cuenta de Manejo Agronómico</div>
+      <form id="login-form">
+        <div class="input-wrap"><label for="login-email">Email</label><input id="login-email" type="email" placeholder="nombre@empresa.com" autocomplete="username" required></div>
+        <div class="input-wrap"><label for="login-pass">Contraseña</label><input id="login-pass" type="password" autocomplete="current-password" required></div>
+        <div id="login-error"></div>
+        <button type="submit" class="btn-primary" id="login-btn">Ingresar</button>
+      </form>
+      <div class="pt-foot"><span>Parent Seed · Campaña 26/27</span><a href="../LM-MAIZ/dashboard.html">Ir a LM Maíz →</a></div>
+    </div></section>
+  </div></div>
 </div>
 
 <!-- ============ SHELL ============ -->
