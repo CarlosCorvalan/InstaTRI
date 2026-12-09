@@ -10,15 +10,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>InstaTRI</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1F3D1A">
+<meta name="theme-color" content="#1C4666">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <style>
   :root{
-    --bg:#F5F8EF; --bg-alt:#EDF3E4; --surface:#FFFFFF; --border:#E1E8D5;
-    --text:#1A2317; --text-dim:#647159; --text-faint:#93A186;
-    --green:#4C9A3C; --green-dark:#1F3D1A; --green-dark2:#274A20; --green-pale:#B7D3AC;
+    --bg:#F3F7FA; --bg-alt:#EAF1F7; --surface:#FFFFFF; --border:#DCE4EC;
+    --text:#17222D; --text-dim:#5B6877; --text-faint:#8C98A6;
+    --green:#2F6FA0; --green-dark:#1C4666; --green-dark2:#23557D; --green-pale:#BCD5EA;
     --amber:#C77A1F; --amber-bg:#FEF9EE; --amber-border:#E8C98A;
     --red:#A34324; --red-bg:#FDF1EC; --red-border:#E8B3A0;
     --radius:16px;
@@ -40,11 +40,11 @@
   .iconbtn{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;
     align-items:center;justify-content:center;flex-shrink:0;}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-    box-shadow:0 3px 14px rgba(31,61,26,0.06);}
+    box-shadow:0 3px 14px rgba(28,70,102,0.06);}
   .field-label{color:var(--text-faint);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;}
   .field-val{color:var(--text);font-size:14px;font-weight:500;margin-top:2px;}
   .btn-primary{background:var(--green);color:#fff;border-radius:13px;padding:15px;font-size:15px;font-weight:700;
-    box-shadow:0 6px 16px rgba(76,154,60,.3);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;}
+    box-shadow:0 6px 16px rgba(47,111,160,.3);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;}
   .btn-primary:disabled{opacity:.5;}
   .spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;
     animation:spin .7s linear infinite;}
@@ -79,7 +79,7 @@
   .tabitem .lbl{font-size:11px;font-weight:600;}
   .search-wrap{padding:16px 20px 12px;}
   .search-box{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);
-    border-radius:13px;padding:11px 14px;box-shadow:0 2px 8px rgba(31,61,26,.05);}
+    border-radius:13px;padding:11px 14px;box-shadow:0 2px 8px rgba(28,70,102,.05);}
   .search-box input{border:none;outline:none;background:transparent;font-size:14px;color:var(--text);width:100%;}
   #proyecto-list{flex:1;overflow-y:auto;padding:0 20px 24px;display:flex;flex-direction:column;gap:10px;}
   .proyecto-card{display:flex;align-items:center;gap:14px;padding:14px;}
@@ -94,10 +94,10 @@
   .detalle-content{flex:1;overflow-y:auto;padding:16px 20px 100px;display:flex;flex-direction:column;gap:16px;}
   .stages-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin:0 -20px;padding-left:20px;padding-right:20px;}
   .stagecard{width:118px;flex-shrink:0;background:#fff;border:1px solid var(--border);border-radius:16px;
-    overflow:hidden;box-shadow:0 3px 14px rgba(31,61,26,.06);text-align:left;}
+    overflow:hidden;box-shadow:0 3px 14px rgba(28,70,102,.06);text-align:left;}
   .stagecard .thumb{height:82px;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;}
   .fab{position:absolute;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:var(--green);
-    display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(76,154,60,.4);}
+    display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(47,111,160,.4);}
 
   /* ---------- captura ---------- */
   #view-captura{flex:1;display:flex;flex-direction:column;}
@@ -169,7 +169,7 @@
     </div>
     <div class="search-wrap">
       <div class="search-box">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#93A186" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8C98A6" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input id="home-search" type="text" placeholder="Buscar proyecto, grower o campo">
       </div>
     </div>
@@ -249,8 +249,8 @@
     </div>
     <div style="padding:0 20px;">
       <div class="viewfinder" id="viewfinder">
-        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#A9B79A" stroke-width="1.5"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>
-        <span style="position:absolute;bottom:16px;color:#8A987C;font-size:12px;" id="viewfinder-hint">Tocá para abrir la cámara</span>
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#A3AFBD" stroke-width="1.5"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>
+        <span style="position:absolute;bottom:16px;color:#84909E;font-size:12px;" id="viewfinder-hint">Tocá para abrir la cámara</span>
       </div>
       <input type="file" id="foto-input" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="foto-input-galeria" accept="image/*" class="hidden">
@@ -289,7 +289,7 @@
         Guardar solo la fecha, sin foto
       </button>
       <div id="captura-offline-note" class="mono hidden" style="text-align:center;color:var(--text-faint);font-size:11px;display:flex;align-items:center;justify-content:center;gap:7px;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#93A186" stroke-width="2" stroke-linecap="round"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8C98A6" stroke-width="2" stroke-linecap="round"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
         Sin señal — se sincroniza al volver la conexión
       </div>
     </div>
@@ -583,7 +583,7 @@ function renderResumenInicio(iniciados, totalProyectos){
     return;
   }
   const celda = (fecha) => fecha
-    ? `<span class="mono" style="font-size:11px;color:#2E6A24;">${fmtDate(fecha)}</span>`
+    ? `<span class="mono" style="font-size:11px;color:#255C8A;">${fmtDate(fecha)}</span>`
     : `<span class="mono" style="font-size:10.5px;color:var(--amber);">pendiente</span>`;
   cont.innerHTML = `
     <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--border);">
@@ -593,7 +593,7 @@ function renderResumenInicio(iniciados, totalProyectos){
       <span style="font-size:9.5px;font-weight:700;color:var(--text-faint);text-transform:uppercase;">Macho 2</span>
     </div>
     ${iniciados.map((it, i) => `
-      <a href="#" class="resumen-fila" data-proyecto="${it.id}" style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;padding:12px;align-items:center;text-decoration:none;${i < iniciados.length - 1 ? "border-bottom:1px solid #EEF2E7;" : ""}">
+      <a href="#" class="resumen-fila" data-proyecto="${it.id}" style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;padding:12px;align-items:center;text-decoration:none;${i < iniciados.length - 1 ? "border-bottom:1px solid #ECF1F6;" : ""}">
         <span class="mono" style="font-size:12px;font-weight:700;color:var(--text);">${esc(it.proyecto)}</span>
         ${celda(it.fechaHembra)}
         ${celda(it.fechaM1)}
@@ -635,7 +635,7 @@ function renderProyectoList(list){
             ${p._gduPct != null ? `<span class="mono" style="color:var(--green);font-size:10.5px;font-weight:600;">· ${p._gduPct}% GDU</span>` : ""}
           </div>
         </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93A186" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><polyline points="9 6 15 12 9 18"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C98A6" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><polyline points="9 6 15 12 9 18"/></svg>
       </a>`;
   }).join("");
 
@@ -767,7 +767,7 @@ function renderDetalle(){
 
   function estadoMacho(objetivo, evMachoX, esParaHembra){
     // esParaHembra=true cuando calculamos el estado de la HEMBRA en un split negativo
-    if (evMachoX) return { texto: "✓ " + fmtDate(evMachoX.fecha), color: "#2E6A24" };
+    if (evMachoX) return { texto: "✓ " + fmtDate(evMachoX.fecha), color: "#255C8A" };
     if (objetivo == null) return { texto: "pendiente", color: "var(--text-faint)" };
 
     // --- Split NEGATIVO: referencia = fecha siembra M1 ---
@@ -816,7 +816,7 @@ function renderDetalle(){
   const esNegativo = p.macho1_gdu_objetivo != null && p.macho1_gdu_objetivo < 0;
   let estHembra;
   if (evHembra) {
-    estHembra = { texto: "✓ " + fmtDate(evHembra.fecha), color: "#2E6A24" };
+    estHembra = { texto: "✓ " + fmtDate(evHembra.fecha), color: "#255C8A" };
   } else if (esNegativo) {
     // Para la hembra usamos estadoMacho con objetivo ficticio negativo (cualquier negativo dispara la rama negativa)
     // y esParaHembra=true para usar |M1_obj| como delta
@@ -835,8 +835,8 @@ function renderDetalle(){
     const faltan = Math.max(0, Number(r["dias_esperados_" + c] || 0) - Number(r["dias_con_dato_" + c] || 0));
     const dev = obj != null ? real - obj : null;
     const ok = dev != null && Math.abs(dev) <= TOLERANCIA_GDU;
-    const col = dev == null ? "var(--text-faint)" : (ok ? "#2E6A24" : "#A34324");
-    return `<div style="background:#F4F8EE;border-radius:8px;padding:8px 10px;margin-top:-4px;">
+    const col = dev == null ? "var(--text-faint)" : (ok ? "#255C8A" : "#A34324");
+    return `<div style="background:#F2F6FA;border-radius:8px;padding:8px 10px;margin-top:-4px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
         <span>Split sugerido ${obj != null ? sgn(obj) : "—"} → real</span>
         <span class="mono" style="font-size:14px;font-weight:800;color:${col};">${sgn(real)} GDU</span>
@@ -907,7 +907,7 @@ function renderDetalle(){
         </div>
         <div style="padding:9px 10px;">
           <div style="font-size:11.5px;font-weight:600;line-height:1.25;">${esc(et.nombre)}</div>
-          <div class="mono" style="color:${ev ? "#2E6A24" : "var(--text-faint)"};font-size:10.5px;margin-top:4px;">
+          <div class="mono" style="color:${ev ? "#255C8A" : "var(--text-faint)"};font-size:10.5px;margin-top:4px;">
             ${ev ? fmtDate(ev.fecha) : "agregar foto"}
           </div>
         </div>
@@ -999,8 +999,8 @@ function openCaptura(etapaId, etapaNombre, evidenciaExistente){
       <span style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;padding:5px 12px;border-radius:999px;">Tocá para cambiar la foto</span>`;
   } else {
     $("viewfinder").innerHTML = `
-      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#A9B79A" stroke-width="1.5"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>
-      <span style="position:absolute;bottom:16px;color:#8A987C;font-size:12px;">Tocá para abrir la cámara</span>`;
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#A3AFBD" stroke-width="1.5"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>
+      <span style="position:absolute;bottom:16px;color:#84909E;font-size:12px;">Tocá para abrir la cámara</span>`;
   }
   $("captura-offline-note").classList.toggle("hidden", navigator.onLine || !!evidenciaExistente);
   showView("captura");
@@ -1025,7 +1025,7 @@ let gpsOn = true;
 $("captura-gps-toggle").addEventListener("click", () => {
   gpsOn = !gpsOn;
   const el = $("captura-gps-toggle");
-  el.style.background = gpsOn ? "var(--green)" : "#D7E2C9";
+  el.style.background = gpsOn ? "var(--green)" : "#D3DEE9";
   el.querySelector(".knob").style.right = gpsOn ? "2.5px" : "19.5px";
 });
 

@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="InstaTRI Panel">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#1F3D1A">
+<meta name="theme-color" content="#1C4666">
 <title>InstaTRI — Escritorio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -19,9 +19,9 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <style>
   :root{
-    --bg:#F5F8EF; --bg-alt:#EDF3E4; --surface:#FFFFFF; --border:#E1E8D5;
-    --text:#1A2317; --text-dim:#647159; --text-faint:#93A186;
-    --green:#4C9A3C; --green-dark:#1F3D1A; --green-dark2:#274A20; --green-pale:#B7D3AC;
+    --bg:#F3F7FA; --bg-alt:#EAF1F7; --surface:#FFFFFF; --border:#DCE4EC;
+    --text:#17222D; --text-dim:#5B6877; --text-faint:#8C98A6;
+    --green:#2F6FA0; --green-dark:#1C4666; --green-dark2:#23557D; --green-pale:#BCD5EA;
     --amber:#C77A1F; --amber-bg:#FEF9EE; --amber-border:#E8C98A;
     --red:#A34324; --red-bg:#FDF1EC; --red-border:#E8B3A0;
   }
@@ -32,7 +32,7 @@
   input,select{font-family:inherit;}
   a{text-decoration:none;color:inherit;}
   .hidden{display:none !important;}
-  .card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 3px 14px rgba(31,61,26,.05);}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 3px 14px rgba(28,70,102,.05);}
   select{font-size:15px;font-weight:600;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 14px;}
 
   /* ---------- login ---------- */
@@ -45,7 +45,7 @@
   .input-wrap input:focus{border-color:var(--green);}
   .btn-primary{background:var(--green);color:#fff;border-radius:12px;padding:13px;font-size:14px;font-weight:700;width:100%;
     transition:transform .15s,box-shadow .15s;}
-  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(76,154,60,.35);}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(47,111,160,.35);}
   #login-error{color:var(--red);font-size:12.5px;display:none;}
 
   /* ---------- shell ---------- */
@@ -79,7 +79,7 @@
   #dash-grid{display:flex;flex-direction:column;gap:32px;}
   .seccion-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
   .seccion-titulo{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.01em;}
-  .seccion-count{font-size:14px;font-weight:800;color:var(--green-dark);background:#DDEBD2;border-radius:999px;padding:3px 12px;}
+  .seccion-count{font-size:14px;font-weight:800;color:var(--green-dark);background:#DCE8F4;border-radius:999px;padding:3px 12px;}
   .seccion-count.gris{color:var(--text-dim);background:var(--bg-alt);}
   .seccion-nota{font-size:14px;color:var(--text-faint);margin-left:6px;}
 
@@ -88,7 +88,7 @@
 
   .proy-card{position:relative;padding:24px 24px 22px 26px;cursor:pointer;border-left:7px solid var(--accent,#B9C2A9);
     transition:transform .15s,box-shadow .15s;}
-  .proy-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(31,61,26,.14);}
+  .proy-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(28,70,102,.14);}
   .proy-card.tint-rojo{background:#FDF1EC;border-color:#E8B3A0;border-left-color:var(--accent);}
   .proy-card.tint-ambar{background:#FEF8EA;border-color:#EBD29B;border-left-color:var(--accent);}
   .proy-card .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
@@ -100,7 +100,7 @@
   .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;border-radius:999px;padding:6px 13px;white-space:nowrap;}
   .chip-grower{font-size:14px;font-weight:800;border-radius:8px;padding:3px 11px;}
 
-  .split-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;font-size:17px;border-top:1px solid #EEF2E7;}
+  .split-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;font-size:17px;border-top:1px solid #ECF1F6;}
   .split-row:first-of-type{border-top:none;}
   .split-row .k{color:var(--text-dim);font-weight:700;white-space:nowrap;line-height:1.2;}
   .split-row .obj{display:block;color:var(--text-faint);font-size:13px;font-weight:600;margin-top:2px;white-space:normal;}
@@ -120,8 +120,8 @@
   .bigbar-fill{height:100%;background:var(--green);border-radius:999px;transition:width .5s ease;}
 
   /* proyectos sin iniciar: tarjeta liviana, punteada, sin desglose */
-  .proy-card.sin-iniciar{padding:18px 20px;background:rgba(255,255,255,.55);border:2px dashed #CBD6BC;box-shadow:none;border-radius:16px;}
-  .proy-card.sin-iniciar:hover{background:#fff;box-shadow:0 10px 22px rgba(31,61,26,.10);}
+  .proy-card.sin-iniciar{padding:18px 20px;background:rgba(255,255,255,.55);border:2px dashed #C3D0DE;box-shadow:none;border-radius:16px;}
+  .proy-card.sin-iniciar:hover{background:#fff;box-shadow:0 10px 22px rgba(28,70,102,.10);}
   .proy-card.sin-iniciar .codigo{font-size:24px;color:var(--text-dim);}
   .proy-card.sin-iniciar .campo{font-size:15.5px;margin-top:10px;font-weight:700;}
   .proy-card.sin-iniciar .plan{font-size:14px;font-weight:600;color:var(--text-dim);margin-top:10px;line-height:1.5;}
@@ -134,7 +134,7 @@
   .dia-card .temps{margin-top:10px;font-size:16px;font-weight:800;}
   .dia-card .tmin{color:var(--text-faint);font-weight:700;}
   .dia-card .lluvia{margin-top:9px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:700;color:#2E6A9E;}
-  .dia-card .gdu{margin-top:9px;font-size:11.5px;font-weight:700;color:#2E6A24;background:#E3EFDB;border-radius:8px;padding:3px 0;}
+  .dia-card .gdu{margin-top:9px;font-size:11.5px;font-weight:700;color:#255C8A;background:#E2EDF7;border-radius:8px;padding:3px 0;}
   .dia-card.hoy{border:2px solid var(--green);}
   .dia-card.siembra{background:var(--amber-bg);border:2px solid var(--amber-border);}
   .dia-card.siembra .diasem{color:#8A6B22;}
@@ -156,7 +156,7 @@
 
   table{width:100%;border-collapse:collapse;}
   th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);font-weight:700;padding:0 14px 10px;}
-  td{padding:17px 16px;border-top:1px solid #EEF2E7;}
+  td{padding:17px 16px;border-top:1px solid #ECF1F6;}
   tr.row-anim{animation:rowIn .35s ease both;}
   @keyframes rowIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
   .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
@@ -171,8 +171,8 @@
 
   /* ---------- galeria ---------- */
   .thumb{border-radius:14px;overflow:hidden;position:relative;background:#fff;border:1px solid var(--border);
-    box-shadow:0 3px 12px rgba(31,61,26,.05);cursor:pointer;transition:transform .18s,box-shadow .18s;}
-  .thumb:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(31,61,26,.14);}
+    box-shadow:0 3px 12px rgba(28,70,102,.05);cursor:pointer;transition:transform .18s,box-shadow .18s;}
+  .thumb:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(28,70,102,.14);}
   .thumb-img{width:100%;aspect-ratio:4/3;background-size:cover;background-position:center;transition:transform .3s;background-color:var(--bg-alt);}
   .thumb:hover .thumb-img{transform:scale(1.04);}
   .thumb-cap{padding:11px 13px;}
@@ -180,7 +180,7 @@
     display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s;}
   .cb.checked{background:var(--green);border-color:var(--green);}
   .selbar{position:fixed;left:50%;bottom:24px;transform:translateX(calc(-50% + 38px)) translateY(100px);background:var(--green-dark);
-    border-radius:14px;padding:12px 14px 12px 20px;display:flex;align-items:center;gap:18px;box-shadow:0 10px 26px rgba(31,61,26,.3);
+    border-radius:14px;padding:12px 14px 12px 20px;display:flex;align-items:center;gap:18px;box-shadow:0 10px 26px rgba(28,70,102,.3);
     transition:transform .25s ease;z-index:20;}
   .selbar.show{transform:translateX(calc(-50% + 38px)) translateY(0);}
 
@@ -200,7 +200,7 @@
   .gm-step input::-webkit-outer-spin-button,.gm-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
   .gm-tabs{display:inline-flex;background:var(--bg-alt);border-radius:10px;padding:3px;}
   .gm-tabs button{padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--text-dim);}
-  .gm-tabs button[aria-pressed="true"]{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(31,61,26,.14);}
+  .gm-tabs button[aria-pressed="true"]{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(28,70,102,.14);}
   .gm-sum{font-size:13.5px;font-weight:600;color:var(--text-dim);margin-top:10px;}
   .gm-sum b{color:var(--text);}
   .gm-leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 2px;font-size:12px;font-weight:700;color:var(--text-dim);align-items:center;}
@@ -283,7 +283,7 @@
   #story-tray{position:absolute;top:0;left:0;right:0;z-index:1000;display:flex;gap:12px;overflow-x:auto;padding:10px 12px 14px;background:linear-gradient(rgba(10,20,8,.72),rgba(10,20,8,0));scrollbar-width:none;touch-action:pan-x}
   #story-tray::-webkit-scrollbar{display:none}
   .st-b{display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto;width:66px}
-  .st-c{width:54px;height:54px;border-radius:50%;background:#2d4a27 center/cover;border:3px solid #1a2f15;box-shadow:0 0 0 3px #4C9A3C,0 3px 10px rgba(0,0,0,.5)}
+  .st-c{width:54px;height:54px;border-radius:50%;background:#2a4e6e center/cover;border:3px solid #152c40;box-shadow:0 0 0 3px #2F6FA0,0 3px 10px rgba(0,0,0,.5)}
   .st-l{font-size:11.5px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
   .lote-lbl{background:rgba(10,20,8,.65);border:none;color:#fff;font-weight:800;font-size:11px;padding:1px 6px;border-radius:8px;box-shadow:none}
   .lote-lbl:before{display:none}
@@ -310,8 +310,8 @@
   #mp-toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-80px);z-index:1200;background:var(--green-dark);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;transition:transform .3s;max-width:80%}
   #mp-toast.on{transform:translate(-50%,0)}
   .bub{display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;cursor:pointer}
-  .bub-c{width:44px;height:44px;border-radius:50%;background:#2d4a27 center/cover;border:3px solid #fff;box-shadow:0 0 0 3px rgba(255,255,255,.0),0 3px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px}
-  .bub.on .bub-c{box-shadow:0 0 0 3px #4C9A3C,0 3px 10px rgba(0,0,0,.5)}
+  .bub-c{width:44px;height:44px;border-radius:50%;background:#2a4e6e center/cover;border:3px solid #fff;box-shadow:0 0 0 3px rgba(255,255,255,.0),0 3px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px}
+  .bub.on .bub-c{box-shadow:0 0 0 3px #2F6FA0,0 3px 10px rgba(0,0,0,.5)}
   .bub span{font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
   .leaflet-popup-content .mp-btn{margin:0}
   #story{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
@@ -337,7 +337,7 @@
   .donut-wrap .c b{font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1;}
   .donut-wrap .c span{font-size:13px;font-weight:700;color:var(--text-dim);margin-top:4px;}
   .dleg{display:flex;gap:10px;margin-top:14px;}
-  .dleg div{flex:1;border-radius:14px;padding:11px 14px;background:#F4F8EE;}
+  .dleg div{flex:1;border-radius:14px;padding:11px 14px;background:#F2F6FA;}
   .dleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;}
   .dleg span{font-size:13px;font-weight:700;color:var(--text-dim);}
   .dleg b{display:block;font-size:26px;font-weight:800;margin-top:3px;}
@@ -352,7 +352,7 @@
   .gleg .t{font-size:12px;font-weight:800;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;margin-right:2px;}
   .plot{position:relative;height:330px;margin-top:12px;padding-left:44px;}
   .plot .grid{position:absolute;left:44px;right:0;top:0;bottom:34px;}
-  .plot .grid div{position:absolute;left:0;right:0;border-top:1px dashed #E3EADB;}
+  .plot .grid div{position:absolute;left:0;right:0;border-top:1px dashed #E1E8EF;}
   .plot .grid span{position:absolute;left:-44px;width:36px;text-align:right;font-size:12px;font-weight:700;color:var(--text-faint);transform:translateY(-50%);}
   .plot .bars{position:absolute;left:44px;right:0;top:0;bottom:34px;display:flex;align-items:flex-end;gap:2%;padding:0 1%;}
   .gbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:default;min-width:0;}
@@ -360,7 +360,7 @@
   .gbar .f{width:78%;max-width:46px;border-radius:7px 7px 2px 2px;transition:filter .15s,transform .15s;}
   .gbar:hover .f{filter:brightness(1.08) saturate(1.1);transform:scaleX(1.06);}
   .gbar .x{position:absolute;bottom:-30px;font-size:12px;font-weight:800;color:var(--text-dim);}
-  .chart-tip{position:absolute;pointer-events:none;background:#1F3A18;color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:5;}
+  .chart-tip{position:absolute;pointer-events:none;background:#183A57;color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:5;}
   .chart-tip .k{opacity:.7;font-weight:700;}
   @media (max-width:900px){
     .charts-grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:18px;}
@@ -395,13 +395,13 @@
   .ai-t{font-size:20px;font-weight:800;line-height:1.15;color:var(--text);} .ai-d{font-size:13px;margin-top:3px;color:var(--text);}
   .ai-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
   @media(max-width:720px){.ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
-  .ai-kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:0 3px 14px rgba(31,61,26,.05);}
+  .ai-kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:0 3px 14px rgba(28,70,102,.05);}
   .ai-kpi .l{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;}
   .ai-kpi .v{font-size:24px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;}
   .ai-kpi .s{font-size:11.5px;color:var(--text-dim);margin-top:2px;}
   .ai-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--text-dim);margin:0 0 8px;}
   .ai-legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px;}
-  #ai-ch{width:100%;height:auto;display:block;} #ai-ch text{fill:#647159;font:11px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;} #ai-ch text.lab{fill:#1A2317;font-weight:700;}
+  #ai-ch{width:100%;height:auto;display:block;} #ai-ch text{fill:#5B6877;font:11px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;} #ai-ch text.lab{fill:#17222D;font-weight:700;}
   .ai-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
   @media(max-width:640px){.ai-cmp{grid-template-columns:minmax(0,1fr);}}
   .ai-c{border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45;color:var(--text-dim);}
@@ -436,7 +436,7 @@
 @keyframes fxGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes fxFade{from{opacity:0}to{opacity:1}}
 @keyframes fxPop{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.08)}100%{opacity:1;transform:none}}
-@keyframes fxRing{0%,100%{box-shadow:0 0 0 0 rgba(76,154,60,.40)}50%{box-shadow:0 0 0 7px rgba(76,154,60,0)}}
+@keyframes fxRing{0%,100%{box-shadow:0 0 0 0 rgba(47,111,160,.40)}50%{box-shadow:0 0 0 7px rgba(47,111,160,0)}}
 @keyframes fxSheen{0%{background-position:-120% 0}100%{background-position:220% 0}}
 .kpi-grid>.card,.clima-stats>.card{animation:fxUp .6s cubic-bezier(.2,.8,.2,1) backwards}
 .kpi-grid>.card:nth-child(2),.clima-stats>.card:nth-child(2){animation-delay:.07s}
@@ -463,51 +463,51 @@
 @keyframes pbRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}
 /* ===== Diseño del reporte de Power BI (Field Quality) en todas las solapas ===== */
 /* banda de título */
-.topbar{position:relative;isolation:isolate;overflow:hidden;margin:16px 32px 14px;padding:12px 22px !important;min-height:74px;border-radius:16px;background:linear-gradient(120deg,#1F3D1A 0%,#2F5E26 62%,#4C9A3C 100%);box-shadow:0 4px 14px rgba(31,61,26,.18);animation:pbDown .55s cubic-bezier(.2,.8,.2,1) backwards;}
+.topbar{position:relative;isolation:isolate;overflow:hidden;margin:16px 32px 14px;padding:12px 22px !important;min-height:74px;border-radius:16px;background:linear-gradient(120deg,#1C4666 0%,#26587F 62%,#2F6FA0 100%);box-shadow:0 4px 14px rgba(28,70,102,.18);animation:pbDown .55s cubic-bezier(.2,.8,.2,1) backwards;}
 .topbar::after{content:"";position:absolute;left:46%;top:-34px;width:150px;height:150px;opacity:.13;pointer-events:none;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M100 196V70%27/%3E%3Cpath d=%27M100 70l-18-46M100 70l-6-52M100 70l6-52M100 70l18-46M100 82l-30-30M100 82l30-30%27/%3E%3Cpath d=%27M100 156c-30-6-52-24-64-52 26 6 48 22 64 44%27/%3E%3Cpath d=%27M100 132c30-6 52-24 64-52-26 6-48 22-64 44%27/%3E%3C/svg%3E") no-repeat center/contain;}
 .topbar h1{color:#fff !important;font-size:22px !important;font-weight:700 !important;letter-spacing:0 !important;margin:3px 0 0 !important;}
-.topbar .mono{color:#D6E8CC !important;font-size:12px !important;}
+.topbar .mono{color:#D3E4F2 !important;font-size:12px !important;}
 .topbar select,.topbar .search-box,.topbar > button{border-color:transparent !important;box-shadow:0 2px 8px rgba(0,0,0,.12);}
 /* tarjetas */
-.card{border-radius:14px;border-color:#E1E8D5;box-shadow:none;}
+.card{border-radius:14px;border-color:#DCE4EC;box-shadow:none;}
 .chart-card,.kpi-grid>.card,.clima-stats>.card,.dia-card{transition:transform .2s ease,box-shadow .2s ease;}
-.chart-card:hover,.kpi-grid>.card:hover,.clima-stats>.card:hover,.dia-card:hover,.proy-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(31,61,26,.16);}
+.chart-card:hover,.kpi-grid>.card:hover,.clima-stats>.card:hover,.dia-card:hover,.proy-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(28,70,102,.16);}
 .chart-card,.kpi-grid>.card,.clima-stats>.card{animation:pbUp .6s cubic-bezier(.2,.8,.2,1) backwards;}
 /* indicadores: tarjeta blanca con barra de color */
-.kpi-grid>.card,.clima-stats>.card{position:relative;background:#fff !important;border:1px solid #E1E8D5 !important;padding:16px 18px 16px 42px !important;display:flex;flex-direction:column;justify-content:center;}
-.kpi-grid>.card::before,.clima-stats>.card::before{content:"";position:absolute;left:18px;top:50%;margin-top:-23px;width:10px;height:46px;border-radius:5px;background:#1A2317;}
+.kpi-grid>.card,.clima-stats>.card{position:relative;background:#fff !important;border:1px solid #DCE4EC !important;padding:16px 18px 16px 42px !important;display:flex;flex-direction:column;justify-content:center;}
+.kpi-grid>.card::before,.clima-stats>.card::before{content:"";position:absolute;left:18px;top:50%;margin-top:-23px;width:10px;height:46px;border-radius:5px;background:#17222D;}
 .kpi-grid>.card[style*="amber"]::before{background:#E0A82E;} .kpi-grid>.card[style*="red"]::before{background:#C8382D;}
-.kpi-grid>.card:nth-child(4)::before{background:#B7D3AC;}
-.clima-stats>.card:nth-child(2)::before{background:#4C9A3C;} .clima-stats>.card:nth-child(3)::before{background:#1F3D1A;} .clima-stats>.card:nth-child(4)::before{background:#8DC07C;}
-.kpi .lbl,.stat .lbl{font-size:12px !important;font-weight:600 !important;color:#647159 !important;}
+.kpi-grid>.card:nth-child(4)::before{background:#BCD5EA;}
+.clima-stats>.card:nth-child(2)::before{background:#2F6FA0;} .clima-stats>.card:nth-child(3)::before{background:#1C4666;} .clima-stats>.card:nth-child(4)::before{background:#7FAED6;}
+.kpi .lbl,.stat .lbl{font-size:12px !important;font-weight:600 !important;color:#5B6877 !important;}
 .kpi .num,.stat .num{font-size:28px !important;font-weight:700 !important;letter-spacing:0 !important;margin-top:2px !important;}
 /* títulos */
-.chart-card h3{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:#1A2317;}
-.chart-card .sub{font-size:12px;font-weight:500;color:#647159;}
+.chart-card h3{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:#17222D;}
+.chart-card .sub{font-size:12px;font-weight:500;color:#5B6877;}
 .seccion-titulo{font-size:18px;font-weight:700;letter-spacing:0;}
 .seccion-count{font-weight:700;}
 .proy-card .codigo{font-weight:700;letter-spacing:0;}
 .pill{font-weight:700;}
-.ficha-grid .lbl{font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;color:#647159;}
+.ficha-grid .lbl{font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;color:#5B6877;}
 .ficha-titulo{font-size:14px;font-weight:600;}
 /* tablas como el reporte de visitas */
-th{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:#647159;background:#F7FAF2;padding:10px 14px;position:sticky;top:0;z-index:2;}
-td{padding:11px 16px;border-top:1px solid #EDF3E4;}
-tbody tr{transition:background .12s;} tbody tr:hover{background:#F1F6EA;}
+th{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:#5B6877;background:#F6F9FC;padding:10px 14px;position:sticky;top:0;z-index:2;}
+td{padding:11px 16px;border-top:1px solid #EAF1F7;}
+tbody tr{transition:background .12s;} tbody tr:hover{background:#EEF3F8;}
 #resumen-tbody td,#clima-tbody td{font-size:13.5px !important;}
 #clima-tbody td:not(:first-child){font-weight:600 !important;}
 #resumen-tbody tr:hover td,#clima-tbody tr:hover td{background:transparent;}
 /* selectores segmentados */
-.gm-tabs{background:#fff;border:1px solid #E1E8D5;}
-.gm-tabs button[aria-pressed="true"]{background:#1F3D1A;color:#fff;box-shadow:none;}
+.gm-tabs{background:#fff;border:1px solid #DCE4EC;}
+.gm-tabs button[aria-pressed="true"]{background:#1C4666;color:#fff;box-shadow:none;}
 /* gráficos */
 .donut-wrap > svg{animation:pbSpin .9s cubic-bezier(.2,.8,.2,1) .2s backwards;}
 .mini svg{animation:pbSpin .8s cubic-bezier(.2,.8,.2,1) .45s backwards;}
 @keyframes pbSpin{from{opacity:0;transform:rotate(-210deg) scale(.6)}to{opacity:1;transform:rotate(-90deg)}}
 .donut-wrap .c b{font-weight:700;}
 .dleg b,.mini .r b{font-weight:700;}
-.chart-tip{background:#1A2317;border-radius:9px;box-shadow:0 8px 20px rgba(0,0,0,.25);}
-.pb-spk{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:24 2000;stroke-dashoffset:24;opacity:0;animation:pbSpark 1.9s cubic-bezier(.3,.6,.3,1) 1.4s 1 forwards;filter:drop-shadow(0 0 4px #1F3D1A) drop-shadow(0 0 9px #4C9A3C);}
+.chart-tip{background:#17222D;border-radius:9px;box-shadow:0 8px 20px rgba(0,0,0,.25);}
+.pb-spk{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:24 2000;stroke-dashoffset:24;opacity:0;animation:pbSpark 1.9s cubic-bezier(.3,.6,.3,1) 1.4s 1 forwards;filter:drop-shadow(0 0 4px #1C4666) drop-shadow(0 0 9px #2F6FA0);}
 .pb-rg{transform-box:fill-box;transform-origin:center;animation:pbRing 2.2s ease-out 2.6s infinite;opacity:0;}
 .dia-card .gdu{font-weight:700;}
 @media (max-width:760px){
@@ -607,7 +607,7 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#F1F6EA;}
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
           <div class="search-box">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93A186" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C98A6" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input id="dash-search" type="text" placeholder="Buscar proyecto o parental…">
           </div>
         </div>
@@ -648,7 +648,7 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#F1F6EA;}
 
       <div class="filters" style="padding-bottom:18px;">
         <div class="search-box" style="width:220px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93A186" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C98A6" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input id="gal-search" type="text" placeholder="Proyecto o parental…">
         </div>
         <select id="gal-etapa"><option value="">Todas las etapas</option></select>
@@ -774,7 +774,7 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#F1F6EA;}
 </div>
 
 <!-- Export modal -->
-<div id="export-modal" class="hidden" style="position:fixed;inset:0;background:rgba(20,25,15,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;">
+<div id="export-modal" class="hidden" style="position:fixed;inset:0;background:rgba(15,22,30,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div class="card" style="width:420px;max-width:100%;padding:22px;display:flex;flex-direction:column;gap:16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <div style="font-size:16px;font-weight:800;">Exportar a PPT</div>
@@ -803,7 +803,7 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#F1F6EA;}
 </div>
 
 <!-- Ficha de proyecto -->
-<div id="ficha-modal" class="hidden" style="position:fixed;inset:0;background:rgba(20,25,15,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;">
+<div id="ficha-modal" class="hidden" style="position:fixed;inset:0;background:rgba(15,22,30,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div class="card" style="width:760px;max-width:100%;max-height:90vh;overflow-y:auto;padding:28px;">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
       <div>
@@ -825,7 +825,7 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#F1F6EA;}
 </div>
 
 <!-- Foto en tamaño real -->
-<div id="foto-real" class="hidden" style="position:fixed;inset:0;background:#0d110b;z-index:3100;overflow:auto;-webkit-overflow-scrolling:touch;cursor:zoom-out;touch-action:pan-x pan-y pinch-zoom;">
+<div id="foto-real" class="hidden" style="position:fixed;inset:0;background:#0b1118;z-index:3100;overflow:auto;-webkit-overflow-scrolling:touch;cursor:zoom-out;touch-action:pan-x pan-y pinch-zoom;">
   <img id="foto-real-img" alt="" style="display:block;max-width:none;max-height:none;margin:auto;">
   <button id="foto-real-close" aria-label="Cerrar" style="position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;z-index:1;">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -833,7 +833,7 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#F1F6EA;}
 </div>
 
 <!-- Lightbox -->
-<div id="lightbox" class="hidden" style="position:fixed;inset:0;background:rgba(20,25,15,.85);z-index:3000;display:flex;align-items:center;justify-content:center;padding:40px;">
+<div id="lightbox" class="hidden" style="position:fixed;inset:0;background:rgba(15,22,30,.85);z-index:3000;display:flex;align-items:center;justify-content:center;padding:40px;">
   <button id="lightbox-close" aria-label="Cerrar" style="position:absolute;top:24px;right:28px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
   </button>
@@ -932,9 +932,9 @@ async function boot(){
 }
 
 // ---------- Proyección de cosecha ----------
-const PY_HTML = "<style>\n/* Vista Proyección de cosecha (Shadow DOM: no pisa ni es pisada por el CSS del dashboard) */\n  :host{display:block;--line:var(--border);--grid:#E4EBD9;--band:#F1F6EA;--ink:var(--text);--ink-2:#5E6B53;--ink-3:#93A186;--surface-2:var(--bg-alt);--green-deep:var(--green-dark);--plan:#2A78D6;--plan-soft:#DCE9FA;--warn:#B26A12;--est:#C77A1F;--warn-bg:#FEF3DC;--shadow:0 3px 14px rgba(31,61,26,.06);--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;\n    color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}\n  *{box-sizing:border-box}\n  button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}\n  select{font-family:inherit}\n  :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}\n  .wrap{max-width:none;margin:0 auto;padding-block:26px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}\n  .num{font-variant-numeric:tabular-nums}\n\n  /* encabezado */\n  .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}\n  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}\n  h1{margin:4px 0 6px;font-size:clamp(28px,4.2vw,38px);font-weight:800;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}\n  .sub{margin:0;color:var(--ink-2);max-width:62ch;font-weight:500}\n  .head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}\n  .live{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 12px;font-weight:700;font-size:12.5px;color:var(--ink-2)}\n  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}\n  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(76,154,60,.55)}70%{box-shadow:0 0 0 8px rgba(76,154,60,0)}100%{box-shadow:0 0 0 0 rgba(76,154,60,0)}}\n  .btn{display:inline-flex;align-items:center;gap:9px;background:var(--green);color:#fff;border-radius:12px;padding:12px 18px;font-weight:800;font-size:14px;transition:transform .15s,box-shadow .15s}\n  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(76,154,60,.35)}\n  .btn:active{transform:none}\n\n  /* filtros */\n  .filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:22px 0 16px}\n  .seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:2px;max-width:100%;overflow-x:auto}\n  .seg button{padding:8px 14px;border-radius:9px;font-weight:700;font-size:13px;color:var(--ink-2);white-space:nowrap;transition:background .15s,color .15s}\n  .seg button b{font-weight:800;margin-left:6px;color:var(--ink-3)}\n  .seg button[aria-pressed=\"true\"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(31,61,26,.12)}\n  .seg button[aria-pressed=\"true\"] b{color:var(--green)}\n  .seg button:hover:not([aria-pressed=\"true\"]){color:var(--ink)}\n  .flabel{font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.07em}\n\n  /* tarjetas */\n  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}\n  .card-h{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between;padding:18px 20px 4px}\n  .card-h h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}\n  .card-h p{margin:3px 0 0;color:var(--ink-2);font-size:12.5px;font-weight:500}\n  .card-b{padding:10px 20px 20px}\n\n  /* indicadores */\n  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}\n  .kpi{padding:16px 18px;display:flex;flex-direction:column;gap:4px;animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*70ms)}\n  .kpi .l{font-size:12.5px;font-weight:700;color:var(--ink-2)}\n  .kpi .v{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.1}\n  .kpi .s{font-size:12.5px;color:var(--ink-2);font-weight:600}\n  .kpi .s i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:baseline}\n  .kpi-ring{flex-direction:row;align-items:center;gap:14px}\n  .kpi-ring svg{flex:none}\n  @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}\n  .pop{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}\n  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\n\n  /* grilla principal */\n  .kpis{margin-bottom:16px}\n  .grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:stretch}\n  .card.fillc{display:flex;flex-direction:column}\n  .card.fillc .card-b{flex:1;display:flex;flex-direction:column;min-height:0}\n  #dt{flex:1 1 0;min-height:262px}\n  .stack>.card:last-child{flex:1}\n  .stack>.card:last-child .card-b{display:flex;flex-direction:column}\n  .stack>.card:last-child #dv{flex:1}\n  .full{margin-bottom:16px}\n  .dbar{transform-box:fill-box;animation:growx .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms)}\n  .dsum{margin:8px 0 2px;font-size:12.5px;font-weight:700;color:var(--ink-2)}\n  .dsum b{color:var(--ink)}\n  .glow{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--green) 55%,transparent))}\n  .stack{display:flex;flex-direction:column;gap:16px;min-width:0}\n  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;font-weight:600;color:var(--ink-2);align-items:center}\n  .legend span{display:inline-flex;align-items:center;gap:7px}\n  .sw{width:14px;height:8px;border-radius:3px;display:inline-block}\n  .sw.real{background:var(--green)}\n  .sw.plan{background:repeating-linear-gradient(135deg,var(--plan) 0 2px,var(--plan-soft) 2px 5px);box-shadow:inset 0 0 0 1px var(--plan)}\n  .sw.est{width:10px;height:10px;border-radius:50%;background:var(--est)}\n  .why{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--ink-2)}\n  .why b{color:var(--ink)}\n  .card-h .th{display:flex;flex-wrap:wrap;gap:8px}\n  .sw.dia{width:8px;height:8px;border-radius:1px;transform:rotate(45deg);background:var(--ink)}\n  .tabs{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px}\n  .tabs button{padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--ink-2)}\n  .tabs button[aria-pressed=\"true\"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(31,61,26,.12)}\n  #tl{width:100%;min-height:120px}\n  svg text{font-family:var(--font)}\n  .row{cursor:pointer}\n  .row .hit{fill:transparent}\n  .row:hover .hit,.row:focus-visible .hit{fill:var(--surface-2)}\n  .row:focus-visible{outline:none}\n  .row:focus-visible .hit{stroke:var(--green);stroke-width:2}\n  .bar{transform-box:fill-box;transform-origin:center;animation:growx .65s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*16ms)}\n  .mid{animation:fade .5s ease both;animation-delay:calc(var(--i)*16ms + 250ms)}\n  .dia-m{transform-box:fill-box;transform-origin:center;animation:dpop .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*16ms + 200ms)}\n  .est{animation:slide .95s cubic-bezier(.34,1.4,.5,1) both;animation-delay:calc(var(--i)*16ms + 450ms)}\n  .est-d{animation:slide .95s cubic-bezier(.34,1.4,.5,1) 1.15s both}\n  .ring{transform-box:fill-box;transform-origin:center;animation:ringp 2.2s ease-out infinite}\n  .spark{filter:drop-shadow(0 0 5px var(--est))}\n  @keyframes slide{from{transform:translateX(var(--dx,0px))}to{transform:none}}\n  @keyframes dpop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}\n  @keyframes ringp{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}\n  @keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}\n  @keyframes fade{from{opacity:0}to{opacity:1}}\n  .colw{transform-box:fill-box;transform-origin:50% 100%;animation:growy .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}\n  @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}\n  .noanim *{animation:none !important}\n  .tblwrap{overflow-x:auto;margin-top:6px}\n  table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}\n  th{position:sticky;top:0;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface)}\n  td{padding:8px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}\n  td.r,th.r{text-align:right}\n  tr.sel td{background:var(--surface-2)}\n  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800}\n  .pill.real{background:color-mix(in srgb,var(--green) 18%,var(--surface));color:var(--ink)}\n  .pill.plan{background:color-mix(in srgb,var(--plan) 16%,var(--surface));color:var(--ink)}\n  .delta{font-weight:700;color:var(--ink-2)}\n  .delta.alto{color:var(--warn)}\n\n  /* detalle */\n  .sel-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}\n  #proySel{font-size:13.5px;font-weight:800;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}\n  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}\n  .chip{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:4px 10px}\n  .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}\n  .mini div{background:var(--surface-2);border-radius:12px;padding:10px 12px}\n  .mini .l{font-size:11.5px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}\n  .mini .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:1px}\n  .mini .d{font-size:12px;font-weight:700;color:var(--ink-2)}\n  .mini .d.alto{color:var(--warn)}\n  .path-line{fill:none;stroke-linecap:round;stroke-linejoin:round}\n  .foot{margin-top:18px;color:var(--ink-2);font-size:12.5px;font-weight:500;max-width:90ch}\n\n  /* tooltip */\n  #tip{position:fixed;z-index:20;pointer-events:none;min-width:190px;max-width:280px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(10,20,8,.22);padding:10px 12px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}\n  #tip.on{opacity:1;transform:none}\n  #tip .t{font-weight:800;font-size:13.5px}\n  #tip .t small{font-weight:600;color:var(--ink-2);font-size:12px;margin-left:6px}\n  #tip .r{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12.5px;color:var(--ink-2);font-weight:600}\n  #tip .r b{margin-left:auto;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums;text-align:right}\n  #tip .k{width:12px;height:3px;border-radius:2px;flex:none}\n  #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--green-deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:13.5px;opacity:0;transition:opacity .2s,transform .2s;z-index:30;max-width:calc(100vw - 32px);text-align:center}\n  #toast.on{opacity:1;transform:translate(-50%,0)}\n\n  @media (max-width:940px){.grid{grid-template-columns:1fr}}\n  @media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}\n  @media (max-width:520px){.kpi .v{font-size:26px}.card-h,.card-b{padding-left:14px;padding-right:14px}.mini .v{font-size:16px}.btn{width:100%;justify-content:center}.head-actions{width:100%}}\n  .msg{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);font-weight:600}\n  @media (max-width:760px){#toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}\n  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}\n\n  @media (min-width:1500px){:host{font-size:15.5px}.sub{font-size:15.5px}.card-h h2{font-size:19px}.card-h p{font-size:13.5px}.kpi .l,.kpi .s{font-size:14px}.kpi .v{font-size:38px}.legend{font-size:13.5px}.seg button{font-size:14.5px}.tabs button{font-size:13.5px}td,table{font-size:14.5px}.chip{font-size:13px}.mini .l{font-size:12.5px}.mini .v{font-size:22px}.foot{font-size:13.5px}.btn{font-size:15px}.live{font-size:13.5px}.eyebrow{font-size:13px}}\n  @media (min-width:2200px){:host{font-size:19px}.kpi .v{font-size:52px}.card-h h2{font-size:24px}.sub,.kpi .l,.kpi .s,.seg button,td,table,.why,.dsum,.foot{font-size:18px}.tabs button,.legend,.chip{font-size:16px}.mini .v{font-size:30px}h1{font-size:54px}}\n  @media (min-width:1800px){:host{font-size:17px}.kpi .v{font-size:44px}.card-h h2{font-size:21px}.sub,.kpi .l,.kpi .s,.seg button,td,table{font-size:16px}.mini .v{font-size:26px}h1{font-size:46px}}\n\n<\/style>\n\n\n<div class=\"wrap\">\n  <header class=\"head\">\n    <div>\n      <div class=\"eyebrow\">TRI · Campaña 26-27<\/div>\n      <h1>Proyección de cosecha<\/h1>\n      <p class=\"sub\" id=\"sub\">Clima real más la descarga del histórico de Planting Planner de la estación más cercana a cada campo. Se recalcula solo cada día.<\/p>\n    <\/div>\n    <div class=\"head-actions\">\n      <span class=\"live\" id=\"live\"><i class=\"dot\"><\/i>Clima real<\/span>\n      <button class=\"btn\" id=\"xl\" type=\"button\">\n        <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11M7 11l5 5 5-5M5 20h14\"/><\/svg>\n        <span>Descargar Excel<\/span>\n      <\/button>\n    <\/div>\n  <\/header>\n\n  <div class=\"msg\" id=\"msg\" hidden><\/div>\n\n  <div class=\"filters\" role=\"group\" aria-label=\"Filtros\">\n    <div class=\"seg\" id=\"fEstado\" role=\"group\" aria-label=\"Estado de siembra\"><\/div>\n    <span class=\"flabel\">Grower<\/span>\n    <div class=\"seg\" id=\"fGrower\" role=\"group\" aria-label=\"Grower\"><\/div>\n  <\/div>\n\n  <section class=\"kpis\" aria-label=\"Resumen\">\n    <div class=\"card kpi kpi-ring\" style=\"--k:0\">\n      <svg width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"Proporción de proyectos sembrados\"><circle cx=\"32\" cy=\"32\" r=\"25\" fill=\"none\" stroke=\"var(--surface-2)\" stroke-width=\"9\"/><circle id=\"rReal\" cx=\"32\" cy=\"32\" r=\"25\" fill=\"none\" stroke=\"var(--green)\" stroke-width=\"9\" transform=\"rotate(-90 32 32)\" stroke-dasharray=\"0 157\"/><circle id=\"rPlan\" cx=\"32\" cy=\"32\" r=\"25\" fill=\"none\" stroke=\"var(--plan)\" stroke-width=\"9\" transform=\"rotate(-90 32 32)\" stroke-dasharray=\"0 157\"/><\/svg>\n      <div><div class=\"l\">Proyectos<\/div><div class=\"v num\" id=\"kN\">0<\/div><div class=\"s\" id=\"kNs\"><\/div><\/div>\n    <\/div>\n    <div class=\"card kpi\" style=\"--k:1\"><div class=\"l\" id=\"kAl\">Primera cosecha<\/div><div class=\"v num\" id=\"kA\"><\/div><div class=\"s\" id=\"kAs\"><\/div><\/div>\n    <div class=\"card kpi\" style=\"--k:2\"><div class=\"l\" id=\"kBl\">Última cosecha<\/div><div class=\"v num\" id=\"kB\"><\/div><div class=\"s\" id=\"kBs\"><\/div><\/div>\n    <div class=\"card kpi\" style=\"--k:3\"><div class=\"l\">Semana pico<\/div><div class=\"v num\" id=\"kC\"><\/div><div class=\"s\" id=\"kCs\"><\/div><\/div>\n  <\/section>\n\n  <div class=\"full\">\n    <section class=\"card\" aria-labelledby=\"h-tl\">\n      <div class=\"card-h\">\n        <div>\n          <h2 id=\"h-tl\">Fechas por proyecto<\/h2>\n          <p>La barra es el rango del histórico Planting Planner. El punto es la fecha con clima real (real hasta hoy, histórico en los días sin datos). El rombo es la fecha del histórico Planting Planner. Sin siembra solo se muestra el rombo.<\/p>\n        <\/div>\n        <div class=\"th\"><div class=\"tabs\" id=\"modo\" role=\"group\" aria-label=\"Etapa\"><button type=\"button\" aria-pressed=\"false\" data-m=\"f\">Floración<\/button><button type=\"button\" aria-pressed=\"true\" data-m=\"c\">Cosecha<\/button><button type=\"button\" aria-pressed=\"false\" data-m=\"a\">Ambas<\/button><\/div>\n        <div class=\"tabs\" id=\"vista\" role=\"group\" aria-label=\"Vista\"><button type=\"button\" aria-pressed=\"true\" data-v=\"g\">Gráfico<\/button><button type=\"button\" aria-pressed=\"false\" data-v=\"t\">Tabla<\/button><\/div><\/div>\n      <\/div>\n      <div class=\"card-b\">\n        <div class=\"legend\" style=\"margin-bottom:6px\"><span><i class=\"sw real\"><\/i>Sembrado (foto cargada)<\/span><span><i class=\"sw plan\"><\/i>Por sembrar (fecha planificada)<\/span><span><i class=\"sw est\"><\/i>Fecha con clima real<\/span><span><i class=\"sw dia\"><\/i>Histórico Planting Planner<\/span><\/div>\n        <div id=\"tl\"><\/div>\n        <div class=\"tblwrap\" id=\"tb\" hidden><\/div>\n      <\/div>\n    <\/section>\n  <\/div>\n\n  <div class=\"grid\">\n    <section class=\"card fillc\" aria-labelledby=\"h-dt\">\n      <div class=\"card-h\">\n        <div class=\"sel-row\" style=\"width:100%\">\n          <h2 id=\"h-dt\">Ruta de GDU<\/h2>\n          <select id=\"proySel\" aria-label=\"Proyecto\"><\/select>\n        <\/div>\n      <\/div>\n      <div class=\"card-b\">\n        <div class=\"chips\" id=\"dtChips\"><\/div>\n        <p class=\"why\" id=\"why\"><\/p>\n        <div id=\"dt\" style=\"position:relative\"><\/div>\n        <div class=\"mini\" id=\"dtMini\"><\/div>\n      <\/div>\n    <\/section>\n\n    <div class=\"stack\">\n      <section class=\"card\" aria-labelledby=\"h-wk\">\n        <div class=\"card-h\">\n          <div><h2 id=\"h-wk\">Cosechas por semana<\/h2><p id=\"wkSub\">Proyectos con cosecha estimada en cada semana.<\/p><\/div>\n          <div class=\"legend\"><span><i class=\"sw real\"><\/i>Sembrados<\/span><span><i class=\"sw plan\"><\/i>Por sembrar<\/span><\/div>\n        <\/div>\n        <div class=\"card-b\"><div id=\"wk\"><\/div><\/div>\n      <\/section>\n\n      <section class=\"card\" aria-labelledby=\"h-dv\">\n        <div class=\"card-h\">\n          <div><h2 id=\"h-dv\">GDU real vs GDU histórico<\/h2><p>GDU acumulados desde la siembra menos el GDU del histórico Planting Planner para las mismas fechas. Si va más frío, la fecha se corre hacia adelante.<\/p><\/div>\n          <div class=\"legend\"><span><i class=\"sw\" style=\"background:var(--warn)\"><\/i>Por debajo<\/span><span><i class=\"sw real\"><\/i>Por encima<\/span><\/div>\n        <\/div>\n        <div class=\"card-b\"><div class=\"dsum\" id=\"dvSum\"><\/div><div id=\"dv\"><\/div><\/div>\n      <\/section>\n    <\/div>\n  <\/div>\n\n  <p class=\"foot\" id=\"foot\"><\/p>\n<\/div>\n<div id=\"tip\" role=\"status\" aria-live=\"polite\"><\/div>\n<div id=\"toast\"><\/div>\n\n";
+const PY_HTML = "<style>\n/* Vista Proyección de cosecha (Shadow DOM: no pisa ni es pisada por el CSS del dashboard) */\n  :host{display:block;--line:var(--border);--grid:#E1E8EF;--band:#EEF3F8;--ink:var(--text);--ink-2:#5B6877;--ink-3:#8C98A6;--surface-2:var(--bg-alt);--green-deep:var(--green-dark);--plan:#2A78D6;--plan-soft:#DCE9FA;--warn:#B26A12;--est:#C77A1F;--warn-bg:#FEF3DC;--shadow:0 3px 14px rgba(28,70,102,.06);--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;\n    color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}\n  *{box-sizing:border-box}\n  button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}\n  select{font-family:inherit}\n  :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}\n  .wrap{max-width:none;margin:0 auto;padding-block:26px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}\n  .num{font-variant-numeric:tabular-nums}\n\n  /* encabezado */\n  .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}\n  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}\n  h1{margin:4px 0 6px;font-size:clamp(28px,4.2vw,38px);font-weight:800;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}\n  .sub{margin:0;color:var(--ink-2);max-width:62ch;font-weight:500}\n  .head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}\n  .live{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 12px;font-weight:700;font-size:12.5px;color:var(--ink-2)}\n  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}\n  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,111,160,.55)}70%{box-shadow:0 0 0 8px rgba(47,111,160,0)}100%{box-shadow:0 0 0 0 rgba(47,111,160,0)}}\n  .btn{display:inline-flex;align-items:center;gap:9px;background:var(--green);color:#fff;border-radius:12px;padding:12px 18px;font-weight:800;font-size:14px;transition:transform .15s,box-shadow .15s}\n  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(47,111,160,.35)}\n  .btn:active{transform:none}\n\n  /* filtros */\n  .filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:22px 0 16px}\n  .seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:2px;max-width:100%;overflow-x:auto}\n  .seg button{padding:8px 14px;border-radius:9px;font-weight:700;font-size:13px;color:var(--ink-2);white-space:nowrap;transition:background .15s,color .15s}\n  .seg button b{font-weight:800;margin-left:6px;color:var(--ink-3)}\n  .seg button[aria-pressed=\"true\"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(28,70,102,.12)}\n  .seg button[aria-pressed=\"true\"] b{color:var(--green)}\n  .seg button:hover:not([aria-pressed=\"true\"]){color:var(--ink)}\n  .flabel{font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.07em}\n\n  /* tarjetas */\n  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}\n  .card-h{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between;padding:18px 20px 4px}\n  .card-h h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}\n  .card-h p{margin:3px 0 0;color:var(--ink-2);font-size:12.5px;font-weight:500}\n  .card-b{padding:10px 20px 20px}\n\n  /* indicadores */\n  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}\n  .kpi{padding:16px 18px;display:flex;flex-direction:column;gap:4px;animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*70ms)}\n  .kpi .l{font-size:12.5px;font-weight:700;color:var(--ink-2)}\n  .kpi .v{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.1}\n  .kpi .s{font-size:12.5px;color:var(--ink-2);font-weight:600}\n  .kpi .s i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:baseline}\n  .kpi-ring{flex-direction:row;align-items:center;gap:14px}\n  .kpi-ring svg{flex:none}\n  @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}\n  .pop{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}\n  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\n\n  /* grilla principal */\n  .kpis{margin-bottom:16px}\n  .grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:stretch}\n  .card.fillc{display:flex;flex-direction:column}\n  .card.fillc .card-b{flex:1;display:flex;flex-direction:column;min-height:0}\n  #dt{flex:1 1 0;min-height:262px}\n  .stack>.card:last-child{flex:1}\n  .stack>.card:last-child .card-b{display:flex;flex-direction:column}\n  .stack>.card:last-child #dv{flex:1}\n  .full{margin-bottom:16px}\n  .dbar{transform-box:fill-box;animation:growx .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms)}\n  .dsum{margin:8px 0 2px;font-size:12.5px;font-weight:700;color:var(--ink-2)}\n  .dsum b{color:var(--ink)}\n  .glow{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--green) 55%,transparent))}\n  .stack{display:flex;flex-direction:column;gap:16px;min-width:0}\n  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;font-weight:600;color:var(--ink-2);align-items:center}\n  .legend span{display:inline-flex;align-items:center;gap:7px}\n  .sw{width:14px;height:8px;border-radius:3px;display:inline-block}\n  .sw.real{background:var(--green)}\n  .sw.plan{background:repeating-linear-gradient(135deg,var(--plan) 0 2px,var(--plan-soft) 2px 5px);box-shadow:inset 0 0 0 1px var(--plan)}\n  .sw.est{width:10px;height:10px;border-radius:50%;background:var(--est)}\n  .why{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--ink-2)}\n  .why b{color:var(--ink)}\n  .card-h .th{display:flex;flex-wrap:wrap;gap:8px}\n  .sw.dia{width:8px;height:8px;border-radius:1px;transform:rotate(45deg);background:var(--ink)}\n  .tabs{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px}\n  .tabs button{padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--ink-2)}\n  .tabs button[aria-pressed=\"true\"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(28,70,102,.12)}\n  #tl{width:100%;min-height:120px}\n  svg text{font-family:var(--font)}\n  .row{cursor:pointer}\n  .row .hit{fill:transparent}\n  .row:hover .hit,.row:focus-visible .hit{fill:var(--surface-2)}\n  .row:focus-visible{outline:none}\n  .row:focus-visible .hit{stroke:var(--green);stroke-width:2}\n  .bar{transform-box:fill-box;transform-origin:center;animation:growx .65s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*16ms)}\n  .mid{animation:fade .5s ease both;animation-delay:calc(var(--i)*16ms + 250ms)}\n  .dia-m{transform-box:fill-box;transform-origin:center;animation:dpop .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*16ms + 200ms)}\n  .est{animation:slide .95s cubic-bezier(.34,1.4,.5,1) both;animation-delay:calc(var(--i)*16ms + 450ms)}\n  .est-d{animation:slide .95s cubic-bezier(.34,1.4,.5,1) 1.15s both}\n  .ring{transform-box:fill-box;transform-origin:center;animation:ringp 2.2s ease-out infinite}\n  .spark{filter:drop-shadow(0 0 5px var(--est))}\n  @keyframes slide{from{transform:translateX(var(--dx,0px))}to{transform:none}}\n  @keyframes dpop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}\n  @keyframes ringp{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}\n  @keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}\n  @keyframes fade{from{opacity:0}to{opacity:1}}\n  .colw{transform-box:fill-box;transform-origin:50% 100%;animation:growy .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}\n  @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}\n  .noanim *{animation:none !important}\n  .tblwrap{overflow-x:auto;margin-top:6px}\n  table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}\n  th{position:sticky;top:0;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface)}\n  td{padding:8px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}\n  td.r,th.r{text-align:right}\n  tr.sel td{background:var(--surface-2)}\n  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800}\n  .pill.real{background:color-mix(in srgb,var(--green) 18%,var(--surface));color:var(--ink)}\n  .pill.plan{background:color-mix(in srgb,var(--plan) 16%,var(--surface));color:var(--ink)}\n  .delta{font-weight:700;color:var(--ink-2)}\n  .delta.alto{color:var(--warn)}\n\n  /* detalle */\n  .sel-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}\n  #proySel{font-size:13.5px;font-weight:800;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}\n  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}\n  .chip{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:4px 10px}\n  .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}\n  .mini div{background:var(--surface-2);border-radius:12px;padding:10px 12px}\n  .mini .l{font-size:11.5px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}\n  .mini .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:1px}\n  .mini .d{font-size:12px;font-weight:700;color:var(--ink-2)}\n  .mini .d.alto{color:var(--warn)}\n  .path-line{fill:none;stroke-linecap:round;stroke-linejoin:round}\n  .foot{margin-top:18px;color:var(--ink-2);font-size:12.5px;font-weight:500;max-width:90ch}\n\n  /* tooltip */\n  #tip{position:fixed;z-index:20;pointer-events:none;min-width:190px;max-width:280px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(10,20,8,.22);padding:10px 12px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}\n  #tip.on{opacity:1;transform:none}\n  #tip .t{font-weight:800;font-size:13.5px}\n  #tip .t small{font-weight:600;color:var(--ink-2);font-size:12px;margin-left:6px}\n  #tip .r{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12.5px;color:var(--ink-2);font-weight:600}\n  #tip .r b{margin-left:auto;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums;text-align:right}\n  #tip .k{width:12px;height:3px;border-radius:2px;flex:none}\n  #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--green-deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:13.5px;opacity:0;transition:opacity .2s,transform .2s;z-index:30;max-width:calc(100vw - 32px);text-align:center}\n  #toast.on{opacity:1;transform:translate(-50%,0)}\n\n  @media (max-width:940px){.grid{grid-template-columns:1fr}}\n  @media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}\n  @media (max-width:520px){.kpi .v{font-size:26px}.card-h,.card-b{padding-left:14px;padding-right:14px}.mini .v{font-size:16px}.btn{width:100%;justify-content:center}.head-actions{width:100%}}\n  .msg{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);font-weight:600}\n  @media (max-width:760px){#toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}\n  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}\n\n  @media (min-width:1500px){:host{font-size:15.5px}.sub{font-size:15.5px}.card-h h2{font-size:19px}.card-h p{font-size:13.5px}.kpi .l,.kpi .s{font-size:14px}.kpi .v{font-size:38px}.legend{font-size:13.5px}.seg button{font-size:14.5px}.tabs button{font-size:13.5px}td,table{font-size:14.5px}.chip{font-size:13px}.mini .l{font-size:12.5px}.mini .v{font-size:22px}.foot{font-size:13.5px}.btn{font-size:15px}.live{font-size:13.5px}.eyebrow{font-size:13px}}\n  @media (min-width:2200px){:host{font-size:19px}.kpi .v{font-size:52px}.card-h h2{font-size:24px}.sub,.kpi .l,.kpi .s,.seg button,td,table,.why,.dsum,.foot{font-size:18px}.tabs button,.legend,.chip{font-size:16px}.mini .v{font-size:30px}h1{font-size:54px}}\n  @media (min-width:1800px){:host{font-size:17px}.kpi .v{font-size:44px}.card-h h2{font-size:21px}.sub,.kpi .l,.kpi .s,.seg button,td,table{font-size:16px}.mini .v{font-size:26px}h1{font-size:46px}}\n\n<\/style>\n\n\n<div class=\"wrap\">\n  <header class=\"head\">\n    <div>\n      <div class=\"eyebrow\">TRI · Campaña 26-27<\/div>\n      <h1>Proyección de cosecha<\/h1>\n      <p class=\"sub\" id=\"sub\">Clima real más la descarga del histórico de Planting Planner de la estación más cercana a cada campo. Se recalcula solo cada día.<\/p>\n    <\/div>\n    <div class=\"head-actions\">\n      <span class=\"live\" id=\"live\"><i class=\"dot\"><\/i>Clima real<\/span>\n      <button class=\"btn\" id=\"xl\" type=\"button\">\n        <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11M7 11l5 5 5-5M5 20h14\"/><\/svg>\n        <span>Descargar Excel<\/span>\n      <\/button>\n    <\/div>\n  <\/header>\n\n  <div class=\"msg\" id=\"msg\" hidden><\/div>\n\n  <div class=\"filters\" role=\"group\" aria-label=\"Filtros\">\n    <div class=\"seg\" id=\"fEstado\" role=\"group\" aria-label=\"Estado de siembra\"><\/div>\n    <span class=\"flabel\">Grower<\/span>\n    <div class=\"seg\" id=\"fGrower\" role=\"group\" aria-label=\"Grower\"><\/div>\n  <\/div>\n\n  <section class=\"kpis\" aria-label=\"Resumen\">\n    <div class=\"card kpi kpi-ring\" style=\"--k:0\">\n      <svg width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"Proporción de proyectos sembrados\"><circle cx=\"32\" cy=\"32\" r=\"25\" fill=\"none\" stroke=\"var(--surface-2)\" stroke-width=\"9\"/><circle id=\"rReal\" cx=\"32\" cy=\"32\" r=\"25\" fill=\"none\" stroke=\"var(--green)\" stroke-width=\"9\" transform=\"rotate(-90 32 32)\" stroke-dasharray=\"0 157\"/><circle id=\"rPlan\" cx=\"32\" cy=\"32\" r=\"25\" fill=\"none\" stroke=\"var(--plan)\" stroke-width=\"9\" transform=\"rotate(-90 32 32)\" stroke-dasharray=\"0 157\"/><\/svg>\n      <div><div class=\"l\">Proyectos<\/div><div class=\"v num\" id=\"kN\">0<\/div><div class=\"s\" id=\"kNs\"><\/div><\/div>\n    <\/div>\n    <div class=\"card kpi\" style=\"--k:1\"><div class=\"l\" id=\"kAl\">Primera cosecha<\/div><div class=\"v num\" id=\"kA\"><\/div><div class=\"s\" id=\"kAs\"><\/div><\/div>\n    <div class=\"card kpi\" style=\"--k:2\"><div class=\"l\" id=\"kBl\">Última cosecha<\/div><div class=\"v num\" id=\"kB\"><\/div><div class=\"s\" id=\"kBs\"><\/div><\/div>\n    <div class=\"card kpi\" style=\"--k:3\"><div class=\"l\">Semana pico<\/div><div class=\"v num\" id=\"kC\"><\/div><div class=\"s\" id=\"kCs\"><\/div><\/div>\n  <\/section>\n\n  <div class=\"full\">\n    <section class=\"card\" aria-labelledby=\"h-tl\">\n      <div class=\"card-h\">\n        <div>\n          <h2 id=\"h-tl\">Fechas por proyecto<\/h2>\n          <p>La barra es el rango del histórico Planting Planner. El punto es la fecha con clima real (real hasta hoy, histórico en los días sin datos). El rombo es la fecha del histórico Planting Planner. Sin siembra solo se muestra el rombo.<\/p>\n        <\/div>\n        <div class=\"th\"><div class=\"tabs\" id=\"modo\" role=\"group\" aria-label=\"Etapa\"><button type=\"button\" aria-pressed=\"false\" data-m=\"f\">Floración<\/button><button type=\"button\" aria-pressed=\"true\" data-m=\"c\">Cosecha<\/button><button type=\"button\" aria-pressed=\"false\" data-m=\"a\">Ambas<\/button><\/div>\n        <div class=\"tabs\" id=\"vista\" role=\"group\" aria-label=\"Vista\"><button type=\"button\" aria-pressed=\"true\" data-v=\"g\">Gráfico<\/button><button type=\"button\" aria-pressed=\"false\" data-v=\"t\">Tabla<\/button><\/div><\/div>\n      <\/div>\n      <div class=\"card-b\">\n        <div class=\"legend\" style=\"margin-bottom:6px\"><span><i class=\"sw real\"><\/i>Sembrado (foto cargada)<\/span><span><i class=\"sw plan\"><\/i>Por sembrar (fecha planificada)<\/span><span><i class=\"sw est\"><\/i>Fecha con clima real<\/span><span><i class=\"sw dia\"><\/i>Histórico Planting Planner<\/span><\/div>\n        <div id=\"tl\"><\/div>\n        <div class=\"tblwrap\" id=\"tb\" hidden><\/div>\n      <\/div>\n    <\/section>\n  <\/div>\n\n  <div class=\"grid\">\n    <section class=\"card fillc\" aria-labelledby=\"h-dt\">\n      <div class=\"card-h\">\n        <div class=\"sel-row\" style=\"width:100%\">\n          <h2 id=\"h-dt\">Ruta de GDU<\/h2>\n          <select id=\"proySel\" aria-label=\"Proyecto\"><\/select>\n        <\/div>\n      <\/div>\n      <div class=\"card-b\">\n        <div class=\"chips\" id=\"dtChips\"><\/div>\n        <p class=\"why\" id=\"why\"><\/p>\n        <div id=\"dt\" style=\"position:relative\"><\/div>\n        <div class=\"mini\" id=\"dtMini\"><\/div>\n      <\/div>\n    <\/section>\n\n    <div class=\"stack\">\n      <section class=\"card\" aria-labelledby=\"h-wk\">\n        <div class=\"card-h\">\n          <div><h2 id=\"h-wk\">Cosechas por semana<\/h2><p id=\"wkSub\">Proyectos con cosecha estimada en cada semana.<\/p><\/div>\n          <div class=\"legend\"><span><i class=\"sw real\"><\/i>Sembrados<\/span><span><i class=\"sw plan\"><\/i>Por sembrar<\/span><\/div>\n        <\/div>\n        <div class=\"card-b\"><div id=\"wk\"><\/div><\/div>\n      <\/section>\n\n      <section class=\"card\" aria-labelledby=\"h-dv\">\n        <div class=\"card-h\">\n          <div><h2 id=\"h-dv\">GDU real vs GDU histórico<\/h2><p>GDU acumulados desde la siembra menos el GDU del histórico Planting Planner para las mismas fechas. Si va más frío, la fecha se corre hacia adelante.<\/p><\/div>\n          <div class=\"legend\"><span><i class=\"sw\" style=\"background:var(--warn)\"><\/i>Por debajo<\/span><span><i class=\"sw real\"><\/i>Por encima<\/span><\/div>\n        <\/div>\n        <div class=\"card-b\"><div class=\"dsum\" id=\"dvSum\"><\/div><div id=\"dv\"><\/div><\/div>\n      <\/section>\n    <\/div>\n  <\/div>\n\n  <p class=\"foot\" id=\"foot\"><\/p>\n<\/div>\n<div id=\"tip\" role=\"status\" aria-live=\"polite\"><\/div>\n<div id=\"toast\"><\/div>\n\n";
 // Estilo del reporte de Power BI para la vista Proyección (va dentro de su Shadow DOM)
-const PY_PBI_CSS = "@keyframes pbDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}\n@keyframes pbUp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}\n@keyframes pbSpark{0%{stroke-dashoffset:24;opacity:1}88%{opacity:1}100%{stroke-dashoffset:-1000;opacity:0}}\n@keyframes pbRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}\n/* Dise\u00f1o del reporte de Power BI */\n.head{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;padding:12px 22px;min-height:74px;background:linear-gradient(120deg,#1F3D1A 0%,#2F5E26 62%,#4C9A3C 100%);box-shadow:0 4px 14px rgba(31,61,26,.18);animation:pbDown .55s cubic-bezier(.2,.8,.2,1) backwards;align-items:center !important;}\n.head::after{content:\"\";position:absolute;left:46%;top:-34px;width:150px;height:150px;opacity:.13;pointer-events:none;z-index:-1;background:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M100 196V70%27/%3E%3Cpath d=%27M100 70l-18-46M100 70l-6-52M100 70l6-52M100 70l18-46M100 82l-30-30M100 82l30-30%27/%3E%3Cpath d=%27M100 156c-30-6-52-24-64-52 26 6 48 22 64 44%27/%3E%3Cpath d=%27M100 132c30-6 52-24 64-52-26 6-48 22-64 44%27/%3E%3C/svg%3E\") no-repeat center/contain;}\n.head .eyebrow{color:#D6E8CC !important;font-size:12px !important;}\n.head h1{color:#fff !important;font-size:22px !important;font-weight:700 !important;letter-spacing:0 !important;margin:3px 0 2px !important;}\n.head .sub{color:#D6E8CC !important;font-size:12px !important;}\n.head .btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;}\n.head .btn:hover{background:rgba(255,255,255,.26);}\n.tabs{background:#fff;border:1px solid #E1E8D5;}\n.tabs button[aria-pressed=\"true\"]{background:#1F3D1A;color:#fff;box-shadow:none;}\n.card{border-radius:14px;box-shadow:none;border-color:#E1E8D5;}\n.kpi{position:relative;transition:transform .2s ease,box-shadow .2s ease;}\n.kpi:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(31,61,26,.16);}\n.kpi:not(.kpi-ring){padding-left:42px !important;}\n.kpi:not(.kpi-ring)::before{content:\"\";position:absolute;left:18px;top:50%;margin-top:-23px;width:10px;height:46px;border-radius:5px;background:#4C9A3C;}\n.kpi:nth-child(3)::before{background:#1F3D1A;} .kpi:nth-child(4)::before{background:#E0A82E;}\n.kpi .l{font-size:12px !important;font-weight:600 !important;}\n.kpi .v{font-size:28px !important;font-weight:700 !important;letter-spacing:0 !important;}\n.kpi .s{font-size:11px !important;font-weight:500 !important;}\n.card-h h2{font-size:14px !important;font-weight:600 !important;letter-spacing:0 !important;}\n.card-h p{font-size:12px !important;}\n.seg{background:#fff;border:1px solid #E1E8D5;}\n.seg button[aria-pressed=\"true\"]{background:#1F3D1A;color:#fff;box-shadow:none;}\n.seg button[aria-pressed=\"true\"] b{color:#B7D3AC;}\n@media (max-width:760px){.head{padding:12px 14px;} .head h1{font-size:19px !important;} .kpi:not(.kpi-ring){padding-left:34px !important;} .kpi:not(.kpi-ring)::before{left:14px;width:8px;height:38px;margin-top:-19px;} .kpi .v{font-size:22px !important;}}\n@media (prefers-reduced-motion:reduce){.head{animation:none;}}\n";
+const PY_PBI_CSS = "@keyframes pbDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}\n@keyframes pbUp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}\n@keyframes pbSpark{0%{stroke-dashoffset:24;opacity:1}88%{opacity:1}100%{stroke-dashoffset:-1000;opacity:0}}\n@keyframes pbRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}\n/* Dise\u00f1o del reporte de Power BI */\n.head{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;padding:12px 22px;min-height:74px;background:linear-gradient(120deg,#1C4666 0%,#26587F 62%,#2F6FA0 100%);box-shadow:0 4px 14px rgba(28,70,102,.18);animation:pbDown .55s cubic-bezier(.2,.8,.2,1) backwards;align-items:center !important;}\n.head::after{content:\"\";position:absolute;left:46%;top:-34px;width:150px;height:150px;opacity:.13;pointer-events:none;z-index:-1;background:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M100 196V70%27/%3E%3Cpath d=%27M100 70l-18-46M100 70l-6-52M100 70l6-52M100 70l18-46M100 82l-30-30M100 82l30-30%27/%3E%3Cpath d=%27M100 156c-30-6-52-24-64-52 26 6 48 22 64 44%27/%3E%3Cpath d=%27M100 132c30-6 52-24 64-52-26 6-48 22-64 44%27/%3E%3C/svg%3E\") no-repeat center/contain;}\n.head .eyebrow{color:#D3E4F2 !important;font-size:12px !important;}\n.head h1{color:#fff !important;font-size:22px !important;font-weight:700 !important;letter-spacing:0 !important;margin:3px 0 2px !important;}\n.head .sub{color:#D3E4F2 !important;font-size:12px !important;}\n.head .btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;}\n.head .btn:hover{background:rgba(255,255,255,.26);}\n.tabs{background:#fff;border:1px solid #DCE4EC;}\n.tabs button[aria-pressed=\"true\"]{background:#1C4666;color:#fff;box-shadow:none;}\n.card{border-radius:14px;box-shadow:none;border-color:#DCE4EC;}\n.kpi{position:relative;transition:transform .2s ease,box-shadow .2s ease;}\n.kpi:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(28,70,102,.16);}\n.kpi:not(.kpi-ring){padding-left:42px !important;}\n.kpi:not(.kpi-ring)::before{content:\"\";position:absolute;left:18px;top:50%;margin-top:-23px;width:10px;height:46px;border-radius:5px;background:#2F6FA0;}\n.kpi:nth-child(3)::before{background:#1C4666;} .kpi:nth-child(4)::before{background:#E0A82E;}\n.kpi .l{font-size:12px !important;font-weight:600 !important;}\n.kpi .v{font-size:28px !important;font-weight:700 !important;letter-spacing:0 !important;}\n.kpi .s{font-size:11px !important;font-weight:500 !important;}\n.card-h h2{font-size:14px !important;font-weight:600 !important;letter-spacing:0 !important;}\n.card-h p{font-size:12px !important;}\n.seg{background:#fff;border:1px solid #DCE4EC;}\n.seg button[aria-pressed=\"true\"]{background:#1C4666;color:#fff;box-shadow:none;}\n.seg button[aria-pressed=\"true\"] b{color:#BCD5EA;}\n@media (max-width:760px){.head{padding:12px 14px;} .head h1{font-size:19px !important;} .kpi:not(.kpi-ring){padding-left:34px !important;} .kpi:not(.kpi-ring)::before{left:14px;width:8px;height:38px;margin-top:-19px;} .kpi .v{font-size:22px !important;}}\n@media (prefers-reduced-motion:reduce){.head{animation:none;}}\n";
 const DASH = () => state;
 
 const PY = (() => {
@@ -1556,22 +1556,22 @@ const AI = (() => {
     const ymax = Math.ceil(Math.max(r.cumS(x1), r.umb * 1.15) / 100) * 100;
     const X = o => ml + (o - x0) / (x1 - x0) * (W - ml - mr), Y = v => H - mb - v / ymax * (H - mt - mb);
     let s = '';
-    for (let v = 0; v <= ymax; v += 100) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E1E8D5"/><text x="${ml - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let v = 0; v <= ymax; v += 100) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#DCE4EC"/><text x="${ml - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
     const step = Math.max(5, Math.round((x1 - x0) / 9 / 5) * 5);
     for (let o = x0; o <= x1; o += step) s += `<text x="${X(o)}" y="${H - 12}" text-anchor="middle">${ddmm(o)}</text>`;
     let pe = '', ps = '', pp = '';
     for (let o = r.e; o <= r.ultO; o++) pe += (pe ? 'L' : 'M') + X(o).toFixed(1) + ',' + Y(r.cumE(o)).toFixed(1);
     for (let o = r.ultO; o <= x1; o++) pp += (pp ? 'L' : 'M') + X(o).toFixed(1) + ',' + Y(r.cumE(o)).toFixed(1);
     for (let o = x0; o <= x1; o++) ps += (ps ? 'L' : 'M') + X(o).toFixed(1) + ',' + Y(r.cumS(o)).toFixed(1);
-    s += `<defs><linearGradient id="aig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C9A3C" stop-opacity=".35"/><stop offset="1" stop-color="#4C9A3C" stop-opacity="0"/></linearGradient></defs>`;
+    s += `<defs><linearGradient id="aig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6FA0" stop-opacity=".35"/><stop offset="1" stop-color="#2F6FA0" stop-opacity="0"/></linearGradient></defs>`;
     s += `<path d="M${X(r.e)},${Y(0)}L${pe.slice(1)}L${X(r.ultO)},${Y(0)}Z" fill="url(#aig)"/>`;
-    s += `<path class="an" d="${ps}" fill="none" stroke="#93A186" stroke-width="2"/><path class="an" d="${pe}" fill="none" stroke="#4C9A3C" stroke-width="3" stroke-linecap="round"/><path d="${pp}" fill="none" stroke="#4C9A3C" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>`;
+    s += `<path class="an" d="${ps}" fill="none" stroke="#8C98A6" stroke-width="2"/><path class="an" d="${pe}" fill="none" stroke="#2F6FA0" stroke-width="3" stroke-linecap="round"/><path d="${pp}" fill="none" stroke="#2F6FA0" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>`;
     s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(r.umb)}" y2="${Y(r.umb)}" stroke="#C77A1F" stroke-width="1.5" stroke-dasharray="4 4"/><text class="lab" x="${ml + 6}" y="${Y(r.umb) - 6}" style="fill:#C77A1F">Umbral ${r.umb} GDU</text>`;
-    s += `<line x1="${X(r.ultO)}" x2="${X(r.ultO)}" y1="${mt}" y2="${H - mb}" stroke="#647159" stroke-dasharray="2 4"/><text x="${X(r.ultO) - 6}" y="${mt + 10}" text-anchor="end">último dato ${ddmm(r.ultO)}</text>`;
+    s += `<line x1="${X(r.ultO)}" x2="${X(r.ultO)}" y1="${mt}" y2="${H - mb}" stroke="#5B6877" stroke-dasharray="2 4"/><text x="${X(r.ultO) - 6}" y="${mt + 10}" text-anchor="end">último dato ${ddmm(r.ultO)}</text>`;
     s += `<circle cx="${X(r.e)}" cy="${Y(0)}" r="5" fill="#C77A1F" stroke="#fff" stroke-width="2"/><text class="lab" x="${X(r.e)}" y="${Y(0) - 12}" text-anchor="middle">${r.manual ? 'Emergencia' : 'Emergencia est.'} ${ddmm(r.e)}</text>`;
     const cx = X(r.rE), cy = Y(r.umb);
     s += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="${ok ? '#1F8A4C' : '#C77A1F'}" stroke="#fff" stroke-width="2.5"/><text class="lab" x="${ok ? cx - 10 : cx + 10}" y="${cy + 20}" text-anchor="${ok ? 'end' : 'start'}">${ddmm(r.rE)}</text>`;
-    s += `<circle cx="${X(r.ultO)}" cy="${Y(r.hoyE)}" r="5" fill="#4C9A3C" stroke="#fff" stroke-width="2"/><text class="lab" x="${X(r.ultO) + 9}" y="${Y(r.hoyE) + 4}">${Math.round(r.hoyE)}</text>`;
+    s += `<circle cx="${X(r.ultO)}" cy="${Y(r.hoyE)}" r="5" fill="#2F6FA0" stroke="#fff" stroke-width="2"/><text class="lab" x="${X(r.ultO) + 9}" y="${Y(r.hoyE) + 4}">${Math.round(r.hoyE)}</text>`;
     const svg = q('ai-ch'); svg.innerHTML = s;
     if (!matchMedia('(prefers-reduced-motion:reduce)').matches) svg.querySelectorAll('.an').forEach(p => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = l; p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset 1.1s ease'; p.style.strokeDashoffset = 0; });
   }
@@ -1738,19 +1738,19 @@ const SAT = (() => {
   .st-hero{background:linear-gradient(160deg,var(--green-dark2),var(--green-dark));color:#EAF3E3;border-radius:18px;padding:14px 14px 16px;margin-bottom:12px;}
   .st-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
   .st-top b{font-size:15px;font-weight:900;}
-  .st-top .s{font-size:12px;font-weight:600;color:#B7D3AC;margin-top:3px;}
+  .st-top .s{font-size:12px;font-weight:600;color:#BCD5EA;margin-top:3px;}
   .st-chip{font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.1);color:#DCEBD5;white-space:nowrap;}
   .st-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 12px;}
   .st-tab{font:inherit;cursor:pointer;border-radius:12px;padding:8px 6px;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#EAF3E3;}
   .st-tab b{display:block;font-size:15px;font-weight:900;letter-spacing:.02em;}
-  .st-tab span{font-size:11px;font-weight:700;color:#B7D3AC;}
+  .st-tab span{font-size:11px;font-weight:700;color:#BCD5EA;}
   .st-tab.on{background:rgba(255,255,255,.12);border-color:var(--glow);box-shadow:0 0 0 1px var(--glow) inset,0 0 18px -6px var(--glow);}
   .st-tab.on b{color:var(--glow);}
   .st-k{text-align:center;font-size:12.5px;font-weight:700;color:#CFE3C9;}
   .st-t{text-align:center;font-size:26px;font-weight:900;color:var(--glow);line-height:1.1;text-shadow:0 0 22px color-mix(in srgb,var(--glow) 40%,transparent);}
   .st-bands{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;}
   .st-band{font-size:11.5px;font-weight:900;padding:6px 12px;border-radius:8px;color:#1a1a1a;}
-  .st-bands i{font-style:normal;font-weight:900;color:#B7D3AC;}
+  .st-bands i{font-style:normal;font-weight:900;color:#BCD5EA;}
   .st-mapw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center;}
   @media (max-width:560px){.st-mapw{grid-template-columns:1fr;}}
   .st-map{position:relative;background:var(--bg-alt);border-radius:14px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;}
@@ -1960,13 +1960,13 @@ const SAT = (() => {
     const lo = Math.min(C.rng[0], ...L.map(q => q[2] ?? q[1])), hi = Math.max(C.rng[1], ...L.map(q => q[3] ?? q[1]));
     const X = d => l + (w - l - rr) * d / xmax, Y = x => tp + (h - tp - b) * (1 - (x - lo) / (hi - lo));
     const svg = E("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img", "aria-label": `Evolución del ${C.nom} por días desde la siembra` }, box);
-    for (let k = 0; k <= 4; k++){ const x = lo + (hi - lo) * k / 4; E("line", { x1: l, x2: w - rr, y1: Y(x), y2: Y(x), stroke: "#E3EADB" }, svg); E("text", { x: l - 5, y: Y(x) + 4, "font-size": 11, "font-weight": 700, fill: "#93A186", "text-anchor": "end" }, svg).textContent = Math.abs(x) < 1e-9 ? "0" : String(Math.round(x * 100) / 100).replace(".", ","); }
-    for (let d = 0; d <= xmax; d += 20) E("text", { x: X(d), y: h - 7, "font-size": 11, "font-weight": 700, fill: "#93A186", "text-anchor": "middle" }, svg).textContent = d + (d + 20 > xmax ? " d" : "");
+    for (let k = 0; k <= 4; k++){ const x = lo + (hi - lo) * k / 4; E("line", { x1: l, x2: w - rr, y1: Y(x), y2: Y(x), stroke: "#E1E8EF" }, svg); E("text", { x: l - 5, y: Y(x) + 4, "font-size": 11, "font-weight": 700, fill: "#8C98A6", "text-anchor": "end" }, svg).textContent = Math.abs(x) < 1e-9 ? "0" : String(Math.round(x * 100) / 100).replace(".", ","); }
+    for (let d = 0; d <= xmax; d += 20) E("text", { x: X(d), y: h - 7, "font-size": 11, "font-weight": 700, fill: "#8C98A6", "text-anchor": "middle" }, svg).textContent = d + (d + 20 > xmax ? " d" : "");
     if (dFlor){ E("line", { x1: X(dFlor), x2: X(dFlor), y1: tp, y2: h - b, stroke: "#C77A1F", "stroke-dasharray": "3 3", "stroke-width": 1.5 }, svg); E("text", { x: X(dFlor) - 4, y: tp + 10, "font-size": 11, "font-weight": 800, fill: "#C77A1F", "text-anchor": "end" }, svg).textContent = "floración est."; }
     for (const q of new Set(S.rows.map(r => r.proyecto))){
       if (q === p) continue;
       const pts = serie(q).map(r => [dds(q, r.fecha), v(r, ind)]).filter(z => z[0] != null && z[1] != null);
-      if (pts.length > 1) E("polyline", { points: pts.map(z => `${X(z[0])},${Y(z[1])}`).join(" "), fill: "none", stroke: "#C9D3BE", "stroke-width": 1.3 }, svg);
+      if (pts.length > 1) E("polyline", { points: pts.map(z => `${X(z[0])},${Y(z[1])}`).join(" "), fill: "none", stroke: "#C5D0DC", "stroke-width": 1.3 }, svg);
     }
     const bd = L.filter(q => q[2] != null && q[3] != null);
     if (bd.length > 1) E("polygon", { points: bd.map(q => `${X(q[0])},${Y(q[3])}`).concat(bd.slice().reverse().map(q => `${X(q[0])},${Y(q[2])}`)).join(" "), fill: C.acc, "fill-opacity": .16 }, svg);
@@ -2014,7 +2014,7 @@ const SAT = (() => {
       }
       const [x0, y0, x1, y1] = d.bbox;
       const P = ([lon, lat]) => [ox + (lon - x0) / (x1 - x0) * cell * n, oy + (y1 - lat) / (y1 - y0) * cell * m];
-      g.strokeStyle = "#1F3D1A"; g.lineWidth = 2.5 * dpr; g.lineJoin = "round";
+      g.strokeStyle = "#1C4666"; g.lineWidth = 2.5 * dpr; g.lineJoin = "round";
       for (const lt of d.lotes || []){
         const polys = lt.geom.type === "MultiPolygon" ? lt.geom.coordinates : [lt.geom.coordinates];
         for (const poly of polys){ g.beginPath(); poly[0].forEach((c, i2) => { const [a, b] = P(c); i2 ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); g.stroke(); }
@@ -2235,11 +2235,11 @@ const CAL = (() => {
 
   // ----- estilo del reporte: mismo CSS y animaciones que los paneles HTML del Power BI de Field Quality -----
   // Se dibuja dentro de un Shadow DOM para que este CSS no toque el resto del dashboard.
-  const RCSS = `@keyframes fqUp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}@keyframes fqSlide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}@keyframes fqGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes fqGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes fqDraw{from{stroke-dashoffset:377}to{stroke-dashoffset:0}}@keyframes fqLine{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}@keyframes fqFade{from{opacity:0}to{opacity:1}}@keyframes fqSpin{from{opacity:0;transform:rotate(-120deg) scale(.6)}to{opacity:1;transform:none}}@keyframes fqPop{0%{opacity:0;transform:scale(0)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}@keyframes fqRow{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}@keyframes fqPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,56,45,.65)}50%{box-shadow:0 0 0 9px rgba(200,56,45,0)}}@keyframes fqShine{from{background-position:-200px 0}to{background-position:400px 0}}div[style*='width:200px;flex:none']{animation:fqSlide .5s ease-out backwards}div[style*='border-radius:14px']{animation:fqUp .6s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .2s ease,box-shadow .2s ease}div[style*='border-radius:14px']:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(31,61,26,.16)}div[style*='border-radius:14px']:nth-child(1){animation-delay:0.00s}div[style*='border-radius:14px']:nth-child(2){animation-delay:0.09s}div[style*='border-radius:14px']:nth-child(3){animation-delay:0.18s}div[style*='border-radius:14px']:nth-child(4){animation-delay:0.27s}div[style*='border-radius:14px']:nth-child(5){animation-delay:0.36s}div[style*='border-radius:14px']:nth-child(6){animation-delay:0.45s}div[style*='border-radius:14px']:nth-child(7){animation-delay:0.54s}div[style*='height:24px;border-radius:6px'] > div,div[style*='height:38px;border-radius:8px'] > div,div[style*='height:6px;border-radius:3px;background:#4C9A3C'],div[style*='height:5px;border-radius:3px;background:#C8382D']{transform-origin:left;animation:fqGrowX 1s cubic-bezier(.2,.8,.2,1) .25s backwards}div[style*='6px 6px 0 0']{transform-origin:bottom;animation:fqGrowY .9s cubic-bezier(.2,.8,.2,1) backwards}div[style*='height:200px']:nth-child(1) div[style*='6px 6px 0 0']{animation-delay:0.37s}div[style*='height:200px']:nth-child(2) div[style*='6px 6px 0 0']{animation-delay:0.44s}div[style*='height:200px']:nth-child(3) div[style*='6px 6px 0 0']{animation-delay:0.51s}div[style*='height:200px']:nth-child(4) div[style*='6px 6px 0 0']{animation-delay:0.58s}div[style*='height:200px']:nth-child(5) div[style*='6px 6px 0 0']{animation-delay:0.65s}div[style*='height:200px']:nth-child(6) div[style*='6px 6px 0 0']{animation-delay:0.72s}div[style*='height:200px']:nth-child(7) div[style*='6px 6px 0 0']{animation-delay:0.79s}div[style*='height:200px']:nth-child(8) div[style*='6px 6px 0 0']{animation-delay:0.86s}circle[stroke-linecap='round'][stroke-width='16']{animation:fqDraw 1.4s cubic-bezier(.2,.8,.2,1) .2s backwards}svg[viewBox='0 0 120 120']{animation:fqSpin .9s cubic-bezier(.2,.8,.2,1) .2s backwards}polyline:not([stroke-dasharray]){stroke-dasharray:2400;animation:fqLine 1.8s ease-out .2s backwards}polyline[stroke-dasharray]{animation:fqFade 1s ease-out .9s backwards}circle[r='3.5']{transform-box:fill-box;transform-origin:center;animation:fqPop .45s ease-out 1.5s backwards}span[style*='border-radius:50%']{animation:fqPop .45s ease-out .45s backwards}span[style*='border-radius:50%'][style*='background:#C8382D']{animation:fqPop .45s ease-out .45s backwards,fqPulse 1.8s ease-in-out 1s infinite}div[style*='flex-wrap:wrap'] > span{animation:fqPop .35s ease-out .9s backwards}tbody tr{animation:fqRow .45s ease-out backwards}tbody tr:nth-child(1){animation-delay:0.29s}tbody tr:nth-child(2){animation-delay:0.32s}tbody tr:nth-child(3){animation-delay:0.35s}tbody tr:nth-child(4){animation-delay:0.39s}tbody tr:nth-child(5){animation-delay:0.43s}tbody tr:nth-child(6){animation-delay:0.46s}tbody tr:nth-child(7){animation-delay:0.49s}tbody tr:nth-child(8){animation-delay:0.53s}tbody tr:nth-child(9){animation-delay:0.57s}tbody tr:nth-child(10){animation-delay:0.60s}tbody tr:nth-child(11){animation-delay:0.64s}tbody tr:nth-child(12){animation-delay:0.67s}tbody tr:nth-child(13){animation-delay:0.71s}tbody tr:nth-child(14){animation-delay:0.74s}tbody tr:nth-child(15){animation-delay:0.78s}tbody tr:nth-child(16){animation-delay:0.81s}tbody tr:nth-child(17){animation-delay:0.85s}tbody tr:nth-child(18){animation-delay:0.88s}tbody tr:nth-child(19){animation-delay:0.92s}tbody tr:nth-child(20){animation-delay:0.95s}tbody tr:nth-child(21){animation-delay:0.99s}tbody tr:nth-child(22){animation-delay:1.02s}tbody tr:nth-child(23){animation-delay:1.06s}tbody tr:nth-child(24){animation-delay:1.09s}tbody tr:hover{background:#F1F6EA}div[style*='margin-bottom:8px']{animation:fqRow .45s ease-out backwards;transition:transform .15s}div[style*='margin-bottom:8px']:nth-child(1){animation-delay:0.41s}div[style*='margin-bottom:8px']:nth-child(2){animation-delay:0.47s}div[style*='margin-bottom:8px']:nth-child(3){animation-delay:0.53s}div[style*='margin-bottom:8px']:nth-child(4){animation-delay:0.59s}div[style*='margin-bottom:8px']:nth-child(5){animation-delay:0.65s}div[style*='margin-bottom:8px']:nth-child(6){animation-delay:0.71s}div[style*='margin-bottom:8px']:nth-child(7){animation-delay:0.77s}div[style*='margin-bottom:8px']:nth-child(8){animation-delay:0.83s}div[style*='margin-bottom:8px']:nth-child(9){animation-delay:0.89s}div[style*='margin-bottom:8px']:nth-child(10){animation-delay:0.95s}div[style*='margin-bottom:8px']:nth-child(11){animation-delay:1.01s}div[style*='margin-bottom:8px']:nth-child(12){animation-delay:1.07s}div[style*='margin-bottom:8px']:hover{transform:translateX(4px)}div[style*='font-size:24px;font-weight:700']{animation:fqFade .6s ease-out backwards}span[style*='min-width:78px'][style*='background:#C8382D'],span[style*='min-width:78px'][style*='background:#F2C14E'],span[style*='min-width:78px'][style*='background:#1F8A5B']{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200px 100%;background-repeat:no-repeat;animation:fqShine 2.4s ease-in-out 1s infinite}@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}[data-tip],[data-tipb]{position:relative}[data-tip]:hover::after,[data-tipb]:hover::after{content:attr(data-tip);position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:#1A2317;color:#FFFFFF;font:600 11px Manrope,system-ui,sans-serif;padding:7px 10px;border-radius:8px;white-space:nowrap;z-index:60;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}[data-tipb]:hover::after{content:attr(data-tipb);bottom:auto;top:calc(100% + 8px)}.hv .gl,.hv .tt,.hv .pt{opacity:0;transition:opacity .15s}.hv:hover .gl,.hv:hover .tt,.hv:hover .pt{opacity:1}@keyframes fqLine2{from{stroke-dashoffset:3000}to{stroke-dashoffset:0}}path.ln{stroke-dasharray:3000;animation:fqLine2 2s ease-out .2s backwards}path.ar{animation:fqFade 1.4s ease-out .5s backwards}@keyframes fqDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}div[style*='height:74px;box-sizing:border-box']{animation:fqDown .55s cubic-bezier(.2,.8,.2,1) backwards}.gw{filter:blur(6px);opacity:.45;animation:fqFade 1.2s ease-out 1.2s backwards}@keyframes fqSpark{0%{stroke-dashoffset:24;opacity:1}88%{opacity:1}100%{stroke-dashoffset:-1000;opacity:0}}.spk{stroke-dasharray:24 2000;stroke-dashoffset:24;opacity:0;animation:fqSpark 1.9s cubic-bezier(.3,.6,.3,1) 1.9s 1 forwards}@keyframes fqRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}.rg{transform-box:fill-box;transform-origin:center;animation:fqRing 2.2s ease-out 3.6s infinite;opacity:0}
+  const RCSS = `@keyframes fqUp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}@keyframes fqSlide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}@keyframes fqGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes fqGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes fqDraw{from{stroke-dashoffset:377}to{stroke-dashoffset:0}}@keyframes fqLine{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}@keyframes fqFade{from{opacity:0}to{opacity:1}}@keyframes fqSpin{from{opacity:0;transform:rotate(-120deg) scale(.6)}to{opacity:1;transform:none}}@keyframes fqPop{0%{opacity:0;transform:scale(0)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}@keyframes fqRow{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}@keyframes fqPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,56,45,.65)}50%{box-shadow:0 0 0 9px rgba(200,56,45,0)}}@keyframes fqShine{from{background-position:-200px 0}to{background-position:400px 0}}div[style*='width:200px;flex:none']{animation:fqSlide .5s ease-out backwards}div[style*='border-radius:14px']{animation:fqUp .6s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .2s ease,box-shadow .2s ease}div[style*='border-radius:14px']:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(28,70,102,.16)}div[style*='border-radius:14px']:nth-child(1){animation-delay:0.00s}div[style*='border-radius:14px']:nth-child(2){animation-delay:0.09s}div[style*='border-radius:14px']:nth-child(3){animation-delay:0.18s}div[style*='border-radius:14px']:nth-child(4){animation-delay:0.27s}div[style*='border-radius:14px']:nth-child(5){animation-delay:0.36s}div[style*='border-radius:14px']:nth-child(6){animation-delay:0.45s}div[style*='border-radius:14px']:nth-child(7){animation-delay:0.54s}div[style*='height:24px;border-radius:6px'] > div,div[style*='height:38px;border-radius:8px'] > div,div[style*='height:6px;border-radius:3px;background:#2F6FA0'],div[style*='height:5px;border-radius:3px;background:#C8382D']{transform-origin:left;animation:fqGrowX 1s cubic-bezier(.2,.8,.2,1) .25s backwards}div[style*='6px 6px 0 0']{transform-origin:bottom;animation:fqGrowY .9s cubic-bezier(.2,.8,.2,1) backwards}div[style*='height:200px']:nth-child(1) div[style*='6px 6px 0 0']{animation-delay:0.37s}div[style*='height:200px']:nth-child(2) div[style*='6px 6px 0 0']{animation-delay:0.44s}div[style*='height:200px']:nth-child(3) div[style*='6px 6px 0 0']{animation-delay:0.51s}div[style*='height:200px']:nth-child(4) div[style*='6px 6px 0 0']{animation-delay:0.58s}div[style*='height:200px']:nth-child(5) div[style*='6px 6px 0 0']{animation-delay:0.65s}div[style*='height:200px']:nth-child(6) div[style*='6px 6px 0 0']{animation-delay:0.72s}div[style*='height:200px']:nth-child(7) div[style*='6px 6px 0 0']{animation-delay:0.79s}div[style*='height:200px']:nth-child(8) div[style*='6px 6px 0 0']{animation-delay:0.86s}circle[stroke-linecap='round'][stroke-width='16']{animation:fqDraw 1.4s cubic-bezier(.2,.8,.2,1) .2s backwards}svg[viewBox='0 0 120 120']{animation:fqSpin .9s cubic-bezier(.2,.8,.2,1) .2s backwards}polyline:not([stroke-dasharray]){stroke-dasharray:2400;animation:fqLine 1.8s ease-out .2s backwards}polyline[stroke-dasharray]{animation:fqFade 1s ease-out .9s backwards}circle[r='3.5']{transform-box:fill-box;transform-origin:center;animation:fqPop .45s ease-out 1.5s backwards}span[style*='border-radius:50%']{animation:fqPop .45s ease-out .45s backwards}span[style*='border-radius:50%'][style*='background:#C8382D']{animation:fqPop .45s ease-out .45s backwards,fqPulse 1.8s ease-in-out 1s infinite}div[style*='flex-wrap:wrap'] > span{animation:fqPop .35s ease-out .9s backwards}tbody tr{animation:fqRow .45s ease-out backwards}tbody tr:nth-child(1){animation-delay:0.29s}tbody tr:nth-child(2){animation-delay:0.32s}tbody tr:nth-child(3){animation-delay:0.35s}tbody tr:nth-child(4){animation-delay:0.39s}tbody tr:nth-child(5){animation-delay:0.43s}tbody tr:nth-child(6){animation-delay:0.46s}tbody tr:nth-child(7){animation-delay:0.49s}tbody tr:nth-child(8){animation-delay:0.53s}tbody tr:nth-child(9){animation-delay:0.57s}tbody tr:nth-child(10){animation-delay:0.60s}tbody tr:nth-child(11){animation-delay:0.64s}tbody tr:nth-child(12){animation-delay:0.67s}tbody tr:nth-child(13){animation-delay:0.71s}tbody tr:nth-child(14){animation-delay:0.74s}tbody tr:nth-child(15){animation-delay:0.78s}tbody tr:nth-child(16){animation-delay:0.81s}tbody tr:nth-child(17){animation-delay:0.85s}tbody tr:nth-child(18){animation-delay:0.88s}tbody tr:nth-child(19){animation-delay:0.92s}tbody tr:nth-child(20){animation-delay:0.95s}tbody tr:nth-child(21){animation-delay:0.99s}tbody tr:nth-child(22){animation-delay:1.02s}tbody tr:nth-child(23){animation-delay:1.06s}tbody tr:nth-child(24){animation-delay:1.09s}tbody tr:hover{background:#EEF3F8}div[style*='margin-bottom:8px']{animation:fqRow .45s ease-out backwards;transition:transform .15s}div[style*='margin-bottom:8px']:nth-child(1){animation-delay:0.41s}div[style*='margin-bottom:8px']:nth-child(2){animation-delay:0.47s}div[style*='margin-bottom:8px']:nth-child(3){animation-delay:0.53s}div[style*='margin-bottom:8px']:nth-child(4){animation-delay:0.59s}div[style*='margin-bottom:8px']:nth-child(5){animation-delay:0.65s}div[style*='margin-bottom:8px']:nth-child(6){animation-delay:0.71s}div[style*='margin-bottom:8px']:nth-child(7){animation-delay:0.77s}div[style*='margin-bottom:8px']:nth-child(8){animation-delay:0.83s}div[style*='margin-bottom:8px']:nth-child(9){animation-delay:0.89s}div[style*='margin-bottom:8px']:nth-child(10){animation-delay:0.95s}div[style*='margin-bottom:8px']:nth-child(11){animation-delay:1.01s}div[style*='margin-bottom:8px']:nth-child(12){animation-delay:1.07s}div[style*='margin-bottom:8px']:hover{transform:translateX(4px)}div[style*='font-size:24px;font-weight:700']{animation:fqFade .6s ease-out backwards}span[style*='min-width:78px'][style*='background:#C8382D'],span[style*='min-width:78px'][style*='background:#F2C14E'],span[style*='min-width:78px'][style*='background:#1F8A5B']{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200px 100%;background-repeat:no-repeat;animation:fqShine 2.4s ease-in-out 1s infinite}@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}[data-tip],[data-tipb]{position:relative}[data-tip]:hover::after,[data-tipb]:hover::after{content:attr(data-tip);position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:#17222D;color:#FFFFFF;font:600 11px Manrope,system-ui,sans-serif;padding:7px 10px;border-radius:8px;white-space:nowrap;z-index:60;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}[data-tipb]:hover::after{content:attr(data-tipb);bottom:auto;top:calc(100% + 8px)}.hv .gl,.hv .tt,.hv .pt{opacity:0;transition:opacity .15s}.hv:hover .gl,.hv:hover .tt,.hv:hover .pt{opacity:1}@keyframes fqLine2{from{stroke-dashoffset:3000}to{stroke-dashoffset:0}}path.ln{stroke-dasharray:3000;animation:fqLine2 2s ease-out .2s backwards}path.ar{animation:fqFade 1.4s ease-out .5s backwards}@keyframes fqDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}div[style*='height:74px;box-sizing:border-box']{animation:fqDown .55s cubic-bezier(.2,.8,.2,1) backwards}.gw{filter:blur(6px);opacity:.45;animation:fqFade 1.2s ease-out 1.2s backwards}@keyframes fqSpark{0%{stroke-dashoffset:24;opacity:1}88%{opacity:1}100%{stroke-dashoffset:-1000;opacity:0}}.spk{stroke-dasharray:24 2000;stroke-dashoffset:24;opacity:0;animation:fqSpark 1.9s cubic-bezier(.3,.6,.3,1) 1.9s 1 forwards}@keyframes fqRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.4);opacity:0}}.rg{transform-box:fill-box;transform-origin:center;animation:fqRing 2.2s ease-out 3.6s infinite;opacity:0}
   :host{display:block;}
   *{box-sizing:border-box;}
   button,select{font-family:inherit;}
-  .fq{position:relative;isolation:isolate;font-family:Manrope,system-ui,sans-serif;min-height:calc(100dvh - 60px);background:#F5F8EF;color:#1A2317;overflow:hidden;}
+  .fq{position:relative;isolation:isolate;font-family:Manrope,system-ui,sans-serif;min-height:calc(100dvh - 60px);background:#F3F7FA;color:#17222D;overflow:hidden;}
   .fq-main{max-width:none;margin:0;padding:16px 28px 40px;display:flex;flex-direction:column;}
   /* monitores grandes: todo crece en proporción (letras, círculos, gráficos) */
   @media (min-width:1400px){.fq-main{zoom:1.1;}}
@@ -2247,24 +2247,24 @@ const CAL = (() => {
   @media (min-width:1900px){.fq-main{zoom:1.36;}}
   @media (min-width:2300px){.fq-main{zoom:1.6;}}
   @media (min-width:2900px){.fq-main{zoom:1.95;}}
-  .fq-dl{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 13px;border-radius:10px;background:#FFFFFF;border:1px solid #4C9A3C;color:#1F3D1A;font-size:13px;font-weight:700;transition:transform .15s,box-shadow .15s;}
-  .fq-dl:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(31,61,26,.16);}
+  .fq-dl{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 13px;border-radius:10px;background:#FFFFFF;border:1px solid #2F6FA0;color:#1C4666;font-size:13px;font-weight:700;transition:transform .15s,box-shadow .15s;}
+  .fq-dl:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(28,70,102,.16);}
   .fq-dl[disabled]{opacity:.6;cursor:wait;}
   .fq-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;}
-  .fq-tabs{display:inline-flex;gap:4px;background:#FFFFFF;border:1px solid #E1E8D5;border-radius:12px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%;}
-  .fq-tabs button{all:unset;cursor:pointer;flex:none;padding:8px 16px;border-radius:9px;font-size:14px;font-weight:700;color:#647159;}
-  .fq-tabs button:hover{color:#1F3D1A;background:#EDF3E4;}
-  .fq-tabs button.on{background:#1F3D1A;color:#FFFFFF;}
-  .fq-act{display:flex;align-items:center;gap:10px;font-size:12px;color:#647159;flex-wrap:wrap;}
-  .fq-act b{color:#1A2317;}
-  .fq-up{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border-radius:10px;background:#4C9A3C;color:#FFFFFF;font-size:13px;font-weight:700;transition:transform .15s,box-shadow .15s;}
-  .fq-up:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(76,154,60,.35);}
+  .fq-tabs{display:inline-flex;gap:4px;background:#FFFFFF;border:1px solid #DCE4EC;border-radius:12px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%;}
+  .fq-tabs button{all:unset;cursor:pointer;flex:none;padding:8px 16px;border-radius:9px;font-size:14px;font-weight:700;color:#5B6877;}
+  .fq-tabs button:hover{color:#1C4666;background:#EAF1F7;}
+  .fq-tabs button.on{background:#1C4666;color:#FFFFFF;}
+  .fq-act{display:flex;align-items:center;gap:10px;font-size:12px;color:#5B6877;flex-wrap:wrap;}
+  .fq-act b{color:#17222D;}
+  .fq-up{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border-radius:10px;background:#2F6FA0;color:#FFFFFF;font-size:13px;font-weight:700;transition:transform .15s,box-shadow .15s;}
+  .fq-up:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(47,111,160,.35);}
   .fq-up[disabled]{opacity:.6;cursor:wait;}
   .fq-fil{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;}
-  .fq-fil select{flex:1 1 160px;min-width:0;font-size:14px;font-weight:600;padding:9px 10px;border-radius:10px;border:1px solid #E1E8D5;background:#FFFFFF;color:#1A2317;font-family:inherit;}
-  .fq-seg{display:inline-flex;background:#FFFFFF;border:1px solid #E1E8D5;border-radius:10px;padding:3px;}
-  .fq-seg button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;color:#647159;}
-  .fq-seg button.on{background:#1F3D1A;color:#FFFFFF;}
+  .fq-fil select{flex:1 1 160px;min-width:0;font-size:14px;font-weight:600;padding:9px 10px;border-radius:10px;border:1px solid #DCE4EC;background:#FFFFFF;color:#17222D;font-family:inherit;}
+  .fq-seg{display:inline-flex;background:#FFFFFF;border:1px solid #DCE4EC;border-radius:10px;padding:3px;}
+  .fq-seg button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;color:#5B6877;}
+  .fq-seg button.on{background:#1C4666;color:#FFFFFF;}
   .fq-est{font-size:12px;font-weight:600;color:#A34324;margin:-6px 0 10px;}
   .fq-est:empty{display:none;}
   .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
@@ -2273,11 +2273,11 @@ const CAL = (() => {
   .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
   .t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px;}
   .clk{cursor:pointer;}
-  .chipP{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:#F7FAF2;border:1px solid #E1E8D5;font-size:13px;font-weight:700;}
-  .chipP:hover{background:#E8F0DE;}
+  .chipP{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:#F6F9FC;border:1px solid #DCE4EC;font-size:13px;font-weight:700;}
+  .chipP:hover{background:#E6EEF6;}
   .scr{overflow:auto;}
   .ficha{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;}
-  .ficha .dat{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:11px;color:#B7D3AC;}
+  .ficha .dat{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:11px;color:#BCD5EA;}
   .band{border-radius:16px;margin:0 0 14px !important;}
   @media (max-width:860px){
     .fq{min-height:0;}
@@ -2298,7 +2298,7 @@ const CAL = (() => {
     [data-tip]:hover::after,[data-tipb]:hover::after{display:none;}
   }
   `;
-  const CARD = "background:#FFFFFF;border:1px solid #E1E8D5;border-radius:14px;padding:16px 18px;box-sizing:border-box;";
+  const CARD = "background:#FFFFFF;border:1px solid #DCE4EC;border-radius:14px;padding:16px 18px;box-sizing:border-box;";
   const SEM = { G: "background:#1F8A5B;color:#FFFFFF", Y: "background:#F2C14E;color:#3D2E00", R: "background:#C8382D;color:#FFFFFF" };
   const NOMC = { G: "Verde", Y: "Amarillo", R: "Rojo" };
   const f1 = v => v == null ? "–" : (Math.round(v * 10) / 10).toString().replace(".", ",");
@@ -2307,14 +2307,14 @@ const CAL = (() => {
   const pc0 = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%";
   const ddmm = f => f ? `${f.slice(8, 10)}-${f.slice(5, 7)}` : "–";
   const ddmmyy = f => f ? `${f.slice(8, 10)}-${f.slice(5, 7)}-${f.slice(2, 4)}` : "–";
-  const circ = (c, n, tip) => `<span${tip ? ` data-tipb="${escT(tip)}"` : ""} style="display:inline-flex;width:${n}px;height:${n}px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex:none;${SEM[c] || "background:#EDF3E4;color:#93A186"}">${c || "–"}</span>`;
-  const kpi = (tip, col, l, v, s) => `<div data-tip="${escT(tip)}" style="${CARD}display:flex;gap:14px;align-items:center"><div style="width:10px;height:46px;border-radius:5px;background:${col};flex:none"></div><div style="min-width:0"><div style="font-size:12px;color:#647159">${l}</div><div style="font-size:28px;font-weight:700">${v}</div><div style="font-size:11px;color:#647159">${s}</div></div></div>`;
-  const BGSVG = `<svg width="440" height="440" viewBox="0 0 200 200" fill="none" stroke="#1F3D1A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:-40px;bottom:-60px;opacity:.07;pointer-events:none;z-index:-1"><g transform="rotate(-24 100 100)"><path d="M100 28c17 0 27 32 27 72s-10 72-27 72-27-32-27-72 10-72 27-72z"/><path d="M87 40v120M100 28v144M113 40v120"/><path d="M75 58q25 7 50 0M74 78q26 7 52 0M73 98q27 7 54 0M74 118q26 7 52 0M75 138q25 7 50 0M78 156q22 6 44 0"/><path d="M100 176c-34-2-56-34-62-78 22 16 40 42 48 74"/><path d="M100 176c34-2 56-34 62-78-22 16-40 42-48 74"/><path d="M100 28c-3-10 0-18 6-23M100 28c6-7 13-10 21-9M100 28c-8-5-16-6-24-3"/></g></svg>`;
+  const circ = (c, n, tip) => `<span${tip ? ` data-tipb="${escT(tip)}"` : ""} style="display:inline-flex;width:${n}px;height:${n}px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex:none;${SEM[c] || "background:#EAF1F7;color:#8C98A6"}">${c || "–"}</span>`;
+  const kpi = (tip, col, l, v, s) => `<div data-tip="${escT(tip)}" style="${CARD}display:flex;gap:14px;align-items:center"><div style="width:10px;height:46px;border-radius:5px;background:${col};flex:none"></div><div style="min-width:0"><div style="font-size:12px;color:#5B6877">${l}</div><div style="font-size:28px;font-weight:700">${v}</div><div style="font-size:11px;color:#5B6877">${s}</div></div></div>`;
+  const BGSVG = `<svg width="440" height="440" viewBox="0 0 200 200" fill="none" stroke="#1C4666" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:-40px;bottom:-60px;opacity:.07;pointer-events:none;z-index:-1"><g transform="rotate(-24 100 100)"><path d="M100 28c17 0 27 32 27 72s-10 72-27 72-27-32-27-72 10-72 27-72z"/><path d="M87 40v120M100 28v144M113 40v120"/><path d="M75 58q25 7 50 0M74 78q26 7 52 0M73 98q27 7 54 0M74 118q26 7 52 0M75 138q25 7 50 0M78 156q22 6 44 0"/><path d="M100 176c-34-2-56-34-62-78 22 16 40 42 48 74"/><path d="M100 176c34-2 56-34 62-78-22 16-40 42-48 74"/><path d="M100 28c-3-10 0-18 6-23M100 28c6-7 13-10 21-9M100 28c-8-5-16-6-24-3"/></g></svg>`;
   const BANDSVG = `<svg width="150" height="150" viewBox="0 0 200 200" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:46%;top:-34px;opacity:.13;pointer-events:none;z-index:-1"><path d="M100 196V70"/><path d="M100 70l-18-46M100 70l-6-52M100 70l6-52M100 70l18-46M100 82l-30-30M100 82l30-30"/><path d="M100 156c-30-6-52-24-64-52 26 6 48 22 64 44"/><path d="M100 132c30-6 52-24 64-52-26 6-48 22-64 44"/></svg>`;
   const DLSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>`;
   const UPSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>`;
-  const band = (t, s) => `<div class="band" style="position:relative;isolation:isolate;overflow:hidden;flex:none;height:74px;box-sizing:border-box;margin:-16px -22px 16px;padding:10px 22px;background:linear-gradient(120deg,#1F3D1A 0%,#2F5E26 62%,#4C9A3C 100%);display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 14px rgba(31,61,26,.18)">${BANDSVG}<div style="font-size:22px;font-weight:700;color:#FFFFFF;max-width:520px">${t}</div><div style="font-size:12px;color:#D6E8CC;margin-top:3px;max-width:520px">${s}</div></div>`;
-  const vacio = t => `<div style="${CARD}color:#647159;font-size:14px;padding:40px 24px;text-align:center;line-height:1.5">${t}</div>`;
+  const band = (t, s) => `<div class="band" style="position:relative;isolation:isolate;overflow:hidden;flex:none;height:74px;box-sizing:border-box;margin:-16px -22px 16px;padding:10px 22px;background:linear-gradient(120deg,#1C4666 0%,#26587F 62%,#2F6FA0 100%);display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 14px rgba(28,70,102,.18)">${BANDSVG}<div style="font-size:22px;font-weight:700;color:#FFFFFF;max-width:520px">${t}</div><div style="font-size:12px;color:#D3E4F2;margin-top:3px;max-width:520px">${s}</div></div>`;
+  const vacio = t => `<div style="${CARD}color:#5B6877;font-size:14px;padding:40px 24px;text-align:center;line-height:1.5">${t}</div>`;
   const PAGINAS = [["avance", "Avance"], ["visitas", "Visitas"], ["detalle", "Detalle"], ["alarmas", "Alarmas"]];
   const ETAPAS = ["Avanzada", "Cutter", "Puller", "Pasada 1", "Pasada 2", "Pasada 3", "Pasada 4"];
   const esFlor = v => v.labor !== "Sin inspección" || v.est != null;
@@ -2343,7 +2343,7 @@ const CAL = (() => {
     }).join("");
     const xU = X(N - 1);
     let g = `<defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8A35C" stop-opacity="0.35"/><stop offset="1" stop-color="#E8A35C" stop-opacity="0"/></linearGradient><linearGradient id="gM2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3A5F" stop-opacity="0.30"/><stop offset="1" stop-color="#1F3A5F" stop-opacity="0"/></linearGradient><linearGradient id="gM1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F80ED" stop-opacity="0.28"/><stop offset="1" stop-color="#2F80ED" stop-opacity="0"/></linearGradient><linearGradient id="gE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F8A5B" stop-opacity="0.40"/><stop offset="1" stop-color="#1F8A5B" stop-opacity="0"/></linearGradient></defs>`;
-    for (const v of [0, 25, 50, 75, 100]) g += `<line x1="50" x2="980" y1="${Y(v)}" y2="${Y(v)}" stroke="#EDF3E4"/><text x="42" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#647159">${v}</text>`;
+    for (const v of [0, 25, 50, 75, 100]) g += `<line x1="50" x2="980" y1="${Y(v)}" y2="${Y(v)}" stroke="#EAF1F7"/><text x="42" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#5B6877">${v}</text>`;
     const serie = (k, col, grad, delay, punteada) => {
       if (!D.some(d => d[k] != null)) return "";
       const P = path(k);
@@ -2355,14 +2355,14 @@ const CAL = (() => {
     g += serie("d", "#E8A35C", "gD", 0, true) + serie("m2", "#1F3A5F", "gM2", 1.9) + serie("m1", "#2F80ED", "gM1", 2.15) + serie("e", "#1F8A5B", "gE", 2.4);
     if (D.some(d => d.e != null)){ const yU = Y(D[N - 1].e); g += `<circle class="rg" cx="${xU}" cy="${yU}" r="6" fill="#1F8A5B"/><circle cx="${xU}" cy="${yU}" r="5.5" fill="#1F8A5B" stroke="#FFFFFF" stroke-width="2.5"/>`; }
     const paso = Math.max(Math.ceil(N / 14), 1), ancho = Math.max(Math.round(930 / Math.max(N - 1, 1)), 14);
-    D.forEach((d, i) => { if (i % paso === 0) g += `<text x="${X(i)}" y="254" text-anchor="middle" font-size="11" fill="#647159">${ddmm(d.fecha)}</text>`; });
+    D.forEach((d, i) => { if (i % paso === 0) g += `<text x="${X(i)}" y="254" text-anchor="middle" font-size="11" fill="#5B6877">${ddmm(d.fecha)}</text>`; });
     D.forEach((d, i) => {
       const x = X(i), tx = x > 790 ? x - 186 : x + 14;
-      g += `<g class="hv"><line class="gl" x1="${x}" x2="${x}" y1="14" y2="230" stroke="#1A2317" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`
-        + `<g class="tt" opacity="0"><rect x="${tx}" y="16" width="172" height="118" rx="9" fill="#1A2317" fill-opacity="0.94"/>`
+      g += `<g class="hv"><line class="gl" x1="${x}" x2="${x}" y1="14" y2="230" stroke="#17222D" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`
+        + `<g class="tt" opacity="0"><rect x="${tx}" y="16" width="172" height="118" rx="9" fill="#17222D" fill-opacity="0.94"/>`
         + `<text x="${tx + 12}" y="36" fill="#FFFFFF" font-size="12" font-weight="700">${ddmmyy(d.fecha)} · ${d.c || "–"}</text>`
-        + [["#3DBB7A", "Estigmas", d.e], ["#5AA2F5", "Macho 1", d.m1], ["#9DB4D3", "Macho 2", d.m2], ["#E8A35C", "Despanoje", d.d]].map(([c, n, v], j) => `<circle cx="${tx + 16}" cy="${52 + j * 18}" r="4" fill="${c}"/><text x="${tx + 26}" y="${56 + j * 18}" fill="#E8F0DE" font-size="11">${n} ${pct(v)}</text>`).join("")
-        + `<text x="${tx + 12}" y="126" fill="#B7D3AC" font-size="10">Polen total ${f0(d.p)}%</text></g>`
+        + [["#3DBB7A", "Estigmas", d.e], ["#5AA2F5", "Macho 1", d.m1], ["#9DB4D3", "Macho 2", d.m2], ["#E8A35C", "Despanoje", d.d]].map(([c, n, v], j) => `<circle cx="${tx + 16}" cy="${52 + j * 18}" r="4" fill="${c}"/><text x="${tx + 26}" y="${56 + j * 18}" fill="#E6EEF6" font-size="11">${n} ${pct(v)}</text>`).join("")
+        + `<text x="${tx + 12}" y="126" fill="#BCD5EA" font-size="10">Polen total ${f0(d.p)}%</text></g>`
         + `<rect x="${x - ancho / 2}" y="10" width="${ancho}" height="224" fill="#000000" fill-opacity="0"/></g>`;
     });
     const svg = `<svg viewBox="0 0 1000 266" style="width:100%;min-width:620px;height:auto;display:block" role="img" aria-label="Curva de coincidencia">${g}</svg>`;
@@ -2373,16 +2373,16 @@ const CAL = (() => {
   // ----- tabla de visitas (panel Visitas) -----
   // celda con el color de la calificación y los valores que la componen adentro
   const PAS = { G: "background:#DCF1E4;color:#17603F;border:1px solid #BFE3CD", Y: "background:#FCF0CC;color:#7A5A00;border:1px solid #F3DD9A", R: "background:#F9DEDB;color:#9E2A21;border:1px solid #F0C1BC" };
-  const pill = (c, partes, tip) => `<span${tip ? ` data-tipb="${escT(tip)}"` : ""} style="display:inline-flex;align-items:stretch;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;${PAS[c] || "background:#F1F5EC;color:#93A186;border:1px solid #E1E8D5"}">${partes.map((t, i) => `<span style="padding:3px 9px;${i ? "border-left:1px solid currentColor;border-left-color:rgba(0,0,0,.12)" : ""}">${t}</span>`).join("")}</span>`;
+  const pill = (c, partes, tip) => `<span${tip ? ` data-tipb="${escT(tip)}"` : ""} style="display:inline-flex;align-items:stretch;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;${PAS[c] || "background:#F1F5EC;color:#8C98A6;border:1px solid #DCE4EC"}">${partes.map((t, i) => `<span style="padding:3px 9px;${i ? "border-left:1px solid currentColor;border-left-color:rgba(0,0,0,.12)" : ""}">${t}</span>`).join("")}</span>`;
   function tablaVisitas(L, conProy){
-    const th = (t, c) => `<th style="position:sticky;top:0;z-index:2;background:#F7FAF2;padding:10px ${c ? "6px;text-align:center" : "6px"};font-weight:600;white-space:nowrap">${t}</th>`;
+    const th = (t, c) => `<th style="position:sticky;top:0;z-index:2;background:#F6F9FC;padding:10px ${c ? "6px;text-align:center" : "6px"};font-weight:600;white-space:nowrap">${t}</th>`;
     const hayAisl = L.some(r => r.v.cAisl);
     const filas = L.map(({ v, x }) => {
       const e = Math.min(Math.max(v.est || 0, 0), 100);
-      return `<tr class="clk" data-p="${escT(x.cod)}" style="border-top:1px solid #EDF3E4">`
-        + `<td style="padding:8px 12px;color:#647159;white-space:nowrap">${ddmm(v.fecha)}</td>`
-        + (conProy ? `<td style="padding:8px 6px;font-weight:700;white-space:nowrap">${escT(x.cod)}</td><td style="padding:8px 6px;white-space:nowrap">${escT(x.p?.grower || "–")} <span style="color:#647159">· ${escT(x.p?.tri_campos?.nombre || "")}</span></td>` : "")
-        + `<td style="padding:8px 6px"><span style="padding:3px 8px;border-radius:6px;background:#EDF3E4;font-weight:600;font-size:11px;white-space:nowrap">${escT(v.finalizado ? "Finalizado" : v.labor)}</span></td>`
+      return `<tr class="clk" data-p="${escT(x.cod)}" style="border-top:1px solid #EAF1F7">`
+        + `<td style="padding:8px 12px;color:#5B6877;white-space:nowrap">${ddmm(v.fecha)}</td>`
+        + (conProy ? `<td style="padding:8px 6px;font-weight:700;white-space:nowrap">${escT(x.cod)}</td><td style="padding:8px 6px;white-space:nowrap">${escT(x.p?.grower || "–")} <span style="color:#5B6877">· ${escT(x.p?.tri_campos?.nombre || "")}</span></td>` : "")
+        + `<td style="padding:8px 6px"><span style="padding:3px 8px;border-radius:6px;background:#EAF1F7;font-weight:600;font-size:11px;white-space:nowrap">${escT(v.finalizado ? "Finalizado" : v.labor)}</span></td>`
         + `<td style="padding:5px 6px;text-align:center">${pill(v.color, [v.color ? NOMC[v.color] : "–"], "Color del día: panojas y FT con polen")}</td>`
         + `<td style="padding:5px 6px;text-align:center">${v.cCoin ? pill(v.cCoin, [f0(v.est), f0(v.m1), f0(v.m2), f0(v.polen)], `Estigmas ${pct(v.est)} · M1 ${pct(v.m1)} · M2 ${pct(v.m2)} · polen total ${pct(v.polen)}`) : pill(null, ["–"])}</td>`
         + `<td style="padding:5px 6px;text-align:center">${pill(v.cPan, [pct(v.pan)], "Panojas con polen")}</td>`
@@ -2390,8 +2390,8 @@ const CAL = (() => {
         + (hayAisl ? `<td style="padding:5px 6px;text-align:center">${pill(v.cAisl, [v.aislDist != null ? f0(v.aislDist) + " m" : (v.aislActivo || "–")], "Distancia de aislamiento")}</td>` : "")
         + `<td style="padding:8px 12px;font-weight:600;text-align:right">${sinDesp(v) || v.desp == null ? "—" : f1(v.desp)}</td></tr>`;
     }).join("");
-    return `<div style="${CARD}padding:0;overflow:auto;max-height:68vh"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:#647159;text-align:left">`
-      + th("Fecha") + (conProy ? th("Proyecto") + th("Grower · Campo") : "") + th("Labor") + th("Día", 1) + th(`Coincidencia<div style="font-size:10px;font-weight:600;color:#93A186">Estig. · M1 · M2 · Polen total %</div>`, 1) + th("Panojas<br>con polen", 1) + th("FT<br>con polen", 1) + (hayAisl ? th("Aislam.", 1) : "") + th("Despanoje %")
+    return `<div style="${CARD}padding:0;overflow:auto;max-height:68vh"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:#5B6877;text-align:left">`
+      + th("Fecha") + (conProy ? th("Proyecto") + th("Grower · Campo") : "") + th("Labor") + th("Día", 1) + th(`Coincidencia<div style="font-size:10px;font-weight:600;color:#8C98A6">Estig. · M1 · M2 · Polen total %</div>`, 1) + th("Panojas<br>con polen", 1) + th("FT<br>con polen", 1) + (hayAisl ? th("Aislam.", 1) : "") + th("Despanoje %")
       + `</tr></thead><tbody>${filas}</tbody></table></div>`;
   }
 
@@ -2402,9 +2402,9 @@ const CAL = (() => {
     const pI = tot ? (fin + ins) / tot : 0;
     const rojos7 = visitas.filter(r => r.v.fecha >= desde7 && r.v.color === "R").length;
     // aro: avance de inspección
-    const ring = `<svg width="150" height="150" viewBox="0 0 150 150" style="flex:none"><circle cx="75" cy="75" r="60" fill="none" stroke="#EDF3E4" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="#4C9A3C" stroke-width="16" stroke-linecap="round" stroke-dasharray="${Math.round(377 * pI)} 377" transform="rotate(-90 75 75)"><title>Inspeccionados: ${fin + ins} de ${tot}</title></circle><text x="75" y="83" text-anchor="middle" font-size="28" font-weight="700" fill="#1A2317">${Math.round(pI * 100)}%</text></svg>`;
+    const ring = `<svg width="150" height="150" viewBox="0 0 150 150" style="flex:none"><circle cx="75" cy="75" r="60" fill="none" stroke="#EAF1F7" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="#2F6FA0" stroke-width="16" stroke-linecap="round" stroke-dasharray="${Math.round(377 * pI)} 377" transform="rotate(-90 75 75)"><title>Inspeccionados: ${fin + ins} de ${tot}</title></circle><text x="75" y="83" text-anchor="middle" font-size="28" font-weight="700" fill="#17222D">${Math.round(pI * 100)}%</text></svg>`;
     const li = (c, n, v) => `<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${n}<b style="margin-left:auto">${v}</b></div>`;
-    const leg = `<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;min-width:170px;flex:1">${li("#1F3D1A", "Finalizados", fin)}${li("#8DC07C", "En inspección", ins)}${li("#DDE6D2", "Sin inspección", sinI)}</div>`;
+    const leg = `<div style="display:flex;flex-direction:column;gap:10px;font-size:13px;min-width:170px;flex:1">${li("#1C4666", "Finalizados", fin)}${li("#7FAED6", "En inspección", ins)}${li("#DCE4EC", "Sin inspección", sinI)}</div>`;
     // dona: color de la última visita de los lotes en inspección
     const enC = res.filter(x => x.estado === "En inspección" && x.u?.color);
     const c = { G: 0, Y: 0, R: 0 }; enC.forEach(x => c[x.u.color]++);
@@ -2412,8 +2412,8 @@ const CAL = (() => {
     const L = k => Math.floor(289 * (nT ? k / nT : 0));
     const lG = L(c.G), lY = L(c.Y), lR = c.R ? 289 - lG - lY : 0;
     const arco = (col, len, off, t) => len ? `<circle cx="60" cy="60" r="46" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${len} 289" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${t}</title></circle>` : "";
-    const donut = `<svg width="120" height="120" viewBox="0 0 120 120" style="flex:none"><circle cx="60" cy="60" r="46" fill="none" stroke="#DDE6D2" stroke-width="18"/>${arco("#1F8A5B", lG, 0, "Verde: " + c.G)}${arco("#F2C14E", lY, lG, "Amarillo: " + c.Y)}${arco("#C8382D", lR, lG + lY, "Rojo: " + c.R)}<text x="60" y="60" text-anchor="middle" font-size="20" font-weight="700" fill="#1A2317">${nT}</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="#647159">en curso</text></svg>`;
-    const fila = (col, n, v) => `<div style="display:flex;justify-content:space-between"><span><span style="color:${col}">●</span> ${n}</span><b>${v} <span style="font-weight:500;color:#647159">· ${pc0(v, nT)}</span></b></div>`;
+    const donut = `<svg width="120" height="120" viewBox="0 0 120 120" style="flex:none"><circle cx="60" cy="60" r="46" fill="none" stroke="#DCE4EC" stroke-width="18"/>${arco("#1F8A5B", lG, 0, "Verde: " + c.G)}${arco("#F2C14E", lY, lG, "Amarillo: " + c.Y)}${arco("#C8382D", lR, lG + lY, "Rojo: " + c.R)}<text x="60" y="60" text-anchor="middle" font-size="20" font-weight="700" fill="#17222D">${nT}</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="#5B6877">en curso</text></svg>`;
+    const fila = (col, n, v) => `<div style="display:flex;justify-content:space-between"><span><span style="color:${col}">●</span> ${n}</span><b>${v} <span style="font-weight:500;color:#5B6877">· ${pc0(v, nT)}</span></b></div>`;
     const legF = `<div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:12px;min-width:150px">${fila("#1F8A5B", "Verde", c.G)}${fila("#C99A1E", "Amarillo", c.Y)}${fila("#C8382D", "Rojo", c.R)}</div>`;
     const alerta = rojos.length ? `<div class="clk" data-go="alarmas" style="margin-top:14px;padding:12px;border-radius:10px;background:#FBEDEB;color:#8A2219;font-size:12px;line-height:1.5"><b>${rojos.length} proyecto(s) en rojo</b> · ${rojos.map(x => escT(x.cod)).join(", ")} · ver Alarmas.</div>` : "";
     // barras por grower
@@ -2422,31 +2422,31 @@ const CAL = (() => {
       const t = L.length, f = L.filter(x => x.estado === "Finalizado").length, i = L.filter(x => x.estado === "En inspección").length, s = t - f - i;
       return `<div data-tip="${escT(g)}: ${f} finalizados · ${i} en inspección · ${s} sin inspección" style="display:grid;grid-template-columns:minmax(70px,110px) 1fr 34px;align-items:center;gap:10px;margin:9px 0;cursor:default">`
         + `<span style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escT(g)}</span>`
-        + `<div style="display:flex;height:24px;border-radius:6px;overflow:hidden;background:#DDE6D2;font-size:11px;font-weight:700">`
-        + (f ? `<div style="width:${Math.floor(f / t * 100)}%;background:#1F3D1A;color:#FFFFFF;display:flex;align-items:center;justify-content:center">${f}</div>` : "")
-        + (i ? `<div style="width:${Math.floor(i / t * 100)}%;background:#8DC07C;color:#1F3D1A;display:flex;align-items:center;justify-content:center">${i}</div>` : "")
+        + `<div style="display:flex;height:24px;border-radius:6px;overflow:hidden;background:#DCE4EC;font-size:11px;font-weight:700">`
+        + (f ? `<div style="width:${Math.floor(f / t * 100)}%;background:#1C4666;color:#FFFFFF;display:flex;align-items:center;justify-content:center">${f}</div>` : "")
+        + (i ? `<div style="width:${Math.floor(i / t * 100)}%;background:#7FAED6;color:#1C4666;display:flex;align-items:center;justify-content:center">${i}</div>` : "")
         + (s ? `<div style="flex:1;color:#3F4A38;display:flex;align-items:center;justify-content:center">${s}</div>` : "")
-        + `</div><span style="font-size:12px;color:#647159;text-align:right">${t}</span></div>`;
+        + `</div><span style="font-size:12px;color:#5B6877;text-align:right">${t}</span></div>`;
     }).join("");
     // columnas por etapa
     const et = ETAPAS.map(e => [e, res.filter(x => x.estado === "En inspección" && x.u?.labor === e).length]).concat([["Finalizado", fin]]);
     const mx = Math.max(1, ...et.map(e => e[1]));
-    const columnas = et.map(([e, n]) => `<div data-tip="${e}: ${n} proyecto(s)" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:200px;min-width:0"><b style="font-size:13px">${n}</b><div style="width:70%;max-width:46px;height:${Math.floor(n / mx * 150) + 4}px;border-radius:6px 6px 0 0;background:${e === "Finalizado" ? "#1F3D1A" : "#8DC07C"}"></div><span style="font-size:10px;color:#647159;text-align:center;height:14px;white-space:nowrap">${e.replace("Pasada ", "P")}</span></div>`).join("");
+    const columnas = et.map(([e, n]) => `<div data-tip="${e}: ${n} proyecto(s)" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:200px;min-width:0"><b style="font-size:13px">${n}</b><div style="width:70%;max-width:46px;height:${Math.floor(n / mx * 150) + 4}px;border-radius:6px 6px 0 0;background:${e === "Finalizado" ? "#1C4666" : "#7FAED6"}"></div><span style="font-size:10px;color:#5B6877;text-align:center;height:14px;white-space:nowrap">${e.replace("Pasada ", "P")}</span></div>`).join("");
     return band("Avance de inspección", "Última inspección cargada: " + (d.ult ? ddmmyy(d.ult) : "sin datos todavía") + " · estado según la última visita")
-      + `<div class="g4">${kpi("Proyectos TRI en el filtro actual", "#1A2317", "Total proyectos", tot, sinI + " sin inspección")}${kpi("Proyectos con visitas de floración y sin finalizar", "#8DC07C", "En inspección", ins, pc0(ins, tot) + " del total")}${kpi("Proyectos con el lote marcado como finalizado en Cropwise", "#1F3D1A", "Finalizados", fin, pc0(fin, tot) + " del total")}${kpi("Visitas de la última semana con color del día rojo", "#C8382D", "Días rojos (últimos 7 días)", rojos7, "Visitas con color del día rojo")}</div>`
+      + `<div class="g4">${kpi("Proyectos TRI en el filtro actual", "#17222D", "Total proyectos", tot, sinI + " sin inspección")}${kpi("Proyectos con visitas de floración y sin finalizar", "#7FAED6", "En inspección", ins, pc0(ins, tot) + " del total")}${kpi("Proyectos con el lote marcado como finalizado en Cropwise", "#1C4666", "Finalizados", fin, pc0(fin, tot) + " del total")}${kpi("Visitas de la última semana con color del día rojo", "#C8382D", "Días rojos (últimos 7 días)", rojos7, "Visitas con color del día rojo")}</div>`
       + `<div class="g2"><div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Avance de inspección</div><div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">${ring}${leg}</div></div>`
-      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Color del día · última visita (en curso)</div>${nT ? `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">${donut}${legF}</div>${alerta}` : `<div style="color:#647159;font-size:13px;padding:20px 0">Todavía no hay proyectos en inspección.</div>`}</div></div>`
-      + `<div class="g2b"><div style="${CARD}"><div style="font-size:14px;font-weight:600">Estado por grower</div>${barras}<div style="display:flex;gap:18px;font-size:12px;color:#647159;margin-top:14px;flex-wrap:wrap"><span><span style="color:#1F3D1A">■</span> Finalizado</span><span><span style="color:#8DC07C">■</span> En inspección</span><span><span style="color:#C3CDB6">■</span> Sin inspección</span></div></div>`
-      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #E1E8D5">${columnas}</div></div></div>`;
+      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Color del día · última visita (en curso)</div>${nT ? `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">${donut}${legF}</div>${alerta}` : `<div style="color:#5B6877;font-size:13px;padding:20px 0">Todavía no hay proyectos en inspección.</div>`}</div></div>`
+      + `<div class="g2b"><div style="${CARD}"><div style="font-size:14px;font-weight:600">Estado por grower</div>${barras}<div style="display:flex;gap:18px;font-size:12px;color:#5B6877;margin-top:14px;flex-wrap:wrap"><span><span style="color:#1C4666">■</span> Finalizado</span><span><span style="color:#7FAED6">■</span> En inspección</span><span><span style="color:#BFCAD6">■</span> Sin inspección</span></div></div>`
+      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #DCE4EC">${columnas}</div></div></div>`;
   }
 
   function pVisitas(d){
     const V = d.visitas.filter(r => esFlor(r.v));
     const n = V.length, k = c => V.filter(r => r.v.color === c).length;
-    const res = `<div class="g4" style="margin-bottom:14px">${[["Visitas", n, ""], ["Días verdes", pc0(k("G"), n), "#1F7A50"], ["Días amarillos", pc0(k("Y"), n), "#8A6400"], ["Días rojos", pc0(k("R"), n), "#B02E24"]].map(([l, v, c]) => `<div style="${CARD}padding:12px 16px"><div style="font-size:11px;color:#647159">${l}</div><div style="font-size:22px;font-weight:700${c ? ";color:" + c : ""}">${v}</div></div>`).join("")}</div>`;
+    const res = `<div class="g4" style="margin-bottom:14px">${[["Visitas", n, ""], ["Días verdes", pc0(k("G"), n), "#1F7A50"], ["Días amarillos", pc0(k("Y"), n), "#8A6400"], ["Días rojos", pc0(k("R"), n), "#B02E24"]].map(([l, v, c]) => `<div style="${CARD}padding:12px 16px"><div style="font-size:11px;color:#5B6877">${l}</div><div style="font-size:22px;font-weight:700${c ? ";color:" + c : ""}">${v}</div></div>`).join("")}</div>`;
     const L = V.slice().sort((a, b) => String(b.v.fecha || "").localeCompare(String(a.v.fecha || "")) || a.x.cod.localeCompare(b.x.cod)).slice(0, 150);
     return band("Reporte de visitas", "Una fila por visita · calificación por criterio · tocá una fila para ver el proyecto")
-      + res + (n ? tablaVisitas(L, true) + (n > 150 ? `<div style="font-size:11px;color:#647159;margin-top:8px">Se muestran las 150 visitas más recientes. Filtrá por campo, grower o proyecto para ver el resto.</div>` : "") : vacio("Todavía no hay visitas cargadas para este filtro."));
+      + res + (n ? tablaVisitas(L, true) + (n > 150 ? `<div style="font-size:11px;color:#5B6877;margin-top:8px">Se muestran las 150 visitas más recientes. Filtrá por campo, grower o proyecto para ver el resto.</div>` : "") : vacio("Todavía no hay visitas cargadas para este filtro."));
   }
 
   function pDetalle(d){
@@ -2456,30 +2456,30 @@ const CAL = (() => {
       const ordE = { R: 0, Y: 1, G: 2 };
       const L = d.res.filter(r => r.vs.length).sort((a, b) => (a.estado === "Finalizado") - (b.estado === "Finalizado") || (ordE[a.u.color] ?? 3) - (ordE[b.u.color] ?? 3) || a.cod.localeCompare(b.cod));
       return band("Detalle por proyecto", "Elegí un proyecto")
-        + (L.length ? `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Proyectos con inspecciones · color de la última visita</div><div style="display:flex;gap:8px;flex-wrap:wrap">${L.map(r => `<button type="button" class="chipP" data-p="${escT(r.cod)}">${r.estado === "Finalizado" ? `<span style="display:inline-flex;width:24px;height:24px;border-radius:6px;background:#1F3D1A;color:#fff;align-items:center;justify-content:center;font-size:11px">F</span>` : circ(r.u.color, 24)}${escT(r.cod)}</button>`).join("")}</div></div>` : vacio("No hay proyectos con inspecciones en este filtro."));
+        + (L.length ? `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Proyectos con inspecciones · color de la última visita</div><div style="display:flex;gap:8px;flex-wrap:wrap">${L.map(r => `<button type="button" class="chipP" data-p="${escT(r.cod)}">${r.estado === "Finalizado" ? `<span style="display:inline-flex;width:24px;height:24px;border-radius:6px;background:#1C4666;color:#fff;align-items:center;justify-content:center;font-size:11px">F</span>` : circ(r.u.color, 24)}${escT(r.cod)}</button>`).join("")}</div></div>` : vacio("No hay proyectos con inspecciones en este filtro."));
     }
     const p = x.p, u = x.u, vs = x.vs;
     const dato = (l, v) => [l, `<b style="color:#FFFFFF;font-size:13px">${escT(v ?? "–")}</b>`];
     const datos = [dato("Campo", p?.tri_campos?.nombre), dato("Grower", p?.grower), dato("Superficie", p?.superficie_ha != null ? f1(p.superficie_ha) + " ha" : "–"), dato("Visitas", vs.length)];
     const pillB = (t, am) => `<span style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:${am ? 700 : 600};${am ? "background:#F2C14E;color:#3D2E00" : "background:rgba(255,255,255,0.16);color:#FFFFFF"}">${t}</span>`;
-    const ficha = `<div class="ficha" style="background:#1F3D1A;color:#FFFFFF;border-radius:14px;padding:14px 20px;margin-bottom:14px">`
-      + `<div><div style="font-size:11px;color:#B7D3AC">Proyecto</div><div style="font-size:24px;font-weight:700">${escT(x.cod)}</div></div>`
+    const ficha = `<div class="ficha" style="background:#1C4666;color:#FFFFFF;border-radius:14px;padding:14px 20px;margin-bottom:14px">`
+      + `<div><div style="font-size:11px;color:#BCD5EA">Proyecto</div><div style="font-size:24px;font-weight:700">${escT(x.cod)}</div></div>`
       + `<div class="dat">${datos.map(r => `<div><div>${r[0]}</div>${r[1]}</div>`).join("")}</div>`
       + `<div style="margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end">${pillB(p?.trait_macho === true ? "Trait en macho" : "Sin trait en macho", p?.trait_macho === true)}${pillB(escT(x.estado) + (u ? " · " + escT(u.labor) : ""))}</div>`
-      + `<button type="button" data-volver="1" style="all:unset;cursor:pointer;font-size:12px;font-weight:600;color:#D6E8CC;padding:4px 0">← Todos los proyectos</button></div>`;
+      + `<button type="button" data-volver="1" style="all:unset;cursor:pointer;font-size:12px;font-weight:600;color:#D3E4F2;padding:4px 0">← Todos los proyectos</button></div>`;
     if (!vs.length) return band("Detalle por proyecto", "Sin visitas todavía") + ficha + vacio("Este proyecto todavía no tiene inspecciones cargadas.");
     const ultCon = k => vs.filter(v => v[k] != null).pop();
     const vP = ultCon("pan"), vF = ultCon("ft");
     const aisl = vs.filter(v => v.cAisl), minD = vs.map(v => v.aislDist).filter(v => v != null);
     const cA = aisl.some(v => v.cAisl === "R") ? "R" : aisl.some(v => v.cAisl === "Y") ? "Y" : aisl.length ? "G" : null;
-    const tile = (c, l, v, s) => `<div style="${CARD}display:flex;align-items:center;gap:12px;padding:12px 16px">${circ(c, 34)}<div><div style="font-size:11px;color:#647159">${l}</div><div style="font-size:20px;font-weight:700">${v} <span style="font-size:11px;font-weight:500;color:#647159">${s}</span></div></div></div>`;
+    const tile = (c, l, v, s) => `<div style="${CARD}display:flex;align-items:center;gap:12px;padding:12px 16px">${circ(c, 34)}<div><div style="font-size:11px;color:#5B6877">${l}</div><div style="font-size:20px;font-weight:700">${v} <span style="font-size:11px;font-weight:500;color:#5B6877">${s}</span></div></div></div>`;
     const tiles = `<div class="t3">${tile(vP?.cPan, "Panoja con polen", vP ? pct(vP.pan) : "—", "última visita")}${tile(vF?.cFT, "FT con polen", vF ? pct(vF.ft * 100) : "—", "última visita")}${tile(cA, "Aislamiento", minD.length ? f0(Math.min(...minD)) + " m" : "Sin desvíos", minD.length ? "distancia mínima" : "sin aislamiento cargado")}</div>`;
     const cv = curva(vs);
     const peorC = vs.map(v => v.cCoin).filter(Boolean);
     const curvaH = `<div style="${CARD}margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div style="font-size:14px;font-weight:600">Curva de coincidencia</div>`
-      + `<div style="display:flex;gap:14px;font-size:11px;color:#647159;flex-wrap:wrap"><span><b style="color:#1F8A5B">━</b> Estigmas %</span><span><b style="color:#2F80ED">━</b> Macho 1 %</span><span><b style="color:#1F3A5F">━</b> Macho 2 %</span><span><b style="color:#E8A35C">┄</b> Despanoje %</span></div></div>`
-      + `<div class="scr">${cv.svg || `<div style="color:#647159;font-size:13px;padding:20px 0">Sin datos de coincidencia.</div>`}</div>`
-      + (cv.sec ? `<div style="font-size:11px;color:#647159;font-weight:600;margin:6px 0">Secuencia de coincidencia · ${peorC.filter(c => c === "G").length} verde · ${peorC.filter(c => c === "Y").length} amarillo · ${peorC.filter(c => c === "R").length} rojo</div><div style="display:flex;gap:4px;flex-wrap:wrap">${cv.sec}</div>` : "") + `</div>`;
+      + `<div style="display:flex;gap:14px;font-size:11px;color:#5B6877;flex-wrap:wrap"><span><b style="color:#1F8A5B">━</b> Estigmas %</span><span><b style="color:#2F80ED">━</b> Macho 1 %</span><span><b style="color:#1F3A5F">━</b> Macho 2 %</span><span><b style="color:#E8A35C">┄</b> Despanoje %</span></div></div>`
+      + `<div class="scr">${cv.svg || `<div style="color:#5B6877;font-size:13px;padding:20px 0">Sin datos de coincidencia.</div>`}</div>`
+      + (cv.sec ? `<div style="font-size:11px;color:#5B6877;font-weight:600;margin:6px 0">Secuencia de coincidencia · ${peorC.filter(c => c === "G").length} verde · ${peorC.filter(c => c === "Y").length} amarillo · ${peorC.filter(c => c === "R").length} rojo</div><div style="display:flex;gap:4px;flex-wrap:wrap">${cv.sec}</div>` : "") + `</div>`;
     const L = vs.slice().reverse().map(v => ({ v, x }));
     return band("Detalle por proyecto", "Última visita: " + ddmmyy(u.fecha)) + ficha + tiles + curvaH + tablaVisitas(L, false);
   }
@@ -2491,11 +2491,11 @@ const CAL = (() => {
     const colA = (tit, sub, k, val, det) => {
       const n = c => V.filter(r => r.v[k] === c).length;
       const L = V.filter(r => r.v[k] === "R" || r.v[k] === "Y").sort((a, b) => String(b.v.fecha || "").localeCompare(String(a.v.fecha || "")) || a.x.cod.localeCompare(b.x.cod));
-      const items = L.map(({ v, x }) => `<div class="clk" data-p="${escT(x.cod)}" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#F7FAF2;margin-bottom:8px">${circ(v[k], 30)}<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">${escT(x.cod)} <span style="font-weight:500;color:#647159;font-size:11px">· ${escT(x.p?.tri_campos?.nombre || "")}</span></div><div style="font-size:11px;color:#647159">${ddmm(v.fecha)} · ${escT(x.p?.grower || "–")} · ${det(v)}</div></div><div style="font-size:15px;font-weight:700;text-align:right;white-space:nowrap">${val(v)}</div></div>`).join("");
+      const items = L.map(({ v, x }) => `<div class="clk" data-p="${escT(x.cod)}" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#F6F9FC;margin-bottom:8px">${circ(v[k], 30)}<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">${escT(x.cod)} <span style="font-weight:500;color:#5B6877;font-size:11px">· ${escT(x.p?.tri_campos?.nombre || "")}</span></div><div style="font-size:11px;color:#5B6877">${ddmm(v.fecha)} · ${escT(x.p?.grower || "–")} · ${det(v)}</div></div><div style="font-size:15px;font-weight:700;text-align:right;white-space:nowrap">${val(v)}</div></div>`).join("");
       const caja = (bg, col, l, v) => `<span style="flex:1;padding:8px 10px;border-radius:8px;background:${bg};color:${col};font-size:11px">${l}<b style="display:block;font-size:20px">${v}</b></span>`;
-      return `<div style="${CARD}padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0"><div style="flex:none;padding:16px 18px 12px;border-bottom:1px solid #EDF3E4"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:15px">${tit}</b><span style="font-size:11px;color:#647159">${sub}</span></div>`
+      return `<div style="${CARD}padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0"><div style="flex:none;padding:16px 18px 12px;border-bottom:1px solid #EAF1F7"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:15px">${tit}</b><span style="font-size:11px;color:#5B6877">${sub}</span></div>`
         + `<div style="display:flex;gap:8px;margin-top:10px">${caja("#C8382D", "#FFFFFF", "Rojo", n("R"))}${caja("#F2C14E", "#3D2E00", "Amarillo", n("Y"))}${caja("#E6F3EC", "#155C3C", "Verde", n("G"))}</div></div>`
-        + `<div style="padding:10px 12px;overflow:auto;max-height:62vh">${items || `<div style="font-size:12px;color:#647159;padding:8px">Sin alarmas en el período.</div>`}</div></div>`;
+        + `<div style="padding:10px 12px;overflow:auto;max-height:62vh">${items || `<div style="font-size:12px;color:#5B6877;padding:8px">Sin alarmas en el período.</div>`}</div></div>`;
     };
     const est = v => "Estigmas " + f0(v.est) + "%";
     return band("Alarmas", "Visitas en amarillo o rojo, más recientes primero · período: " + NOMP[S.periodo])
@@ -2581,15 +2581,15 @@ const CAL = (() => {
       + `<c:val><c:numRef><c:f>${ref(col, i0, i1)}</c:f>${cache(k, "0.0")}</c:numRef></c:val><c:smooth val="1"/></c:ser>`;
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="1"/><c:chart>`
-      + `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="es-AR" sz="1400" b="1"><a:solidFill><a:srgbClr val="1F3D1A"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>${xesc(titulo)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`
+      + `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="es-AR" sz="1400" b="1"><a:solidFill><a:srgbClr val="1C4666"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>${xesc(titulo)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`
       + `<c:plotArea><c:layout/><c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>`
       + ser(0, "E", "d", "Despanoje %", "E8A35C", true) + ser(1, "D", "m2", "Macho 2 con polen %", "1F3A5F") + ser(2, "C", "m1", "Macho 1 con polen %", "2F80ED") + ser(3, "B", "e", "Estigmas receptivos %", "1F8A5B")
       + `<c:marker val="1"/><c:axId val="51001"/><c:axId val="51002"/></c:lineChart>`
-      + `<c:dateAx><c:axId val="51001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="dd/mm" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="C9D6BA"/></a:solidFill></a:ln></c:spPr>${txt(900, "647159")}<c:crossAx val="51002"/><c:crosses val="autoZero"/><c:auto val="0"/><c:lblOffset val="100"/><c:baseTimeUnit val="days"/></c:dateAx>`
-      + `<c:valAx><c:axId val="51002"/><c:scaling><c:orientation val="minMax"/><c:max val="100"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="EDF3E4"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="0&quot;%&quot;" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txt(900, "647159")}<c:crossAx val="51001"/><c:crosses val="autoZero"/><c:crossBetween val="between"/><c:majorUnit val="25"/></c:valAx>`
+      + `<c:dateAx><c:axId val="51001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="dd/mm" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="C9D6BA"/></a:solidFill></a:ln></c:spPr>${txt(900, "5B6877")}<c:crossAx val="51002"/><c:crosses val="autoZero"/><c:auto val="0"/><c:lblOffset val="100"/><c:baseTimeUnit val="days"/></c:dateAx>`
+      + `<c:valAx><c:axId val="51002"/><c:scaling><c:orientation val="minMax"/><c:max val="100"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="EAF1F7"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="0&quot;%&quot;" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txt(900, "5B6877")}<c:crossAx val="51001"/><c:crosses val="autoZero"/><c:crossBetween val="between"/><c:majorUnit val="25"/></c:valAx>`
       + `<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></c:spPr></c:plotArea>`
-      + `<c:legend><c:legendPos val="b"/><c:overlay val="0"/>${txt(1000, "1A2317")}</c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>`
-      + `<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="12700"><a:solidFill><a:srgbClr val="E1E8D5"/></a:solidFill></a:ln></c:spPr></c:chartSpace>`;
+      + `<c:legend><c:legendPos val="b"/><c:overlay val="0"/>${txt(1000, "17222D")}</c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>`
+      + `<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="12700"><a:solidFill><a:srgbClr val="DCE4EC"/></a:solidFill></a:ln></c:spPr></c:chartSpace>`;
   }
   const xmlDibujo = (desde, hasta) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${desde[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${desde[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${hasta[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${hasta[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Curva de coincidencia"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`;
@@ -2899,10 +2899,10 @@ function htmlSplitReal(p){
   const filas = [["m1", "Macho 1 (centro)"], ["m2", "Macho 2 (orillas)"]].map(([c, label]) => {
     const x = splitRealDe(p, c);
     if (!x) return "";
-    const col = x.dentro == null ? "#6B7A63" : (x.dentro ? "#2E6A24" : "#A34324");
+    const col = x.dentro == null ? "#637080" : (x.dentro ? "#255C8A" : "#A34324");
     const dev = x.desvio != null
       ? `<span style="color:${col};font-weight:800;">desvío ${sgn(x.desvio)} GDU ${x.dentro ? "· dentro de tolerancia" : "· fuera de tolerancia"}</span>`
-      : `<span style="color:#6B7A63;font-weight:700;">sin objetivo cargado</span>`;
+      : `<span style="color:#637080;font-weight:700;">sin objetivo cargado</span>`;
     const aviso = x.faltan > 0
       ? `<div style="color:#8A5A0F;font-size:13px;font-weight:700;margin-top:3px;">⚠ Faltan ${x.faltan} día${x.faltan === 1 ? "" : "s"} de clima en ese tramo: el real puede ser mayor.</div>` : "";
     return `<div class="split-row" style="align-items:flex-start;">
@@ -3009,14 +3009,14 @@ const sown = (s) => s.texto.startsWith("✓");
 const COLORES = {
   rojo:  { texto: "#A34324" },
   ambar: { texto: "#8A5A0F" },
-  gris:  { texto: "#6B7A63" },
-  verde: { texto: "#2E6A24" },
+  gris:  { texto: "#637080" },
+  verde: { texto: "#255C8A" },
 };
 // estilo de tarjeta según el estado general del proyecto ya iniciado
 const ESTILO = {
   rojo:  { accent: "#A34324", pillBg: "#F7DDD3", pillFg: "#8C3418", label: "Fuera de ventana", tint: "tint-rojo" },
   ambar: { accent: "#C77A1F", pillBg: "#FAEBCB", pillFg: "#8A5A0F", label: "En ventana hoy",   tint: "tint-ambar" },
-  gris:  { accent: "#7FAE6C", pillBg: "#E3EFDB", pillFg: "#3F6B2F", label: "En curso",         tint: "" },
+  gris:  { accent: "#5B8DB8", pillBg: "#E2EDF7", pillFg: "#2A5578", label: "En curso",         tint: "" },
   verde: { accent: "#3F8F30", pillBg: "#CFEAC4", pillFg: "#1F5A14", label: "Al día",           tint: "" },
 };
 
@@ -3036,7 +3036,7 @@ function colorGrower(g){
     [...new Set(state.proyectos.map(p => p.grower).filter(Boolean))].sort()
       .forEach((nombre, i) => { _growerColores[nombre] = GROWER_PALETA[i % GROWER_PALETA.length]; });
   }
-  return _growerColores[g] || { bg: "#EDF3E4", fg: "#647159" };
+  return _growerColores[g] || { bg: "#EAF1F7", fg: "#5B6877" };
 }
 function chipGrower(g){
   if (!g) return "";
@@ -3139,7 +3139,7 @@ async function abrirFicha(proyectoId){
   const est = estadoProyecto(p);
   await completarEstimaciones([{ p, est }]);
   const arrancado = sown(est.hembra) || sown(est.m1) || sown(est.m2);
-  const s = arrancado ? ESTILO[est.nivel] : { pillBg: "#EDF0E7", pillFg: "#6B7A63", label: "Sin iniciar" };
+  const s = arrancado ? ESTILO[est.nivel] : { pillBg: "#EDF0E7", pillFg: "#637080", label: "Sin iniciar" };
 
   $("ficha-codigo").textContent = codP(p);
   $("ficha-stage").textContent = `Stage ${p.stage || ""}`;
@@ -3236,15 +3236,15 @@ function ndviGrafico(box, D, siembra){
   const y = v => T + (h - T - B) * (1 - Math.max(0, Math.min(1, v)));
   const svg = S("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img", "aria-label": "Evolución del NDVI del lote" }, box);
   [0, .2, .4, .6, .8, 1].forEach(v => {
-    S("line", { x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: "#E3EADB", "stroke-dasharray": "4 4" }, svg);
-    S("text", { x: L - 6, y: y(v) + 4, "font-size": 11, "font-weight": 700, "text-anchor": "end", fill: "#93A186" }, svg).textContent = v.toFixed(1);
+    S("line", { x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: "#E1E8EF", "stroke-dasharray": "4 4" }, svg);
+    S("text", { x: L - 6, y: y(v) + 4, "font-size": 11, "font-weight": 700, "text-anchor": "end", fill: "#8C98A6" }, svg).textContent = v.toFixed(1);
   });
   // marcas de mes
   const d0 = new Date(t0); d0.setDate(1); d0.setMonth(d0.getMonth() + 1);
   const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   for (let d = d0; d.getTime() <= t1; d.setMonth(d.getMonth() + 1)){
     const xx = L + (w - L - R) * (d.getTime() - t0) / (t1 - t0);
-    S("text", { x: xx, y: h - 8, "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: "#93A186" }, svg).textContent = MES[d.getMonth()];
+    S("text", { x: xx, y: h - 8, "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: "#8C98A6" }, svg).textContent = MES[d.getMonth()];
   }
   if (siembra){
     S("line", { x1: x(siembra), x2: x(siembra), y1: T, y2: h - B, stroke: "#B9852F", "stroke-width": 1.5, "stroke-dasharray": "3 3" }, svg);
@@ -3253,7 +3253,7 @@ function ndviGrafico(box, D, siembra){
   const banda = D.filter(d => d.ndvi_p10 != null && d.ndvi_p90 != null);
   if (banda.length > 1){
     const pts = banda.map(d => `${x(d.fecha)},${y(Number(d.ndvi_p90))}`).concat(banda.slice().reverse().map(d => `${x(d.fecha)},${y(Number(d.ndvi_p10))}`));
-    S("polygon", { points: pts.join(" "), fill: "#4C9A3C", "fill-opacity": .16 }, svg);
+    S("polygon", { points: pts.join(" "), fill: "#2F6FA0", "fill-opacity": .16 }, svg);
   }
   S("polyline", { points: D.map(d => `${x(d.fecha)},${y(Number(d.ndvi_media))}`).join(" "), fill: "none", stroke: "#2F7A2A", "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
   D.forEach(d => {
@@ -3268,7 +3268,7 @@ async function ndviImagen(proyecto, fecha){
     const { data, error } = await sb.functions.invoke("ndvi-tri", { body: { accion: "imagen", proyecto, fecha } });
     if (error || !(data instanceof Blob)) throw (error || new Error("respuesta inválida"));
     const url = URL.createObjectURL(data);
-    box.innerHTML = `<div style="background:#1A2317;border-radius:12px;padding:10px;text-align:center;">
+    box.innerHTML = `<div style="background:#17222D;border-radius:12px;padding:10px;text-align:center;">
         <img src="${url}" alt="Mapa NDVI del lote" style="max-width:100%;max-height:420px;image-rendering:pixelated;">
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;font-weight:700;color:var(--text-dim);">
@@ -3340,7 +3340,7 @@ function gmDraw(){
   [[0, .24], [.55, .06], [1, 0]].forEach(([o, op]) => S("stop", { offset: o, "stop-color": "#4C9A3C", "stop-opacity": op }, ag));
   for (let v = 0; v <= ymax; v += step){
     S("line", { x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: "#E3EADB", "stroke-width": 1, "stroke-dasharray": "4 4" }, svg);
-    S("text", { x: L - 8, y: y(v) + 4, "font-size": 12, "font-weight": 700, "text-anchor": "end", fill: "#93A186" }, svg).textContent = v;
+    S("text", { x: L - 8, y: y(v) + 4, "font-size": 12, "font-weight": 700, "text-anchor": "end", fill: "#8C98A6" }, svg).textContent = v;
   }
   const band = (w - L - R) / D.length, bw = Math.min(15, band * .24), gap = 3;
   const rr = (x, yy, ww, hh, rad) => { rad = Math.min(rad, hh, ww / 2); return `M${x} ${yy + hh}V${yy + rad}Q${x} ${yy} ${x + rad} ${yy}H${x + ww - rad}Q${x + ww} ${yy} ${x + ww} ${yy + rad}V${yy + hh}Z`; };
@@ -3356,9 +3356,9 @@ function gmDraw(){
       S("path", { class: "gm-bar", d: rr(bx, by, bw, Math.max(1, bh), 4), fill, stroke: k === "m2" ? "#2A78D6" : "none", "stroke-width": 1, "stroke-opacity": .7, style: "--i:" + i }, g);
       if (k !== "h" && v >= GM.thr) S("circle", { class: "gm-lbl", cx: bx + bw / 2, cy: by - 7, r: 4.5, fill: "#4C9A3C", style: "--i:" + i }, g);
     });
-    if (d.flor && d.flor > ymax){ S("path", { d: `M${cx - 5} ${T - 10}L${cx} ${T - 18}L${cx + 5} ${T - 10}Z`, fill: "#1F3D1A" }, g); S("text", { x: cx, y: T - 21, "font-size": 10.5, "font-weight": 700, "text-anchor": "middle", fill: "#647159" }, g).textContent = d.flor; }
-    S("text", { x: cx, y: h - 24, "font-size": 12, "font-weight": 800, "text-anchor": "middle", fill: "#1A2317" }, g).textContent = d.id;
-    S("text", { x: cx, y: h - 10, "font-size": 10.5, "text-anchor": "middle", fill: "#93A186" }, g).textContent = d.campo.length > 9 ? d.campo.slice(0, 8) + "…" : d.campo;
+    if (d.flor && d.flor > ymax){ S("path", { d: `M${cx - 5} ${T - 10}L${cx} ${T - 18}L${cx + 5} ${T - 10}Z`, fill: "#1F3D1A" }, g); S("text", { x: cx, y: T - 21, "font-size": 10.5, "font-weight": 700, "text-anchor": "middle", fill: "#5B6877" }, g).textContent = d.flor; }
+    S("text", { x: cx, y: h - 24, "font-size": 12, "font-weight": 800, "text-anchor": "middle", fill: "#17222D" }, g).textContent = d.id;
+    S("text", { x: cx, y: h - 10, "font-size": 10.5, "text-anchor": "middle", fill: "#8C98A6" }, g).textContent = d.campo.length > 9 ? d.campo.slice(0, 8) + "…" : d.campo;
     const falt = [d.m1, d.m2].filter(v => v != null && v < GM.thr);
     const show = e => {
       const rc = card.getBoundingClientRect();
@@ -3392,7 +3392,7 @@ function gmDraw(){
     S("circle", { class: "pb-rg", cx: con[n - 1][0], cy: con[n - 1][1], r: 6, fill: "#1F3D1A" }, fl);
     con.forEach((p, i) => { const last = i === n - 1;
       S("circle", { class: "gm-lbl", cx: p[0], cy: p[1], r: last ? 6 : 3.6, fill: last ? "#1F3D1A" : "#fff", stroke: last ? "#fff" : "#1F3D1A", "stroke-width": last ? 2.5 : 2, style: "--i:" + (i + 6) }, fl);
-      S("text", { class: "gm-lbl", x: p[0], y: p[1] - (last ? 13 : 11), "font-size": last ? 14 : 10.5, "font-weight": last ? 800 : 700, "text-anchor": "middle", fill: last ? "#1F3D1A" : "#647159", style: "--i:" + (i + 6) }, fl).textContent = p[2]; });
+      S("text", { class: "gm-lbl", x: p[0], y: p[1] - (last ? 13 : 11), "font-size": last ? 14 : 10.5, "font-weight": last ? 800 : 700, "text-anchor": "middle", fill: last ? "#1F3D1A" : "#5B6877", style: "--i:" + (i + 6) }, fl).textContent = p[2]; });
   }
   /* aislamiento: línea constante, editable */
   const ig = S("g", { class: "gm-iso", style: `transform:translateY(${y(GM.thr)}px)` }, svg);
@@ -3433,12 +3433,12 @@ function renderGraficos(iniciadas){
   const size = 230, sw = 29, r = (size - sw) / 2, C = 2 * Math.PI * r, gap = 0.035;
   const arco = (f, off, c1, c2, id) => f <= 0 ? "" : `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
     <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${Math.max(0.001, f - (ok && ab ? gap * 2 : 0)) * C} ${C}" stroke-dashoffset="${-(off + (ok && ab ? gap : 0)) * C}"/>`;
-  const donut = `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#EDF3E4" stroke-width="${sw}"/>
-    ${arco(ok / tot, 0, "#4C9A3C", "#4C9A3C", "dg1")}${arco(ab / tot, ok / tot, "#DDE6D2", "#DDE6D2", "dg2")}</svg>
+  const donut = `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#EAF1F7" stroke-width="${sw}"/>
+    ${arco(ok / tot, 0, "#2F6FA0", "#2F6FA0", "dg1")}${arco(ab / tot, ok / tot, "#DCE4EC", "#DCE4EC", "dg2")}</svg>
     <div class="c"><b>${tot}</b><span>proyectos activos</span></div>`;
 
   const minis = [["Hembra", nH], ["Macho 1", nM1], ["Macho 2", nM2]].map(([l, n], i) =>
-    `<div class="mini"><div class="r">${_anillo(84, 11, n / tot, "#4C9A3C", "#4C9A3C", "#EDF3E4", "dm" + i)}<b>${n}</b></div><span>${l}</span><em>${n} de ${tot} · ${Math.round(n / tot * 100)}%</em></div>`).join("");
+    `<div class="mini"><div class="r">${_anillo(84, 11, n / tot, "#2F6FA0", "#2F6FA0", "#EAF1F7", "dm" + i)}<b>${n}</b></div><span>${l}</span><em>${n} de ${tot} · ${Math.round(n / tot * 100)}%</em></div>`).join("");
 
   // barras de GDU por proyecto, color = grower (mismo que las tarjetas)
   const datos = iniciadas.filter(({est}) => est.gduAcumCrudo != null)
@@ -3462,8 +3462,8 @@ function renderGraficos(iniciadas){
       <div class="sub">Hembra + Macho 1 + Macho 2 sembrados</div>
       <div class="donut-wrap">${donut}</div>
       <div class="dleg">
-        <div><i style="background:#4C9A3C"></i><span>Completos</span><b>${ok}</b></div>
-        <div><i style="background:#DDE6D2"></i><span>Abiertos</span><b>${ab}</b></div>
+        <div><i style="background:#2F6FA0"></i><span>Completos</span><b>${ok}</b></div>
+        <div><i style="background:#DCE4EC"></i><span>Abiertos</span><b>${ab}</b></div>
       </div>
       <div class="minis">${minis}</div>
     </div>
@@ -3535,7 +3535,7 @@ async function renderDashboard(){
             <span class="mono codigo">${escT(codP(p))}</span>
             <div class="mono genotype">${escT(p.genotype || "")}</div>
           </div>
-          <span class="pill" style="background:#EDF0E7;color:#6B7A63;">Sin iniciar</span>
+          <span class="pill" style="background:#EDF0E7;color:#637080;">Sin iniciar</span>
         </div>
         <div class="campo"><span>${escT(campoNombre)}</span>${chipGrower(p.grower)}${htmlSuperficie(p)}</div>
         <div class="plan">
@@ -3785,7 +3785,7 @@ async function renderClima(){
         <td class="mono" style="font-size:16px;font-weight:700;">${num1(f.tmin)} °C</td>
         <td class="mono" style="font-size:16px;font-weight:700;${f.tmax > GDU_TMAX_TOPE ? "" : "color:var(--text-dim);"}">${f.tmax > GDU_TMAX_TOPE ? `<span class="tope">${num1(f.tmaxUsada)} °C</span>` : `${num1(f.tmaxUsada)} °C`}</td>
         <td class="mono" style="font-size:16px;font-weight:700;${f.tmin < GDU_TMIN_PISO ? "" : "color:var(--text-dim);"}">${f.tmin < GDU_TMIN_PISO ? `<span class="tope">${num1(f.tminUsada)} °C</span>` : `${num1(f.tminUsada)} °C`}</td>
-        <td class="mono" style="font-size:16px;font-weight:800;color:#2E6A24;">${num2(f.g)}</td>
+        <td class="mono" style="font-size:16px;font-weight:800;color:#255C8A;">${num2(f.g)}</td>
         <td class="mono" style="font-size:16px;font-weight:800;">${f.acum != null ? num2(f.acum) : "—"}</td>
       </tr>`).join("");
   }
@@ -3890,8 +3890,8 @@ async function completarEstimaciones(filas){
 function _svgClima(inner, vb){ return `<svg viewBox="0 0 ${vb||24} ${vb||24}" width="32" height="32">${inner}</svg>`; }
 const ICONO_SOL = _svgClima(`<circle cx="12" cy="12" r="4.2" fill="#E8A93C"/><g stroke="#E8A93C" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="2.2" x2="12" y2="4.8"/><line x1="12" y1="19.2" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="4.8" y2="12"/><line x1="19.2" y1="12" x2="21.8" y2="12"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/></g>`);
 const ICONO_SOL_NUBE = _svgClima(`<circle cx="8.5" cy="8.5" r="3.4" fill="#E8A93C"/><path d="M6 19a4 4 0 0 1-.6-7.95A5 5 0 0 1 15 8.3a4.2 4.2 0 0 1 2 7.9 3 3 0 0 1-.6.1H6Z" fill="#AEB8A4"/>`);
-const ICONO_NUBE = _svgClima(`<path d="M6 18a4.5 4.5 0 0 1-.7-8.94A5.5 5.5 0 0 1 16 7.2a4.6 4.6 0 0 1 2.2 8.7 3 3 0 0 1-.7.1H6Z" fill="#9BA695"/>`);
-const ICONO_NIEBLA = _svgClima(`<path d="M6 10a4.5 4.5 0 0 1 8.9-1" fill="none" stroke="#9BA695" stroke-width="1.6" stroke-linecap="round"/><g stroke="#9BA695" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="13" x2="21" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="3" y1="20" x2="21" y2="20"/></g>`);
+const ICONO_NUBE = _svgClima(`<path d="M6 18a4.5 4.5 0 0 1-.7-8.94A5.5 5.5 0 0 1 16 7.2a4.6 4.6 0 0 1 2.2 8.7 3 3 0 0 1-.7.1H6Z" fill="#98A2AE"/>`);
+const ICONO_NIEBLA = _svgClima(`<path d="M6 10a4.5 4.5 0 0 1 8.9-1" fill="none" stroke="#98A2AE" stroke-width="1.6" stroke-linecap="round"/><g stroke="#98A2AE" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="13" x2="21" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="3" y1="20" x2="21" y2="20"/></g>`);
 const ICONO_LLUVIA = _svgClima(`<path d="M6 13.5a4.2 4.2 0 0 1-.6-8.35A5.2 5.2 0 0 1 15.3 3.6a4.3 4.3 0 0 1 1.9 8.2 2.8 2.8 0 0 1-.6.1H6Z" fill="#8A97A8"/><g stroke="#3E7FB3" stroke-width="1.8" stroke-linecap="round"><line x1="8" y1="16" x2="7" y2="19.2"/><line x1="12.3" y1="16" x2="11.3" y2="19.2"/><line x1="16.6" y1="16" x2="15.6" y2="19.2"/></g>`);
 const ICONO_TORMENTA = _svgClima(`<path d="M6 12a4.2 4.2 0 0 1-.6-8.35A5.2 5.2 0 0 1 15.3 2.1a4.3 4.3 0 0 1 1.9 8.2 2.8 2.8 0 0 1-.6.1H6Z" fill="#7C879A"/><path d="M12.5 13.5 9.3 18h2.6l-1.4 4 4.7-6h-2.6l1.3-2.5Z" fill="#E8A93C"/>`);
 const ICONO_NIEVE = _svgClima(`<path d="M6 12a4.2 4.2 0 0 1-.6-8.35A5.2 5.2 0 0 1 15.3 2.1a4.3 4.3 0 0 1 1.9 8.2 2.8 2.8 0 0 1-.6.1H6Z" fill="#AEBAC9"/><g fill="#7FAFD9"><circle cx="8" cy="17.5" r="1.1"/><circle cx="12.3" cy="19" r="1.1"/><circle cx="16.6" cy="17.5" r="1.1"/></g>`);
@@ -4032,14 +4032,14 @@ function renderResumen(){
   $("resumen-count").textContent = `${iniciados.length} PROYECTOS INICIADOS DE ${state.proyectos.length}`;
 
   const celda = (fecha) => fecha
-    ? `<span class="mono" style="color:#2E6A24;font-size:16px;font-weight:800;">${fmtDate(fecha)}</span>`
+    ? `<span class="mono" style="color:#255C8A;font-size:16px;font-weight:800;">${fmtDate(fecha)}</span>`
     : `<span class="mono" style="color:var(--amber);font-size:15px;font-weight:800;">pendiente</span>`;
 
   const celdaSplit = (p, c, fecha) => {
     if (!fecha) return `<span style="color:var(--text-faint);font-weight:700;">—</span>`;
     const x = splitRealDe(p, c);
     if (!x) return `<span style="color:var(--text-faint);font-weight:700;">${p["macho" + c.slice(1) + "_gdu_objetivo"] != null ? "falta hembra" : "—"}</span>`;
-    const col = x.dentro == null ? "#6B7A63" : (x.dentro ? "#2E6A24" : "#A34324");
+    const col = x.dentro == null ? "#637080" : (x.dentro ? "#255C8A" : "#A34324");
     return `<div class="mono" style="font-weight:800;font-size:16px;">${x.obj != null ? sgn(x.obj) : "—"} → <span style="color:${col};">${sgn(x.real)}</span>${x.faltan > 0 ? '<span title="Faltan días de clima" style="color:#8A5A0F;"> *</span>' : ""}</div>
       ${x.desvio != null ? `<div style="font-size:13px;font-weight:700;color:${col};">${sgn(x.desvio)} GDU</div>` : ""}`;
   };
@@ -4226,8 +4226,8 @@ function renderMapa(){
     const poly = L.polygon(ll, { color: col, weight: 2.5, fillColor: col, fillOpacity: .28 }).addTo(lotesLayer);
     ll.flat().forEach(x => bounds.push(x));
     poly.bindPopup(`<div style="font-family:Manrope,sans-serif;min-width:190px">
-      <div style="font-weight:800;font-size:15px;color:#1F3D1A">${escT(l.proyecto)}${escT(p?.tri_campos?.nombre ? " · " + p.tri_campos.nombre : "")}</div>
-      <div style="font-size:13px;color:#647159;margin:3px 0 8px">${fmt2(l.area_ha)} ha · ${l.perimetro_m != null ? Math.round(l.perimetro_m) + " m perímetro" : "perímetro sin dato"}${p?.superficie_ha != null ? "<br>Superficie cargada: " + fmt2(p.superficie_ha) + " ha" : ""}</div>
+      <div style="font-weight:800;font-size:15px;color:#1C4666">${escT(l.proyecto)}${escT(p?.tri_campos?.nombre ? " · " + p.tri_campos.nombre : "")}</div>
+      <div style="font-size:13px;color:#5B6877;margin:3px 0 8px">${fmt2(l.area_ha)} ha · ${l.perimetro_m != null ? Math.round(l.perimetro_m) + " m perímetro" : "perímetro sin dato"}${p?.superficie_ha != null ? "<br>Superficie cargada: " + fmt2(p.superficie_ha) + " ha" : ""}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="mp-btn" onclick="usarComoSuperficie(${jsArgT(l.proyecto)})">Usar como superficie</button>
         <button class="mp-btn" onclick="redibujarLote(${jsArgT(l.proyecto)})">Redibujar</button>
@@ -4283,9 +4283,9 @@ function renderMapa(){
       esUbicCampo = true;
     } else { return; }
     bounds.push([lat, lon]);
-    const marker = L.circleMarker([lat, lon], { pane: "fotos", radius: 8, color: "#fff", weight: 2, fillColor: esUbicCampo ? "#A0785A" : "#4C9A3C", fillOpacity: .95 });
+    const marker = L.circleMarker([lat, lon], { pane: "fotos", radius: 8, color: "#fff", weight: 2, fillColor: esUbicCampo ? "#A0785A" : "#2F6FA0", fillOpacity: .95 });
     // tocar el punto abre la foto ampliada; al pasar el mouse se ve proyecto y etapa
-    marker.bindTooltip(`<b>${p ? escT(codP(p)) : ""}</b> · ${escT(et ? et.nombre : "")} · ${fmtDate(ev.fecha)}${rl ? "<br><span style='color:#93A186'>Ubicación aproximada dentro del lote</span>" : esUbicCampo ? "<br><span style='color:#A0785A'>Ubicación aproximada del campo</span>" : ""}`, { direction: "top", offset: [0, -6] });
+    marker.bindTooltip(`<b>${p ? escT(codP(p)) : ""}</b> · ${escT(et ? et.nombre : "")} · ${fmtDate(ev.fecha)}${rl ? "<br><span style='color:#8C98A6'>Ubicación aproximada dentro del lote</span>" : esUbicCampo ? "<br><span style='color:#A0785A'>Ubicación aproximada del campo</span>" : ""}`, { direction: "top", offset: [0, -6] });
     marker.on("click", e => { L.DomEvent.stopPropagation(e); abrirLightbox(ev.id, proyectoPorId, etapaPorId); });
     marker.addTo(leafletMarkers);
   }));
@@ -4427,9 +4427,9 @@ function cancelarModo(silencio){
 function pintarBorrador(){
   draftLayer.clearLayers();
   const ll = herr.pts.map(c => [c[1], c[0]]);
-  if (ll.length >= 3) L.polygon(ll, { color: "#fff", weight: 2.5, dashArray: "6 5", fillColor: "#4C9A3C", fillOpacity: .3 }).addTo(draftLayer);
+  if (ll.length >= 3) L.polygon(ll, { color: "#fff", weight: 2.5, dashArray: "6 5", fillColor: "#2F6FA0", fillOpacity: .3 }).addTo(draftLayer);
   else if (ll.length === 2) L.polyline(ll, { color: "#fff", weight: 2.5, dashArray: "6 5" }).addTo(draftLayer);
-  ll.forEach(x => L.circleMarker(x, { radius: 4, color: "#fff", weight: 2, fillColor: "#4C9A3C", fillOpacity: 1 }).addTo(draftLayer));
+  ll.forEach(x => L.circleMarker(x, { radius: 4, color: "#fff", weight: 2, fillColor: "#2F6FA0", fillOpacity: 1 }).addTo(draftLayer));
   if (herr.modo === "gps" && herr.pos) L.circleMarker(herr.pos, { radius: 8, color: "#fff", weight: 3, fillColor: "#2196F3", fillOpacity: 1 }).addTo(draftLayer);
   panelBorrador(true);
 }
@@ -4570,10 +4570,10 @@ $("lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox")
 
 // ============ EXPORT A PPT ============
 const PPT = {
-  GREEN_DARK: "1F3D1A", GREEN_DARK2: "274A20", GREEN: "4C9A3C",
-  GREEN_LIGHT: "9CC98A", GREEN_PALE: "B7D3AC", BG: "F5F8EF",
-  CARD: "FFFFFF", BORDER: "E1E8D5", TEXT: "1A2317",
-  TEXT_DIM: "647159", TEXT_FAINT: "93A186", AMBER: "C77A1F",
+  GREEN_DARK: "1C4666", GREEN_DARK2: "23557D", GREEN: "2F6FA0",
+  GREEN_LIGHT: "8DB8DC", GREEN_PALE: "BCD5EA", BG: "F3F7FA",
+  CARD: "FFFFFF", BORDER: "DCE4EC", TEXT: "17222D",
+  TEXT_DIM: "5B6877", TEXT_FAINT: "8C98A6", AMBER: "C77A1F",
 };
 let exportMode = "diseno";
 
@@ -4697,7 +4697,7 @@ $("export-modal-go").addEventListener("click", async () => {
         // portada
         let s = pres.addSlide();
         s.background = { color: PPT.GREEN_DARK };
-        s.addShape("rect", { x: 9.4, y: 0, w: W - 9.4, h: H, fill: { color: "2E6A24" } });
+        s.addShape("rect", { x: 9.4, y: 0, w: W - 9.4, h: H, fill: { color: "255C8A" } });
         s.addText(`CAMPAÑA 26–27  ·  STAGE ${escT(p.stage || "")}`, { x: 0.7, y: 0.55, w: 8.3, h: 0.5, fontFace: "Calibri", fontSize: 16, color: PPT.GREEN_LIGHT, isTextBox: true, margin: 0 });
         s.addText(codP(p), { x: 0.65, y: 1.05, w: 8.3, h: 1.5, fontFace: "Cambria", fontSize: 60, bold: true, color: "FFFFFF", isTextBox: true, margin: 0 });
         s.addText(p.genotype || "", { x: 0.7, y: 2.35, w: 8.3, h: 0.5, fontFace: "Courier New", fontSize: 20, color: PPT.GREEN_PALE, isTextBox: true, margin: 0 });
@@ -4730,11 +4730,11 @@ $("export-modal-go").addEventListener("click", async () => {
             const et = etapaPorId[item.ev.etapa_id];
             s2.addShape("roundRect", { x, y: cy0, w: cardW, h: cardH, fill: { color: PPT.CARD }, line: { color: PPT.BORDER, width: 1 }, rectRadius: 0.12 });
             const boxImg = { x: x + 0.22, y: cy0 + 0.22, w: cardW - 0.44, h: cardH - 1.85 };
-            s2.addShape("rect", { ...boxImg, fill: { color: "EDF3E4" } }); // relleno neutro por si la foto no llena toda la caja (vertical vs. horizontal)
+            s2.addShape("rect", { ...boxImg, fill: { color: "EAF1F7" } }); // relleno neutro por si la foto no llena toda la caja (vertical vs. horizontal)
             const fit = encajarSinDeformar(item.dims, boxImg.x, boxImg.y, boxImg.w, boxImg.h);
             s2.addImage({ data: item.data, x: fit.x, y: fit.y, w: fit.w, h: fit.h });
             s2.addText(et ? et.nombre : "", { x: x + 0.22, y: cy0 + cardH - 1.55, w: cardW - 0.44, h: 0.4, fontFace: "Calibri", bold: true, fontSize: 17, color: PPT.TEXT, isTextBox: true, margin: 0 });
-            s2.addText(fmtDate(item.ev.fecha), { x: x + 0.22, y: cy0 + cardH - 1.12, w: cardW - 0.44, h: 0.35, fontFace: "Courier New", fontSize: 13, color: "2E6A24", isTextBox: true, margin: 0 });
+            s2.addText(fmtDate(item.ev.fecha), { x: x + 0.22, y: cy0 + cardH - 1.12, w: cardW - 0.44, h: 0.35, fontFace: "Courier New", fontSize: 13, color: "255C8A", isTextBox: true, margin: 0 });
             if (item.ev.nota){
               s2.addText(item.ev.nota, { x: x + 0.22, y: cy0 + cardH - 0.73, w: cardW - 0.44, h: 0.55, fontFace: "Calibri", fontSize: 11.5, color: PPT.TEXT_DIM, isTextBox: true, margin: 0 });
             }
