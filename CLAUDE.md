@@ -30,6 +30,12 @@ GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de log
   vistas `tri_gdu_acumulado`, `tri_split_real`, `tri_proyeccion`. Lotes: `tri_lotes`.
 - **Calidad TRI** (inspecciones de Power BI): `tri_calidad` + `tri_calidad_cargas`, se sube el Excel desde
   InstaTRI → Calidad (cada carga reemplaza todo). Detalle en `InstaTRI/supabase/CALIDAD.md`.
+- **Densidad TRI** (visitas de densidad de Cropwise): `tri_densidad`, una fila por proyecto y fecha de muestreo
+  (pl/ha de H, M1 y M2 + recuentos por punto). Se carga por SQL desde el CSV; se ve en InstaTRI → Resumen y en la ficha.
+  Detalle en `InstaTRI/supabase/DENSIDAD.md`.
+- **LM campo**: descartes `lm_descartes_familia`, validaciones `lm_validacion_fenotipica`, trackeo `lm_trackeo`
+  (`superficie_lote_ha` se calcula del polígono; la superficie que trae el export va en `superficie_declarada_ha`),
+  aplicaciones de protocolo `lm_aplicaciones_protocolo`.
 - **NDVI TRI** (Sentinel-2 vía Copernicus): tabla `tri_ndvi`, función `ndvi-tri`. **Deshabilitado por ahora**
   (pestaña Satélite oculta, `SATELITE_ON = false`, pg_cron `ndvi-tri-diario` pausado). Detalle en `InstaTRI/supabase/NDVI.md`.
 
@@ -44,8 +50,19 @@ GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de log
   mismo día en un proyecto, dejar una con el promedio. Responsable = quien carga.
 - **Polinización LM**: controlada con bolsas, planta por planta. Familia = MATID; cada surco = 25 plantas
   (1 fila de `lm_familias_planificadas` = 1 surco/sobre). Polinizadas = total de la familia, no por día.
+- **Descartes LM en 2da fecha**: una familia descartada en 1ra se descarta también en 2da, con comentario
+  "Descartada por [motivo] en 1ra fecha".
+- **Protocolo herbicida LM**: dosis On Duty 114 y Glifosato (Touchdown) 3, en 1ra y 2da. No descontar stock salvo que se pida.
 - Fungicidas: usar solo productos con el cultivo en el marbete (Miravis Duo NO tiene maíz).
+
+## Diseño
+- **LM** = verde (`#1f5c33` / `#2e7d46`). **InstaTRI** = azul acero (`#1C4666` / `#2F6FA0`); los verdes con
+  significado (serie Hembra, calificaciones, "Al día", fenología, growers) quedan verdes. Subtítulo: "Maíz - Pilotos TRI".
+- **Portada** (pantalla de login) en `index.html` y `dashboard.html` de las dos apps: clases `.pt-*`, ilustración SVG
+  inline, mismos ids del login. Cada cambio en InstaTRI sube `CACHE_NAME` en `sw.js`.
 
 ## Pendientes conocidos
 - Polígono faltante en InstaTRI: ITR034-A.
+- Densidad TRI: falta la 2da fecha; Santa Lucía (ITR020, ITR030) con datos raros, no cargada.
+- Trackeo LM 26/27 cargado sin polígono (el export no trae geometría): pedir KML/shape.
 - Miravis Duo: el usuario va a corroborar stock antes de darlo de alta.
