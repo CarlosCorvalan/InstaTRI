@@ -563,6 +563,18 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#EEF3F8;}
   .kpi .num,.stat .num{font-size:22px !important;}
   [data-tip]:hover::after{display:none;}
 }
+/* alertas al celular */
+.al-wrap{position:relative;}
+.al-btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:19px;border:1px solid #C9D6E2;background:#fff;color:#1C4666;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer;white-space:nowrap;}
+.al-btn:hover{background:#EEF3F8;}
+.al-btn.on{background:#1C4666;border-color:#1C4666;color:#fff;}
+.al-btn:disabled{opacity:.6;cursor:default;}
+.al-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:260px;background:#fff;border:1px solid #DCE4EC;border-radius:12px;box-shadow:0 12px 28px rgba(28,70,102,.18);padding:10px;display:flex;flex-direction:column;gap:6px;}
+.al-pop[hidden]{display:none;}
+.al-tx{font-size:12.5px;color:#4A5866;line-height:1.4;padding:2px 4px 4px;}
+.al-pop button{height:36px;border-radius:9px;border:1px solid #DCE4EC;background:#F5F8FB;color:#1C4666;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer;}
+.al-pop button:hover{background:#EEF3F8;}
+#alertas-off{color:#B03A2E;}
 @media (prefers-reduced-motion:reduce){.topbar,.chart-card,.kpi-grid>.card,.clima-stats>.card,.donut-wrap > svg,.mini svg,.pb-spk,.pb-rg{animation:none !important;} .pb-spk{display:none;}}
 </style>
 </head>
@@ -659,6 +671,8 @@ tbody tr{transition:background .12s;} tbody tr:hover{background:#EEF3F8;}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C98A6" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input id="dash-search" type="text" placeholder="Buscar proyecto o parental…">
           </div>
+          <div class="al-wrap"><button type="button" id="alertas-btn" class="al-btn" aria-haspopup="true" aria-expanded="false">🔔 <span>Activar alertas</span></button>
+            <div id="alertas-pop" class="al-pop" hidden><div class="al-tx" id="alertas-tx"></div><button type="button" id="alertas-probar">Mandar una prueba</button><button type="button" id="alertas-off">Desactivar en este celu</button></div></div>
         </div>
       </div>
 
@@ -964,9 +978,77 @@ $("login-form").addEventListener("submit", async (e) => {
   if (data.session) boot();
 })();
 
+// ---------- ALERTAS al celular (web push) ----------
+// Suscribe este navegador en tri_push_subs; la función alertas-tri manda el resumen de las 8 y los rojos de calidad.
+const ALERTAS = (() => {
+  const VAPID_PUB = "BNjtCZiPvzrHwL1mSI7-QV34qr2ifkmncjKNMuXiSSb0w_llRzk_rSK56osb5Yozv-5RY2QKAf4apX93gE4uDCc"; // clave pública (no es secreta)
+  const soporta = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+  const btn = () => $("alertas-btn"), pop = () => $("alertas-pop");
+  let sub = null;
+  async function reg(){ return (await navigator.serviceWorker.getRegistration("./")) || navigator.serviceWorker.register("./sw.js"); }
+  function pintar(txt){
+    const b = btn(); if (!b) return;
+    b.classList.toggle("on", !!sub);
+    b.querySelector("span").textContent = txt || (sub ? "Alertas activas" : "Activar alertas");
+  }
+  async function estado(){
+    if (!soporta()){ const b = btn(); if (b) b.hidden = true; return; }
+    try { const r = await navigator.serviceWorker.getRegistration("./"); sub = r ? await r.pushManager.getSubscription() : null; } catch (_) { sub = null; }
+    if (sub && Notification.permission !== "granted") sub = null;
+    pintar();
+  }
+  async function guardar(s){
+    const j = s.toJSON();
+    const { error } = await sb.from("tri_push_subs").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: "endpoint" });
+    if (error) throw error;
+  }
+  async function activar(){
+    const b = btn(); b.disabled = true; pintar("Activando…");
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") throw new Error("Hay que permitir las notificaciones de InstaTRI en el navegador.");
+      const r = await reg(); await navigator.serviceWorker.ready;
+      sub = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUB) });
+      await guardar(sub);
+      pintar();
+      await sb.functions.invoke("alertas-tri", { body: { accion: "probar" } });
+    } catch (e) { console.error(e); sub = null; pintar(); alert("No se pudieron activar las alertas: " + (e.message || e)); }
+    finally { b.disabled = false; }
+  }
+  async function desactivar(){
+    try {
+      if (sub){ await sb.from("tri_push_subs").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); }
+    } catch (e) { console.error(e); }
+    sub = null; pintar(); cerrar();
+  }
+  async function probar(){
+    const t = $("alertas-tx"); t.textContent = "Mandando…";
+    try { await guardar(sub); const { data, error } = await sb.functions.invoke("alertas-tri", { body: { accion: "probar" } }); if (error) throw error;
+      t.textContent = data?.enviados ? "Listo, en unos segundos te llega." : "No se pudo mandar. Probá desactivar y volver a activar."; }
+    catch (e) { t.textContent = "No se pudo mandar: " + (e.message || e); }
+  }
+  function cerrar(){ const p = pop(); if (p){ p.hidden = true; btn()?.setAttribute("aria-expanded", "false"); } }
+  function abrir(){
+    $("alertas-tx").textContent = "Te llegan al celu: resumen a las 8 (floración en 7 días, calidad en rojo por panojas con polen o aislamiento, lotes con más de 3 días sin inspección) y al toque si subís calidad con un rojo nuevo.";
+    pop().hidden = false; btn().setAttribute("aria-expanded", "true");
+  }
+  let listo = false;
+  function init(){
+    const b = btn(); if (!b || listo) return; listo = true;
+    b.addEventListener("click", e => { e.stopPropagation(); if (!sub) activar(); else (pop().hidden ? abrir() : cerrar()); });
+    $("alertas-probar").addEventListener("click", e => { e.stopPropagation(); probar(); });
+    $("alertas-off").addEventListener("click", e => { e.stopPropagation(); desactivar(); });
+    document.addEventListener("click", e => { if (!pop()?.hidden && !e.target.closest(".al-wrap")) cerrar(); });
+    estado();
+  }
+  return { init };
+})();
+
 async function boot(){
   $("view-login").style.display = "none";
   $("shell").classList.add("on");
+  ALERTAS.init();
   await cargarTodo();
   await renderDashboard();
   renderGaleria();
@@ -2278,6 +2360,7 @@ const CAL = (() => {
       const { error } = await sb.rpc("tri_calidad_subir", { p_archivo: file.name, p_hoja: x.hoja, p_columnas: x.cols, p_filas: x.filas });
       if (error) throw error;
       st.textContent = ""; await cargar();
+      sb.functions.invoke("alertas-tri", { body: { accion: "calidad" } }).catch(() => {}); // avisa al celu si hay rojos nuevos
     } catch (e) { console.error(e); st.textContent = "No se pudo subir: " + (e.message || e); }
     finally { btns.forEach(b => b.disabled = false); const fi = q("cq-file"); if (fi) fi.value = ""; }
   }
