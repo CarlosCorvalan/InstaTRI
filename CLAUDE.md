@@ -56,6 +56,8 @@ GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de log
 - **Descartes LM en 2da fecha**: una familia descartada en 1ra se descarta también en 2da, con comentario
   "Descartada por [motivo] en 1ra fecha".
 - **Protocolo herbicida LM**: dosis On Duty 114 y Glifosato (Touchdown) 3, en 1ra y 2da. No descontar stock salvo que se pida.
+- **Colector InstaTRI sin señal**: copia local + cola de cambios en IndexedDB, se sube solo al volver la señal.
+  Detalle en `InstaTRI/SIN_SENAL.md`.
 - Fungicidas: usar solo productos con el cultivo en el marbete (Miravis Duo NO tiene maíz).
 
 ## Diseño

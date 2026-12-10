@@ -31,6 +31,17 @@
   button{font-family:inherit;cursor:pointer;border:none;background:none;}
   input,textarea,select{font-family:inherit;}
   a{text-decoration:none;color:inherit;}
+  #red-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;padding:7px 14px;padding-top:calc(7px + env(safe-area-inset-top,0px));
+    background:#5B6877;color:#fff;font:700 12px 'Archivo',sans-serif;}
+  #red-bar[hidden],#red-lista[hidden],#red-subir[hidden]{display:none;}
+  #red-bar.con-cola{background:#B7791F;}
+  #red-tx{flex:1;min-width:0;line-height:1.35;}
+  #red-bar.con-cola #red-tx{text-decoration:underline dotted;cursor:pointer;}
+  #red-subir{flex:none;background:#fff;color:#7A4E0E;border:0;border-radius:999px;padding:5px 11px;font:800 11.5px 'Archivo',sans-serif;cursor:pointer;}
+  #red-lista{position:sticky;top:34px;z-index:39;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 8px 18px rgba(0,0,0,.12);max-height:50vh;overflow:auto;}
+  .rl-it{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #ECF1F6;font-size:12.5px;}
+  .rl-err{color:#A34324;font-size:11.5px;margin-top:3px;}
+  .rl-x{flex:none;border:1px solid var(--border);background:var(--bg);border-radius:8px;padding:5px 9px;font:700 11.5px 'Archivo',sans-serif;color:#A34324;cursor:pointer;}
   #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);position:relative;}
   .hidden{display:none !important;}
 
@@ -158,6 +169,9 @@
 </head>
 <body>
 <div id="app">
+  <!-- Estado de señal y cambios pendientes (sin señal) -->
+  <div id="red-bar" hidden><span id="red-tx" role="button" tabindex="0"></span><button type="button" id="red-subir" hidden>Subir ahora</button></div>
+  <div id="red-lista" hidden></div>
 
   <!-- ============ LOGIN ============ -->
   <div id="view-login">
@@ -335,7 +349,7 @@
       </button>
       <div id="captura-offline-note" class="mono hidden" style="text-align:center;color:var(--text-faint);font-size:11px;display:flex;align-items:center;justify-content:center;gap:7px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8C98A6" stroke-width="2" stroke-linecap="round"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
-        Sin señal — se sincroniza al volver la conexión
+        Sin señal — queda guardado en el celu y se sube solo
       </div>
     </div>
   </div>
@@ -351,16 +365,21 @@
 
 const SUPABASE_URL = "https://aljgksevggwtfndqxoiy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IEGX-ej9_w-tksybzT2Vfw_riE98P7m";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Con señal débil una consulta puede quedar colgada: se corta a los 15 s (las fotos, 90 s) y se usa la copia local.
+const fetchT = (u, o = {}) => o.signal ? fetch(u, o)
+  : fetch(u, { ...o, signal: AbortSignal.timeout(/\/storage\/v1\//.test(String(u && u.url || u)) ? 90000 : 15000) });
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchT } });
 // Escapa texto de la base antes de meterlo en HTML (evita XSS)
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // URL segura dentro de style="background-image:url('...')"
 const cssUrl = v => esc(String(v ?? "").replace(/['"()\\\s]/g, c => encodeURIComponent(c)));
 
-const QUEUE_KEY = "tri_evidencias_queue_v1";
 
 let state = {
   user: null,
+  copia: null,          // copia local de proyectos/etapas/evidencias/GDU (IndexedDB)
+  offline: false,       // true = se está mostrando la copia porque no hubo señal
+  cola: [],             // cambios hechos en el celu que faltan subir
   proyectos: [],
   etapas: [],            // etapas fenológicas (sin Fotos generales)
   etapasAll: [],         // todas, incluida Fotos generales
@@ -416,26 +435,125 @@ function todayISO(){
   return `${yyyy}-${mm}-${dd}`;
 }
 
-// ---------- offline queue ----------
-function getQueue(){
-  try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); }
-  catch(e){ return []; }
+// ---------- sin señal: copia local + cola de cambios (IndexedDB) ----------
+// La copia se baja cada vez que hay señal. Altas, ediciones y bajas van primero a la cola y se suben en orden;
+// lo que no se pudo subir queda en el celu y se reintenta solo. Las fotos se achican antes de guardarlas.
+const IDB = (() => {
+  let dbp = null;
+  const abrir = () => dbp || (dbp = new Promise((ok, no) => {
+    const r = indexedDB.open("instatri", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("cola", { keyPath: "id" }); };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => { dbp = null; no(r.error); };
+  }));
+  const tx = async (store, modo, fn) => {
+    const db = await abrir();
+    return new Promise((ok, no) => {
+      const t = db.transaction(store, modo), req = fn(t.objectStore(store));
+      t.oncomplete = () => ok(req ? req.result : undefined);
+      t.onerror = t.onabort = () => no(t.error);
+    });
+  };
+  return {
+    get: k => tx("kv", "readonly", st => st.get(k)),
+    set: (k, v) => tx("kv", "readwrite", st => st.put(v, k)),
+    cola: () => tx("cola", "readonly", st => st.getAll()).then(a => (a || []).sort((x, y) => x.creado - y.creado)),
+    put: op => tx("cola", "readwrite", st => st.put(op)),
+    del: id => tx("cola", "readwrite", st => st.delete(id)),
+  };
+})();
+const uid = () => crypto.randomUUID();
+const esErrorRed = e => !navigator.onLine || ["AbortError", "TimeoutError"].includes(e && e.name)
+  || /failed to fetch|fetch failed|networkerror|network request|load failed|timeout|aborted/i.test(String((e && (e.message || e.details)) || e));
+async function q(consulta){ const { data, error } = await consulta; if (error) throw error; return data; }
+
+// Fotos: máx. 2000 px y JPEG 85% (una foto de celu pasa de ~4 MB a ~400 KB)
+async function achicarFoto(file){
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    const b = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
+    return b && b.size < file.size ? b : file;
+  } catch(_) { return file; }
 }
-function setQueue(q){
-  localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+async function tomarGPS(){
+  if (!gpsOn || !navigator.geolocation) return null;
+  try {
+    const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 8000, maximumAge: 60000 }));
+    return { lat: pos.coords.latitude, lon: pos.coords.longitude };
+  } catch(e){ return null; } // sin permiso o sin fix: seguimos sin GPS
 }
-function enqueueEvidencia(item){
-  const q = getQueue();
-  q.push(item);
-  setQueue(q);
+
+// URL local de la foto de un cambio pendiente
+const blobUrls = {};
+const urlBlob = op => blobUrls[op.id] || (blobUrls[op.id] = URL.createObjectURL(op.foto));
+function soltarBlob(id){ if (blobUrls[id]){ URL.revokeObjectURL(blobUrls[id]); delete blobUrls[id]; } }
+
+// Evidencias + lo pendiente de la cola (lo que se ve en pantalla)
+function aplicarCola(evs){
+  let out = evs.map(e => ({ ...e }));
+  for (const op of state.cola){
+    const e = out.find(x => x.id === op.evid);
+    if (op.tipo === "alta"){
+      if (!e) out.push({ id: op.evid, proyecto_id: op.proyecto_id, etapa_id: op.etapa_id, fecha: op.fecha, nota: op.nota || null,
+        foto_url: op.foto ? urlBlob(op) : null, gps_lat: op.gps_lat, gps_lon: op.gps_lon, _pend: true });
+    } else if (op.tipo === "edicion"){
+      if (e){ e.fecha = op.fecha; e.nota = op.nota || null; if (op.foto) e.foto_url = urlBlob(op); e._pend = true; }
+    } else if (op.tipo === "baja"){
+      out = out.filter(x => x.id !== op.evid);
+    }
+  }
+  return out;
 }
-async function fileToDataURL(file){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
+
+// Trae todo lo que usa el colector y lo guarda en el celu
+async function bajarCopia(){
+  const [proyectos, etapas, evidencias, gdu, split] = await Promise.all([
+    q(sb.from("tri_proyectos").select("*, tri_campos(nombre, localidad, id)").order("proyecto")),
+    q(sb.from("tri_etapas").select("*").order("orden")),
+    q(sb.from("tri_evidencias").select("*").order("fecha").range(0, 9999)),
+    q(sb.from("tri_gdu_acumulado").select("*")),
+    sb.from("tri_split_real").select("*").then(r => r.data || [], () => []),
+  ]);
+  const copia = { cuando: new Date().toISOString(), proyectos, etapas, evidencias, gdu, split, m1: (state.copia && state.copia.m1) || {} };
+  IDB.set("copia", copia).catch(() => {});
+  return copia;
+}
+function aplicarEtapas(etapas){
+  state.etapasAll = etapas || [];
+  state.etapaGeneral = state.etapasAll.find(e => e.nombre === "Fotos generales") || null;
+  state.etapas = state.etapasAll.filter(e => e.nombre !== "Fotos generales");
+}
+async function cargarDatos(){
+  try { state.copia = await bajarCopia(); state.offline = false; }
+  catch(e){
+    const c = await IDB.get("copia").catch(() => null);
+    if (!c) throw e;
+    state.copia = c; state.offline = true;
+  }
+  state.cola = await IDB.cola().catch(() => state.cola);
+  aplicarEtapas(state.copia.etapas);
+  pintarBarra();
+}
+
+// Cola vieja (localStorage, solo altas con la foto en texto): se pasa a IndexedDB una vez
+async function migrarColaVieja(){
+  const KEY = "tri_evidencias_queue_v1";
+  let vieja = [];
+  try { vieja = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(_) {}
+  if (!vieja.length) return;
+  let i = 0;
+  for (const it of vieja){
+    const t = Date.now() + i++;
+    await IDB.put({ id: uid(), tipo: "alta", creado: t, creado_ms: t, evid: uid(), proyecto_id: it.proyecto_id, proyecto_codigo: it.proyecto_codigo,
+      etapa_id: it.etapa_id, fecha: it.fecha, nota: it.nota || null, gps_lat: it.gps_lat, gps_lon: it.gps_lon, creado_por: it.creado_por,
+      foto: it.foto_dataurl ? dataURLToBlob(it.foto_dataurl) : null });
+  }
+  localStorage.removeItem(KEY);
 }
 function dataURLToBlob(dataURL){
   const [meta, b64] = dataURL.split(",");
@@ -445,45 +563,118 @@ function dataURLToBlob(dataURL){
   for (let i=0; i<bin.length; i++) arr[i] = bin.charCodeAt(i);
   return new Blob([arr], { type: mime });
 }
-async function syncQueue(){
-  if (!navigator.onLine) return;
-  let q = getQueue();
-  if (q.length === 0) return;
-  const remaining = [];
-  for (const item of q){
-    try {
-      let fotoUrl = null;
-      if (item.foto_dataurl){
-        const blob = dataURLToBlob(item.foto_dataurl);
-        const path = `${item.proyecto_codigo}/${item.etapa_id}_${Date.now()}.jpg`;
-        const { error: upErr } = await sb.storage.from("tri-fotos").upload(path, blob, { contentType: "image/jpeg" });
-        if (upErr) throw upErr;
-        const { data: pub } = sb.storage.from("tri-fotos").getPublicUrl(path);
-        fotoUrl = pub.publicUrl;
-      }
-      const { error: insErr } = await sb.from("tri_evidencias").insert({
-        proyecto_id: item.proyecto_id,
-        etapa_id: item.etapa_id,
-        fecha: item.fecha,
-        foto_url: fotoUrl,
-        nota: item.nota || null,
-        gps_lat: item.gps_lat,
-        gps_lon: item.gps_lon,
-        creado_por: item.creado_por,
-      });
-      if (insErr) throw insErr;
-    } catch(e){
-      remaining.push(item);
+
+// ---- subida ----
+const errPermiso = msg => Object.assign(new Error(msg), { sinPermiso: true });
+async function subirFoto(op){
+  const path = `${op.proyecto_codigo}/${op.etapa_id}_${op.creado_ms}.jpg`;   // fijo por cambio: un reintento no duplica
+  const { error } = await sb.storage.from("tri-fotos").upload(path, op.foto, { contentType: op.foto.type || "image/jpeg" });
+  if (error && !/exist|duplicate/i.test(String(error.message)) && String(error.statusCode) !== "409") throw error;
+  return sb.storage.from("tri-fotos").getPublicUrl(path).data.publicUrl;
+}
+async function subirOp(op){
+  if (op.tipo === "alta"){
+    const foto_url = op.foto ? await subirFoto(op) : null;
+    const { error } = await sb.from("tri_evidencias").insert({ id: op.evid, proyecto_id: op.proyecto_id, etapa_id: op.etapa_id, fecha: op.fecha,
+      foto_url, nota: op.nota || null, gps_lat: op.gps_lat, gps_lon: op.gps_lon, creado_por: op.creado_por });
+    if (error && error.code !== "23505") throw error;     // 23505 = ya estaba (se había subido y se cortó la respuesta)
+  } else if (op.tipo === "edicion"){
+    const payload = { fecha: op.fecha, nota: op.nota || null };
+    if (op.foto){ payload.foto_url = await subirFoto(op); if (op.gps_lat != null){ payload.gps_lat = op.gps_lat; payload.gps_lon = op.gps_lon; } }
+    const filas = await q(sb.from("tri_evidencias").update(payload).eq("id", op.evid).select("id"));
+    if (!filas || !filas.length) throw errPermiso("No se guardaron los cambios: no tenés permiso o la evidencia ya no existe.");
+  } else if (op.tipo === "baja"){
+    const filas = await q(sb.from("tri_evidencias").delete().eq("id", op.evid).select("id"));
+    if (!filas || !filas.length) throw errPermiso("No se eliminó: no tenés permiso para borrar esta evidencia.");
+    if (op.foto_url){
+      try { const path = decodeURIComponent(op.foto_url.split("/tri-fotos/")[1] || ""); if (path) await sb.storage.from("tri-fotos").remove([path]); }
+      catch(e){ /* la fila ya se borró */ }
     }
   }
-  setQueue(remaining);
-  if (remaining.length < q.length) {
-    toast(`${q.length - remaining.length} evidencia(s) sincronizada(s)`);
-    if (state.currentProyecto) loadDetalle(state.currentProyecto.id);
-  }
 }
-window.addEventListener("online", syncQueue);
-setInterval(syncQueue, 30000);
+let syncP = null;
+const rechazadas = new Set();   // cambios que el servidor no aceptó (sin permiso): ya se avisó con un toast
+function esperarSync(){ return syncP ? syncP.catch(() => {}) : Promise.resolve(); }
+// Sube la cola en orden. Devuelve cuántos cambios subió. {silencioso}: sin toast; {sinRecargar}: no redibuja.
+function sincronizar(o = {}){
+  if (syncP) return syncP.then(() => sincronizar(o), () => sincronizar(o));
+  syncP = (async () => {
+    state.cola = await IDB.cola().catch(() => state.cola);
+    if (!state.cola.length) return 0;
+    pintarBarra(true);
+    let subidos = 0, sinRed = false;
+    for (const op of state.cola){
+      try { await subirOp(op); await IDB.del(op.id); soltarBlob(op.id); subidos++; }
+      catch(e){
+        if (esErrorRed(e)){ sinRed = true; break; }
+        if (e && e.sinPermiso){ await IDB.del(op.id); soltarBlob(op.id); rechazadas.add(op.id); toast(e.message, 4200); continue; }
+        op.error = String((e && e.message) || e); op.intentos = (op.intentos || 0) + 1;
+        await IDB.put(op).catch(() => {});
+      }
+    }
+    state.cola = await IDB.cola().catch(() => state.cola);
+    if (subidos && !o.silencioso) toast(subidos === 1 ? "1 cambio subido" : `${subidos} cambios subidos`);
+    else if (sinRed && o.manual) toast("Sigue sin señal — se sube solo cuando vuelva");
+    if (subidos && !o.sinRecargar) await refrescarVista();
+    return subidos;
+  })();
+  return syncP.finally(() => { syncP = null; pintarBarra(); });
+}
+async function refrescarVista(){
+  try {
+    if (!$("view-detalle").classList.contains("hidden") && state.currentProyecto) await loadDetalle(state.currentProyecto.id);
+    else if (!$("view-captura").classList.contains("hidden")) return;   // no pisar lo que se está cargando
+    else await loadHome();
+  } catch(_) {}
+}
+
+// ---- barra de estado: sin señal / pendientes ----
+function fmtCuando(iso){
+  if (!iso) return "–";
+  const d = new Date(iso), hh = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  return (d.toDateString() === new Date().toDateString() ? "hoy " : fmtDate(d) + " ") + hh;
+}
+function pintarBarra(subiendo){
+  const bar = $("red-bar"); if (!bar) return;
+  const n = state.cola.length, errs = state.cola.filter(o => o.error).length;
+  const partes = [];
+  if (state.offline || !navigator.onLine) partes.push(`Sin señal · datos de ${fmtCuando(state.copia && state.copia.cuando)}`);
+  if (n) partes.push(`⏳ ${n} pendiente${n === 1 ? "" : "s"}${errs ? ` (${errs} con error)` : ""}${subiendo || syncP ? " · subiendo…" : ""}`);
+  bar.hidden = !partes.length;
+  bar.classList.toggle("con-cola", !!n);
+  $("red-tx").textContent = partes.join(" · ");
+  $("red-subir").hidden = !n || !!(subiendo || syncP);
+  if (!$("red-lista").hidden) pintarLista();
+}
+function pintarLista(){
+  const lista = $("red-lista");
+  if (!state.cola.length){ lista.hidden = true; return; }
+  const TIPO = { alta: "Nueva", edicion: "Cambio", baja: "Borrar" };
+  lista.innerHTML = state.cola.map(op => {
+    const p = (state.copia && state.copia.proyectos || []).find(x => x.id === op.proyecto_id);
+    const et = state.etapasAll.find(e => e.id === op.etapa_id);
+    return `<div class="rl-it"><div style="min-width:0;flex:1;"><b>${esc(TIPO[op.tipo] || op.tipo)}</b> · ${esc(p ? p.proyecto + (p.sublote ? "-" + p.sublote : "") : "")}${et ? " · " + esc(et.nombre) : ""}${op.fecha ? " · " + fmtDate(op.fecha) : ""}
+      ${op.error ? `<div class="rl-err">${esc(op.error)}</div>` : ""}</div>
+      <button type="button" class="rl-x" data-op="${esc(op.id)}">Descartar</button></div>`;
+  }).join("");
+  lista.hidden = false;
+  lista.querySelectorAll(".rl-x").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("¿Descartar este cambio? No se va a subir.")) return;
+    await esperarSync();
+    await IDB.del(b.dataset.op); soltarBlob(b.dataset.op);
+    state.cola = await IDB.cola().catch(() => state.cola);
+    pintarBarra(); refrescarVista();
+  }));
+}
+$("red-tx").addEventListener("click", () => { if (!state.cola.length) return; const l = $("red-lista"); if (l.hidden) pintarLista(); else l.hidden = true; });
+$("red-subir").addEventListener("click", () => sincronizar({ manual: true }));
+window.addEventListener("online", async () => { await sincronizar(); if (state.offline) refrescarVista(); pintarBarra(); });
+window.addEventListener("offline", () => pintarBarra());
+setInterval(() => {
+  if (!navigator.onLine) return;
+  if (state.cola.length) sincronizar();
+  else if (state.offline && state.user) refrescarVista();
+}, 30000);
 
 // ---------- auth ----------
 $("login-form").addEventListener("submit", async (e) => {
@@ -506,47 +697,34 @@ $("login-form").addEventListener("submit", async (e) => {
 });
 
 async function checkSession(){
-  const { data } = await sb.auth.getSession();
-  if (data.session){
-    state.user = data.session.user;
-    await bootAfterLogin();
-  }
+  let ses = null;
+  try { const { data } = await sb.auth.getSession(); ses = data.session; } catch(_) {}
+  if (ses){ state.user = ses.user; await bootAfterLogin(); return; }
+  // Sin señal la sesión no se puede renovar, pero sigue guardada: si hay copia local, se entra igual
+  try {
+    const guardada = JSON.parse(localStorage.getItem("sb-aljgksevggwtfndqxoiy-auth-token") || "null");
+    if (guardada && guardada.user && await IDB.get("copia")){ state.user = guardada.user; await bootAfterLogin(); }
+  } catch(_) {}
 }
 
 async function bootAfterLogin(){
   showView("inicio");
-  await loadReferenceData();
+  await migrarColaVieja().catch(() => {});
   await loadHome();
-  syncQueue();
-}
-
-// ---------- reference data (etapas) ----------
-async function loadReferenceData(){
-  const { data, error } = await sb.from("tri_etapas").select("*").order("orden");
-  if (!error){
-    state.etapasAll = data || [];
-    state.etapaGeneral = state.etapasAll.find(e => e.nombre === "Fotos generales") || null;
-    state.etapas = state.etapasAll.filter(e => e.nombre !== "Fotos generales");
-  }
+  sincronizar();
 }
 
 // ---------- home ----------
 async function loadHome(){
-  $("proyecto-list").innerHTML = `<div class="empty">Cargando proyectos…</div>`;
-  const { data: proyectos, error } = await sb
-    .from("tri_proyectos")
-    .select("*, tri_campos(nombre, localidad)")
-    .order("proyecto");
-  if (error){
-    $("proyecto-list").innerHTML = `<div class="empty">No pudimos cargar los proyectos.</div>`;
+  if (!state.copia) $("proyecto-list").innerHTML = `<div class="empty">Cargando proyectos…</div>`;
+  try { await cargarDatos(); }
+  catch(e){
+    $("proyecto-list").innerHTML = `<div class="empty">No pudimos cargar los proyectos. ${navigator.onLine ? "" : "Sin señal y todavía no hay una copia en el celu: abrí la app una vez con señal."}</div>`;
     return;
   }
-  state.proyectos = proyectos || [];
-
-  const [{ data: evidencias }, { data: gduRows }] = await Promise.all([
-    sb.from("tri_evidencias").select("proyecto_id, etapa_id, fecha"),
-    sb.from("tri_gdu_acumulado").select("*"),
-  ]);
+  state.proyectos = state.copia.proyectos || [];
+  const evidencias = aplicarCola(state.copia.evidencias || []);
+  const gduRows = state.copia.gdu || [];
 
   const gduPorProyecto = {};
   (gduRows || []).forEach(r => { gduPorProyecto[r.proyecto_id] = r; });
@@ -707,74 +885,56 @@ $("home-search").addEventListener("input", (e) => {
 // ---------- detalle ----------
 async function loadDetalle(proyectoId){
   showView("detalle");
-  // Asegurar que las etapas estén cargadas (pueden no estarlo si se abre el detalle directamente)
-  if (!state.etapas || state.etapas.length === 0) {
-    const { data: etapasData } = await sb.from("tri_etapas").select("*").order("orden");
-    state.etapasAll = etapasData || [];
-    state.etapaGeneral = state.etapasAll.find(e => e.nombre === "Fotos generales") || null;
-    state.etapas = state.etapasAll.filter(e => e.nombre !== "Fotos generales");
-  }
-  const { data: proyecto, error } = await sb
-    .from("tri_proyectos")
-    .select("*, tri_campos(nombre, localidad, id)")
-    .eq("id", proyectoId)
-    .single();
-  if (error || !proyecto){
-    toast("No pudimos abrir el proyecto");
-    showView("home");
-    return;
-  }
-  state.currentProyecto = proyecto;
-
-  const { data: evidencias } = await sb
-    .from("tri_evidencias")
-    .select("*")
-    .eq("proyecto_id", proyecto.id)
-    .order("fecha");
-  state.currentEvidencias = evidencias || [];
-
-  const { data: gduRow } = await sb
-    .from("tri_gdu_acumulado")
-    .select("*")
-    .eq("proyecto_id", proyecto.id)
-    .maybeSingle();
-  state.gduAcumulado = gduRow || null;
-  state.gduDesdeM1 = null;
-
-  // GDU acumulado desde siembra M1 (para splits negativos: M1 se siembra primero)
-  // Lo calculamos sumando tri_clima_diario desde fecha_M1+1 hasta hoy
-  const etapasM1tmp = state.etapas.filter(e => e.nombre === "Siembra Macho 1");
-  if (etapasM1tmp.length > 0) {
-    const evM1tmp = (evidencias || [])
-      .filter(e => e.etapa_id === etapasM1tmp[0].id)
-      .sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
-    if (evM1tmp) {
-      // fecha_desde = día siguiente a la siembra del M1
-      const dDesde = new Date(evM1tmp.fecha + "T12:00:00Z");
-      // Incluir el día de siembra en el acumulado (no sumar +1)
-      const fechaDesde = dDesde.toISOString().slice(0, 10);
-      const fechaHasta = todayISO();
-      const { data: climaM1 } = await sb
-        .from("tri_clima_diario")
-        .select("gdu_dia")
+  if (!state.copia){ try { await cargarDatos(); } catch(_) {} }
+  if (!state.copia){ toast("No pudimos abrir el proyecto"); showView("home"); return; }
+  const c = state.copia;
+  const yaMostrado = detalleDesdeCopia(proyectoId);   // se ve al instante lo guardado; abajo se refresca
+  // Con señal: se refresca este proyecto en la copia; sin señal se usa lo guardado
+  try {
+    const [proyecto, evidencias, gduRow, splitRow] = await Promise.all([
+      q(sb.from("tri_proyectos").select("*, tri_campos(nombre, localidad, id)").eq("id", proyectoId).single()),
+      q(sb.from("tri_evidencias").select("*").eq("proyecto_id", proyectoId).order("fecha")),
+      q(sb.from("tri_gdu_acumulado").select("*").eq("proyecto_id", proyectoId).maybeSingle()),
+      sb.from("tri_split_real").select("*").eq("proyecto_id", proyectoId).maybeSingle().then(r => r.data || null, () => null),
+    ]);
+    c.proyectos = (c.proyectos || []).filter(x => x.id !== proyectoId).concat(proyecto);
+    c.evidencias = (c.evidencias || []).filter(x => x.proyecto_id !== proyectoId).concat(evidencias || []);
+    c.gdu = (c.gdu || []).filter(x => x.proyecto_id !== proyectoId).concat(gduRow ? [gduRow] : []);
+    c.split = (c.split || []).filter(x => x.proyecto_id !== proyectoId).concat(splitRow ? [splitRow] : []);
+    // GDU acumulado desde siembra M1 (splits negativos: M1 se siembra primero), sumando tri_clima_diario desde ese día incluido
+    const etM1 = state.etapas.find(e => e.nombre === "Siembra Macho 1");
+    const evM1 = etM1 ? (evidencias || []).filter(e => e.etapa_id === etM1.id).sort((a, b) => a.fecha.localeCompare(b.fecha))[0] : null;
+    c.m1 = c.m1 || {};
+    if (evM1){
+      const clima = await q(sb.from("tri_clima_diario").select("gdu_dia")
         .eq("campo_id", proyecto.tri_campos ? proyecto.tri_campos.id : proyecto.campo_id)
-        .gte("fecha", fechaDesde)
-        .lte("fecha", fechaHasta);
-      if (climaM1 && climaM1.length > 0) {
-        state.gduDesdeM1 = climaM1.reduce((s, r) => s + Number(r.gdu_dia || 0), 0);
-      }
-    }
+        .gte("fecha", evM1.fecha).lte("fecha", todayISO()));
+      c.m1[proyectoId] = clima && clima.length ? clima.reduce((s, r) => s + Number(r.gdu_dia || 0), 0) : null;
+    } else delete c.m1[proyectoId];
+    state.offline = false;
+    IDB.set("copia", c).catch(() => {});
+  } catch(e){
+    if (!esErrorRed(e)) console.warn(e);
+    state.offline = true;
   }
-
-  // split real (patch 12); si la vista no existe todavía, simplemente no se muestra
-  const { data: splitRow } = await sb
-    .from("tri_split_real")
-    .select("*")
-    .eq("proyecto_id", proyecto.id)
-    .maybeSingle();
-  state.splitReal = splitRow || null;
-
+  state.cola = await IDB.cola().catch(() => state.cola);
+  pintarBarra();
+  // si mientras tanto se fue a otra pantalla, no se la pisa
+  if (yaMostrado && $("view-detalle").classList.contains("hidden")) return;
+  if (state.currentProyecto && state.currentProyecto.id !== proyectoId && yaMostrado) return;
+  if (!detalleDesdeCopia(proyectoId)){ toast("No pudimos abrir el proyecto"); showView("home"); }
+}
+function detalleDesdeCopia(proyectoId){
+  const c = state.copia;
+  const proyecto = (c.proyectos || []).find(x => x.id === proyectoId);
+  if (!proyecto) return false;
+  state.currentProyecto = proyecto;
+  state.currentEvidencias = aplicarCola((c.evidencias || []).filter(x => x.proyecto_id === proyectoId)).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+  state.gduAcumulado = (c.gdu || []).find(x => x.proyecto_id === proyectoId) || null;
+  state.gduDesdeM1 = c.m1 && c.m1[proyectoId] != null ? c.m1[proyectoId] : null;
+  state.splitReal = (c.split || []).find(x => x.proyecto_id === proyectoId) || null;
   renderDetalle();
+  return true;
 }
 
 function evidenciaDeEtapa(etapaId){
@@ -953,7 +1113,7 @@ function renderDetalle(){
         <div style="padding:9px 10px;">
           <div style="font-size:11.5px;font-weight:600;line-height:1.25;">${esc(et.nombre)}</div>
           <div class="mono" style="color:${ev ? "#255C8A" : "var(--text-faint)"};font-size:10.5px;margin-top:4px;">
-            ${ev ? fmtDate(ev.fecha) : "agregar foto"}
+            ${ev ? (ev._pend ? "⏳ " : "") + fmtDate(ev.fecha) : "agregar foto"}
           </div>
         </div>
       </button>`;
@@ -981,17 +1141,18 @@ function renderDetalle(){
           <div style="width:64px;height:64px;border-radius:12px;flex-shrink:0;${thumbStyle}">${thumbInner}</div>
           <div style="min-width:0;flex:1;">
             <div style="display:flex;align-items:baseline;gap:8px;">
-              <span style="font-size:13px;font-weight:600;">${etapa ? etapa.nombre : ""}</span>
+              <span style="font-size:13px;font-weight:600;">${etapa ? esc(etapa.nombre) : ""}</span>
               <span class="mono" style="color:var(--text-faint);font-size:11px;">${fmtDate(ev.fecha)}</span>
               ${!ev.foto_url ? `<span class="mono" style="color:var(--amber);font-size:10.5px;">sin foto</span>` : ""}
+              ${ev._pend ? `<span class="mono" style="color:var(--amber);font-size:10.5px;">⏳ pendiente</span>` : ""}
             </div>
-            ${ev.nota ? `<div style="color:var(--text-dim);font-size:12.5px;margin-top:4px;line-height:1.4;">${ev.nota}</div>` : ""}
+            ${ev.nota ? `<div style="color:var(--text-dim);font-size:12.5px;margin-top:4px;line-height:1.4;">${esc(ev.nota)}</div>` : ""}
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
-            <button type="button" class="evidencia-editar" data-evidencia="${ev.id}" aria-label="Editar evidencia" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--text-faint);">
+            <button type="button" class="evidencia-editar" data-evidencia="${esc(ev.id)}" aria-label="Editar evidencia" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--text-faint);">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
-            <button type="button" class="evidencia-borrar" data-evidencia="${ev.id}" aria-label="Eliminar evidencia" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--text-faint);">
+            <button type="button" class="evidencia-borrar" data-evidencia="${esc(ev.id)}" aria-label="Eliminar evidencia" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--text-faint);">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             </button>
           </div>
@@ -1040,14 +1201,14 @@ function openCaptura(etapaId, etapaNombre, evidenciaExistente){
   $("foto-input-galeria").value = "";
 
   if (evidenciaExistente && evidenciaExistente.foto_url){
-    $("viewfinder").innerHTML = `<img src="${evidenciaExistente.foto_url}" alt="Foto actual">
+    $("viewfinder").innerHTML = `<img src="${esc(evidenciaExistente.foto_url)}" alt="Foto actual">
       <span style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;padding:5px 12px;border-radius:999px;">Tocá para cambiar la foto</span>`;
   } else {
     $("viewfinder").innerHTML = `
       <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#A3AFBD" stroke-width="1.5"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>
       <span style="position:absolute;bottom:16px;color:#84909E;font-size:12px;">Tocá para abrir la cámara</span>`;
   }
-  $("captura-offline-note").classList.toggle("hidden", navigator.onLine || !!evidenciaExistente);
+  $("captura-offline-note").classList.toggle("hidden", navigator.onLine && !state.offline);
   showView("captura");
 }
 
@@ -1074,117 +1235,75 @@ $("captura-gps-toggle").addEventListener("click", () => {
   el.querySelector(".knob").style.right = gpsOn ? "2.5px" : "19.5px";
 });
 
+// Todo cambio entra a la cola y se intenta subir en el momento: con señal se sube ya, sin señal queda en el celu.
 async function guardarEvidencia(){
   if (state.editingEvidencia){
     return actualizarEvidencia();
   }
-
   const btn = $("captura-guardar");
   const btnSinFoto = $("captura-sin-foto");
   const originalBtnHtml = btn.innerHTML;
   btn.disabled = true; btnSinFoto.disabled = true;
   btn.innerHTML = `<div class="spinner"></div> Guardando…`;
 
-  let lat = null, lon = null;
-  if (gpsOn && navigator.geolocation){
-    try {
-      const pos = await new Promise((res, rej) =>
-        navigator.geolocation.getCurrentPosition(res, rej, { timeout: 4000 }));
-      lat = pos.coords.latitude; lon = pos.coords.longitude;
-    } catch(e){ /* sin permiso o timeout — seguimos sin GPS */ }
-  }
-
-  const fecha = $("captura-fecha").value || todayISO();
-  const nota = $("captura-nota").value.trim();
   const proyecto = state.currentProyecto;
   const tieneFoto = !!state.fotoFile;
-
   try {
-    if (!navigator.onLine) throw new Error("offline");
-    let fotoUrl = null;
-    if (tieneFoto){
-      const blob = state.fotoFile;
-      const path = `${proyecto.proyecto}/${state.currentEtapaCaptura}_${Date.now()}.jpg`;
-      const { error: upErr } = await sb.storage.from("tri-fotos").upload(path, blob, { contentType: blob.type || "image/jpeg" });
-      if (upErr) throw upErr;
-      const { data: pub } = sb.storage.from("tri-fotos").getPublicUrl(path);
-      fotoUrl = pub.publicUrl;
-    }
-    const { error: insErr } = await sb.from("tri_evidencias").insert({
-      proyecto_id: proyecto.id,
-      etapa_id: state.currentEtapaCaptura,
-      fecha, foto_url: fotoUrl, nota: nota || null,
-      gps_lat: lat, gps_lon: lon,
-      creado_por: state.user ? state.user.email : null,
-    });
-    if (insErr) throw insErr;
-    toast(tieneFoto ? "Evidencia guardada" : "Fecha guardada, sin foto");
+    const [gps, foto] = await Promise.all([tomarGPS(), tieneFoto ? achicarFoto(state.fotoFile) : null]);
+    const t = Date.now();
+    const op = { id: uid(), tipo: "alta", creado: t, creado_ms: t, evid: uid(),
+      proyecto_id: proyecto.id, proyecto_codigo: proyecto.proyecto, etapa_id: state.currentEtapaCaptura,
+      fecha: $("captura-fecha").value || todayISO(), nota: $("captura-nota").value.trim() || null,
+      gps_lat: gps ? gps.lat : null, gps_lon: gps ? gps.lon : null,
+      creado_por: state.user ? state.user.email : null, foto };
+    await IDB.put(op);
+    await sincronizar({ silencioso: true, sinRecargar: true });
+    if (state.cola.some(o => o.id === op.id)) toast("Sin señal — guardado en el celu, se sube solo");
+    else toast(tieneFoto ? "Evidencia guardada" : "Fecha guardada, sin foto");
+    state.editingEvidencia = null;
+    await loadDetalle(proyecto.id);
   } catch(e){
-    const dataurl = tieneFoto ? await fileToDataURL(state.fotoFile) : null;
-    enqueueEvidencia({
-      proyecto_id: proyecto.id, proyecto_codigo: proyecto.proyecto,
-      etapa_id: state.currentEtapaCaptura, fecha, nota,
-      gps_lat: lat, gps_lon: lon,
-      creado_por: state.user ? state.user.email : null,
-      foto_dataurl: dataurl,
-    });
-    toast("Sin señal — guardado en el dispositivo, se sube solo");
+    console.error(e);
+    toast("No se pudo guardar en el celu. Probá de nuevo.");
   }
-
   btn.disabled = false; btnSinFoto.disabled = false;
   btn.innerHTML = originalBtnHtml;
-  state.editingEvidencia = null;
-  await loadDetalle(proyecto.id);
-  showView("detalle");
 }
 
 async function actualizarEvidencia(){
-  if (!navigator.onLine){
-    toast("Necesitás conexión para guardar cambios — probá de nuevo más tarde");
-    return;
-  }
-
   const btn = $("captura-guardar");
   const originalBtnHtml = btn.innerHTML;
   btn.disabled = true;
   btn.innerHTML = `<div class="spinner"></div> Guardando…`;
 
   const ev = state.editingEvidencia;
-  const fecha = $("captura-fecha").value || ev.fecha;
-  const nota = $("captura-nota").value.trim();
   const proyecto = state.currentProyecto;
-
-  const payload = { fecha, nota: nota || null };
-
   try {
-    if (state.fotoFile){
-      const blob = state.fotoFile;
-      const path = `${proyecto.proyecto}/${state.currentEtapaCaptura}_${Date.now()}.jpg`;
-      const { error: upErr } = await sb.storage.from("tri-fotos").upload(path, blob, { contentType: blob.type || "image/jpeg" });
-      if (upErr) throw upErr;
-      const { data: pub } = sb.storage.from("tri-fotos").getPublicUrl(path);
-      payload.foto_url = pub.publicUrl;
-
-      if (gpsOn && navigator.geolocation){
-        try {
-          const pos = await new Promise((res, rej) =>
-            navigator.geolocation.getCurrentPosition(res, rej, { timeout: 4000 }));
-          payload.gps_lat = pos.coords.latitude; payload.gps_lon = pos.coords.longitude;
-        } catch(e){ /* mantenemos el GPS anterior si no se pudo tomar uno nuevo */ }
-      }
+    await esperarSync();   // que no se esté subiendo el mismo cambio mientras lo modificamos
+    const foto = state.fotoFile ? await achicarFoto(state.fotoFile) : null;
+    const gps = foto ? await tomarGPS() : null;
+    const fecha = $("captura-fecha").value || ev.fecha;
+    const nota = $("captura-nota").value.trim() || null;
+    state.cola = await IDB.cola().catch(() => state.cola);
+    // Si ya hay un cambio pendiente de esta evidencia (alta o edición), se actualiza ese
+    let op = state.cola.find(o => o.evid === ev.id && (o.tipo === "alta" || o.tipo === "edicion"));
+    if (op){
+      op.fecha = fecha; op.nota = nota; delete op.error;
+      if (foto){ soltarBlob(op.id); op.foto = foto; op.creado_ms = Date.now(); if (gps){ op.gps_lat = gps.lat; op.gps_lon = gps.lon; } }
+    } else {
+      const t = Date.now();
+      op = { id: uid(), tipo: "edicion", creado: t, creado_ms: t, evid: ev.id, proyecto_id: proyecto.id, proyecto_codigo: proyecto.proyecto,
+        etapa_id: ev.etapa_id, fecha, nota, foto, gps_lat: gps ? gps.lat : null, gps_lon: gps ? gps.lon : null };
     }
-
-    const { error: updErr } = await sb.from("tri_evidencias").update(payload).eq("id", ev.id);
-    if (updErr) throw updErr;
-
-    toast("Cambios guardados");
+    await IDB.put(op);
+    await sincronizar({ silencioso: true, sinRecargar: true });
+    if (!rechazadas.has(op.id)) toast(state.cola.some(o => o.id === op.id) ? "Sin señal — cambios guardados en el celu, se suben solos" : "Cambios guardados");
     state.editingEvidencia = null;
     await loadDetalle(proyecto.id);
-    showView("detalle");
   } catch(e){
+    console.error(e);
     toast("No se pudieron guardar los cambios. Probá de nuevo.");
   }
-
   btn.disabled = false;
   btn.innerHTML = originalBtnHtml;
 }
@@ -1206,23 +1325,27 @@ $("captura-sin-foto").addEventListener("click", () => {
 async function eliminarEvidencia(evidenciaId){
   const ok = window.confirm("¿Eliminar esta evidencia? Esta acción no se puede deshacer.");
   if (!ok) return;
-  const ev = state.currentEvidencias.find(e => e.id === evidenciaId);
-  const { data: borradas, error } = await sb.from("tri_evidencias").delete().eq("id", evidenciaId).select();
-  if (error){
+  try {
+    await esperarSync();
+    state.cola = await IDB.cola().catch(() => state.cola);
+    const pendientes = state.cola.filter(o => o.evid === evidenciaId);
+    const eraNueva = pendientes.some(o => o.tipo === "alta");   // todavía no se había subido: alcanza con sacarla de la cola
+    for (const o of pendientes){ await IDB.del(o.id); soltarBlob(o.id); }
+    let op = null;
+    if (!eraNueva){
+      const orig = (state.copia.evidencias || []).find(e => e.id === evidenciaId);
+      const t = Date.now();
+      op = { id: uid(), tipo: "baja", creado: t, evid: evidenciaId, proyecto_id: state.currentProyecto.id,
+        etapa_id: orig ? orig.etapa_id : null, fecha: orig ? orig.fecha : null, foto_url: orig ? orig.foto_url : null };
+      await IDB.put(op);
+      await sincronizar({ silencioso: true, sinRecargar: true });
+    } else state.cola = await IDB.cola().catch(() => state.cola);
+    const quedo = op && state.cola.some(o => o.id === op.id);
+    if (!(op && rechazadas.has(op.id))) toast(quedo ? "Sin señal — se elimina cuando vuelva la señal" : "Evidencia eliminada");
+  } catch(e){
+    console.error(e);
     toast("No se pudo eliminar. Probá de nuevo.");
-    return;
   }
-  if (!borradas || borradas.length === 0){
-    toast("No se eliminó — no tenés permiso para borrar esta evidencia.");
-    return;
-  }
-  if (ev && ev.foto_url){
-    try {
-      const path = decodeURIComponent(ev.foto_url.split("/tri-fotos/")[1] || "");
-      if (path) await sb.storage.from("tri-fotos").remove([path]);
-    } catch(e){ /* si falla borrar el archivo, seguimos igual — la fila ya se borró */ }
-  }
-  toast("Evidencia eliminada");
   await loadDetalle(state.currentProyecto.id);
 }
 
