@@ -1,4 +1,4 @@
-const CACHE_NAME = "evidencias-itr-v30";
+const CACHE_NAME = "evidencias-itr-v31";
 const APP_SHELL = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
