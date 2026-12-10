@@ -44,3 +44,10 @@ grant execute on function public.alertas_config() to service_role;
 grant execute on function public.alertas_token_ok(text) to service_role;
 
 -- Resumen diario a las 8 (Argentina) = 11:00 UTC. El job se crea aparte (ver ALERTAS.md).
+
+-- Permisos: en este proyecto las tablas nuevas no traen select/insert para service_role por defecto.
+grant select, insert, update, delete on public.tri_push_subs to service_role;
+grant select, insert, update, delete on public.tri_alertas_enviadas to service_role;
+revoke all on public.tri_push_subs from anon;
+revoke all on public.tri_alertas_enviadas from anon, authenticated;
+revoke truncate, references, trigger on public.tri_push_subs from authenticated;
