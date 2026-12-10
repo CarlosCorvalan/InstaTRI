@@ -36,6 +36,9 @@ GDU, mapa), **Plano-siembra-LM** (plano de siembra). Comparten la sesión de log
 - **LM campo**: descartes `lm_descartes_familia`, validaciones `lm_validacion_fenotipica`, trackeo `lm_trackeo`
   (`superficie_lote_ha` se calcula del polígono; la superficie que trae el export va en `superficie_declarada_ha`),
   aplicaciones de protocolo `lm_aplicaciones_protocolo`.
+- **Alertas TRI** (notificación al celular, web push): función `alertas-tri`, resumen 8 am (pg_cron `alertas-tri-8am`)
+  + aviso al subir calidad con rojos nuevos (panojas con polen o aislamiento). Suscripciones `tri_push_subs`.
+  Detalle en `InstaTRI/supabase/ALERTAS.md`.
 - **NDVI TRI** (Sentinel-2 vía Copernicus): tabla `tri_ndvi`, función `ndvi-tri`. **Deshabilitado por ahora**
   (pestaña Satélite oculta, `SATELITE_ON = false`, pg_cron `ndvi-tri-diario` pausado). Detalle en `InstaTRI/supabase/NDVI.md`.
 
