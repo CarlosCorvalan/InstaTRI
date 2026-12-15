@@ -1,5 +1,5 @@
 // alertas-tri: avisos al celular (web push) de InstaTRI.
-//  accion "resumen"  (cron 8 am): floración en ≤ 7 días, rojos de calidad (panojas con polen o aislamiento)
+//  accion "resumen"  (cron 8 am): inicio de flor (gdu_objetivo - 50) en ≤ 7 días, rojos de calidad (panojas con polen o aislamiento)
 //                    de los últimos 2 días y lotes con más de 3 días sin inspección (desde la 1ra visita).
 //  accion "calidad"  (después de subir el Excel de calidad): avisa al toque los rojos nuevos.
 //  accion "probar"   : manda una notificación de prueba a los celulares del que la pide.
@@ -117,9 +117,14 @@ function sinInspeccion(visitas: any[], hoy: string) {
 }
 
 async function floracionCerca(hoy: string) {
-  const { data } = await svc.from("tri_proyeccion").select("proyecto,flor_est").gte("flor_est", hoy).lte("flor_est", sumar(hoy, 7)).order("flor_est");
+  // inicio de flor = gdu_objetivo - 50 GDU (la vista trae flor_ini_est); flor_est = 50% de flor
+  const { data } = await svc.from("tri_proyeccion").select("proyecto,flor_ini_est,flor_est").gte("flor_ini_est", hoy).lte("flor_ini_est", sumar(hoy, 7)).order("flor_ini_est");
   const vistos = new Set<string>(), out: string[] = [];
-  for (const r of data || []) { if (vistos.has(r.proyecto)) continue; vistos.add(r.proyecto); const d = dias(hoy, r.flor_est); out.push(`${r.proyecto} ${ddmm(r.flor_est)} (${d === 0 ? "hoy" : "en " + d + (d === 1 ? " día" : " días")})`); }
+  for (const r of data || []) {
+    if (vistos.has(r.proyecto)) continue; vistos.add(r.proyecto);
+    const d = dias(hoy, r.flor_ini_est);
+    out.push(`${r.proyecto} ${ddmm(r.flor_ini_est)} (${d === 0 ? "hoy" : "en " + d + (d === 1 ? " día" : " días")})${r.flor_est ? ` · 50% ${ddmm(r.flor_est)}` : ""}`);
+  }
   return out;
 }
 
@@ -184,7 +189,7 @@ Deno.serve(async (req) => {
     const rojos = rojosDe(cal.visitas, sumar(hoy, -2));
     const sinInsp = cal.visitas.length ? sinInspeccion(cal.visitas, hoy) : [];
     const lineas = [
-      lista("🌼 Floración en 7 días", flor),
+      lista("🌼 Inicio de flor en 7 días", flor),
       lista("🔴 Calidad en rojo", rojos.map((r) => r.txt), 4),
       lista("⏱ Sin inspección hace +3 días", sinInsp),
     ].filter(Boolean);
@@ -192,7 +197,7 @@ Deno.serve(async (req) => {
     if (cargaDias != null && cargaDias >= 2) lineas.push(`⚠ Datos de calidad sin actualizar desde el ${ddmm(String(cal.carga!.cargado).slice(0, 10))}`);
     const r = await enviar(subs, {
       title: lineas.length ? "InstaTRI · resumen del día" : "InstaTRI · sin novedades",
-      body: lineas.length ? lineas.join("\n") : "Ningún lote florece en los próximos 7 días, sin rojos de calidad ni lotes atrasados de inspección.",
+      body: lineas.length ? lineas.join("\n") : "Ningún lote entra en flor en los próximos 7 días, sin rojos de calidad ni lotes atrasados de inspección.",
       tag: "resumen", url: rojos.length || sinInsp.length ? "dashboard.html#calidad" : "dashboard.html",
     });
     if (rojos.length && !soloVer) await svc.from("tri_alertas_enviadas").upsert(rojos.map((x) => ({ clave: x.clave })));

@@ -1,4 +1,4 @@
-const CACHE_NAME = "evidencias-itr-v34";
+const CACHE_NAME = "evidencias-itr-v35";
 const FOTOS = "instatri-fotos";   // fotos ya vistas (sobreviven a los cambios de versión)
 const RT = "instatri-rt";         // fuentes
 const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js";
