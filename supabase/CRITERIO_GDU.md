@@ -15,3 +15,8 @@ tramo con clima cargado. Si faltan, la app avisa "Faltan N días de clima en ese
 Cambio aplicado en Supabase el 02/12/2026 (migraciones `gdu_incluye_dia_siembra` y
 `proyeccion_incluye_dia_siembra`). Antes, el split y la proyección empezaban el día siguiente a la siembra
 y solo el acumulado incluía ese día, por lo que mostraban valores distintos.
+
+## Inicio de flor
+- `gdu_objetivo` = 50% de flor de la hembra. **Inicio de flor = `gdu_objetivo - 50` GDU** (unos 4 días antes).
+- `tri_proyeccion.flor_ini_est` (+ `flor_ini_min` / `flor_ini_max`): real si ya se llegó, si no proyección con el histórico.
+- Lo usan la notificación de las 8, el gráfico de Proyección y la ficha. `flor_est` sigue siendo el 50%.

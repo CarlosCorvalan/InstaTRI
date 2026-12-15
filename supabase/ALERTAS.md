@@ -2,7 +2,7 @@
 
 - **Qué avisa** (función `alertas-tri`):
   - **Resumen diario a las 8** (pg_cron `alertas-tri-8am`, `0 11 * * *` UTC):
-    - Floración estimada (`tri_proyeccion.flor_est`) en los próximos 7 días.
+    - Inicio de flor (`tri_proyeccion.flor_ini_est` = fecha en que se llega a `gdu_objetivo - 50` GDU) en los próximos 7 días, con el 50% de flor (`flor_est`) al lado.
     - Calidad en rojo de los últimos 2 días: **solo panojas con polen o aislamiento** (no coincidencia).
     - Lotes con más de 3 días sin inspección de calidad, contando desde la 1ra visita (los finalizados no).
     - Si el Excel de calidad tiene 2 días o más sin subirse, lo avisa (para no confiar en un "sin inspección" viejo).
