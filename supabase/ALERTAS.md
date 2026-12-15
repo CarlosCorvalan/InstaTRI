@@ -22,3 +22,8 @@
   `{"ver": true}` arma el mensaje y lo devuelve sin mandarlo (para revisar).
 - **Envío**: `sw.js` muestra la notificación (`push`) y al tocarla abre el dashboard (Calidad si hay rojos o atrasos).
   Las suscripciones vencidas (404/410) se borran solas.
+- **Reconexión sola**: si el navegador pierde o renueva la suscripción (Chrome a veces borra datos del sitio o
+  la renueva), al abrir el dashboard, con el permiso todavía dado y las alertas marcadas como activas en ese celu
+  (`localStorage` `instatri_alertas`), se vuelve a suscribir y se guarda sin tocar nada. Además, cada vez que se abre
+  el dashboard se vuelve a guardar la suscripción vigente. `sw.js` atiende `pushsubscriptionchange`.
+  Si el permiso de notificaciones se quitó, sí hay que volver a tocar **Activar alertas**.
