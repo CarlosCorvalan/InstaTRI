@@ -1,4 +1,4 @@
-const CACHE_NAME = "evidencias-itr-v33";
+const CACHE_NAME = "evidencias-itr-v34";
 const FOTOS = "instatri-fotos";   // fotos ya vistas (sobreviven a los cambios de versión)
 const RT = "instatri-rt";         // fuentes
 const SUPA_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js";
@@ -67,6 +67,14 @@ self.addEventListener("fetch", (event) => {
 });
 
 // Alertas al celular (web push): las manda la función alertas-tri de Supabase.
+// Si el navegador renueva la suscripción, se vuelve a suscribir con la misma clave;
+// el dashboard la guarda en tri_push_subs la próxima vez que se abre.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const key = event.oldSubscription && event.oldSubscription.options && event.oldSubscription.options.applicationServerKey;
+  if (!key) return;
+  event.waitUntil(self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }).catch(() => {}));
+});
+
 self.addEventListener("push", (event) => {
   let m = {};
   try { m = event.data ? event.data.json() : {}; } catch (_) { m = { body: event.data && event.data.text() }; }

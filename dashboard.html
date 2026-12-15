@@ -996,8 +996,17 @@ const ALERTAS = (() => {
     if (!soporta()){ const b = btn(); if (b) b.hidden = true; return; }
     try { const r = await navigator.serviceWorker.getRegistration("./"); sub = r ? await r.pushManager.getSubscription() : null; } catch (_) { sub = null; }
     if (sub && Notification.permission !== "granted") sub = null;
+    // Si las alertas estaban activas y el navegador perdió la suscripción (Chrome la renueva o la borra),
+    // con el permiso todavía dado se vuelve a suscribir sola, sin tocar nada.
+    if (!sub && quiere() && Notification.permission === "granted"){
+      try { const r = await reg(); await navigator.serviceWorker.ready; sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUB) }); } catch (e) { console.warn("alertas: no se pudo renovar", e); sub = null; }
+    }
+    // Cada vez que se abre, se vuelve a guardar: así la base siempre tiene la suscripción vigente de este celu.
+    if (sub){ marcar(true); guardar(sub).catch(e => console.warn("alertas: no se pudo guardar", e)); }
     pintar();
   }
+  function quiere(){ try { return localStorage.getItem("instatri_alertas") === "1"; } catch (_) { return false; } }
+  function marcar(v){ try { v ? localStorage.setItem("instatri_alertas", "1") : localStorage.removeItem("instatri_alertas"); } catch (_) {} }
   async function guardar(s){
     const j = s.toJSON();
     const { error } = await sb.from("tri_push_subs").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: "endpoint" });
@@ -1010,7 +1019,7 @@ const ALERTAS = (() => {
       if (perm !== "granted") throw new Error("Hay que permitir las notificaciones de InstaTRI en el navegador.");
       const r = await reg(); await navigator.serviceWorker.ready;
       sub = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUB) });
-      await guardar(sub);
+      await guardar(sub); marcar(true);
       pintar();
       await sb.functions.invoke("alertas-tri", { body: { accion: "probar" } });
     } catch (e) { console.error(e); sub = null; pintar(); alert("No se pudieron activar las alertas: " + (e.message || e)); }
@@ -1020,7 +1029,7 @@ const ALERTAS = (() => {
     try {
       if (sub){ await sb.from("tri_push_subs").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); }
     } catch (e) { console.error(e); }
-    sub = null; pintar(); cerrar();
+    marcar(false); sub = null; pintar(); cerrar();
   }
   async function probar(){
     const t = $("alertas-tx"); t.textContent = "Mandando…";
