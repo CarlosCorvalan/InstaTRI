@@ -10,6 +10,8 @@
   **polen total = M1 % + M2 %**. No se usan el "Total Plantas" ni el "Polen Total" de Cropwise. Aislamiento: columnas
   "Aislamento - N - Distancia/Activo" (vale la distancia mínima; Activo 100 = sí). Visita sin zona de labor:
   Avanzada si trae datos de Avanzada.
+- **Avance → listado de lotes**: tres tablas (En inspección con última visita, etapa y color del día; Finalizados;
+  Sin inspección). Cada fila abre el Detalle del proyecto.
 - **Avanzada**: en Visitas y Detalle una columna con las plantas por estado (Asomando · 1H · 2H · 3H · 4H+ · cm estigma),
   celda neutra (sin calificación); en el Excel, 6 columnas bajo "Avanzada (plantas)".
 - **Solo calidad**: las visitas sin datos de calidad (por ejemplo, densidad) no se suben ni se muestran.

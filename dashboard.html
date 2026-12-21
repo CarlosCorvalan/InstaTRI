@@ -2587,7 +2587,27 @@ const CAL = (() => {
       + `<div class="g2"><div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Avance de inspección</div><div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">${ring}${leg}</div></div>`
       + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Color del día · última visita (en curso)</div>${nT ? `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">${donut}${legF}</div>${alerta}` : `<div style="color:#5B6877;font-size:13px;padding:20px 0">Todavía no hay proyectos en inspección.</div>`}</div></div>`
       + `<div class="g2b"><div style="${CARD}"><div style="font-size:14px;font-weight:600">Estado por grower</div>${barras}<div style="display:flex;gap:18px;font-size:12px;color:#5B6877;margin-top:14px;flex-wrap:wrap"><span><span style="color:#1C4666">■</span> Finalizado</span><span><span style="color:#7FAED6">■</span> En inspección</span><span><span style="color:#BFCAD6">■</span> Sin inspección</span></div></div>`
-      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #DCE4EC">${columnas}</div></div></div>`;
+      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #DCE4EC">${columnas}</div></div></div>`
+      + listaLotes(res);
+  }
+
+  // Listado de lotes por estado (en inspección con última visita y etapa)
+  function listaLotes(res){
+    const gc = x => `${escT(x.p?.grower || "–")} <span style="color:#5B6877">· ${escT(x.p?.tri_campos?.nombre || "")}</span>`;
+    const td = (t, r) => `<td style="padding:7px 8px;white-space:nowrap${r ? ";text-align:right" : ""}">${t}</td>`;
+    const tabla = (tit, col, L, cab, fila) => `<div style="${CARD}padding:0;overflow:hidden"><div style="padding:12px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${col}"></span>${tit}<b style="margin-left:auto">${L.length}</b></div>`
+      + (L.length ? `<div style="overflow:auto;max-height:420px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:#5B6877;text-align:left;background:#F6F9FC">${cab.map(c => `<th style="padding:8px;font-weight:600;white-space:nowrap">${c}</th>`).join("")}</tr></thead><tbody>`
+        + L.map(x => `<tr class="clk" data-p="${escT(x.cod)}" style="border-top:1px solid #EAF1F7">${fila(x)}</tr>`).join("") + `</tbody></table></div>`
+        : `<div style="padding:0 14px 14px;color:#5B6877;font-size:12px">Ninguno.</div>`) + `</div>`;
+    const orden = (a, b) => a.cod.localeCompare(b.cod);
+    const ins = res.filter(x => x.estado === "En inspección").sort((a, b) => String(b.u?.fecha || "").localeCompare(String(a.u?.fecha || "")) || orden(a, b));
+    const fin = res.filter(x => x.estado === "Finalizado").sort(orden), sin = res.filter(x => x.estado === "Sin inspección").sort(orden);
+    const etapa = x => `<span style="padding:3px 8px;border-radius:6px;background:#EAF1F7;font-weight:600;font-size:11px">${escT(x.u?.labor || "–")}</span>`;
+    return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px;align-items:start">`
+      + tabla("En inspección", "#7FAED6", ins, ["Proyecto", "Grower · Campo", "Última visita", "Etapa", "Día"], x => td(`<b>${escT(x.cod)}</b>`) + td(gc(x)) + td(x.u?.fecha ? ddmmyy(x.u.fecha) : "–") + td(etapa(x)) + td(circ(x.u?.color, 18)))
+      + tabla("Finalizados", "#1C4666", fin, ["Proyecto", "Grower · Campo", "Última visita"], x => td(`<b>${escT(x.cod)}</b>`) + td(gc(x)) + td(x.u?.fecha ? ddmmyy(x.u.fecha) : "–"))
+      + tabla("Sin inspección", "#BFCAD6", sin, ["Proyecto", "Grower · Campo"], x => td(`<b>${escT(x.cod)}</b>`) + td(gc(x)))
+      + `</div>`;
   }
 
   function pVisitas(d){
