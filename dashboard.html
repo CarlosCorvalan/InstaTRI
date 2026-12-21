@@ -2517,11 +2517,15 @@ const CAL = (() => {
 
   // ----- tabla de visitas (panel Visitas) -----
   // celda con el color de la calificación y los valores que la componen adentro
-  const PAS = { G: "background:#DCF1E4;color:#17603F;border:1px solid #BFE3CD", Y: "background:#FCF0CC;color:#7A5A00;border:1px solid #F3DD9A", R: "background:#F9DEDB;color:#9E2A21;border:1px solid #F0C1BC" };
+  // Avanzada: plantas por estado de panoja (sin calificación; celda neutra)
+  const AV = [["asom", "Asomando"], ["h1", "1 hoja"], ["h2", "2 hojas"], ["h3", "3 hojas"], ["h4", "4 hojas o más"], ["cmEst", "cm estigma"]];
+  const tieneAv = v => AV.some(([k]) => v[k] != null);
+  const PAS = { N: "background:#EAF1F7;color:#1C4666;border:1px solid #C9DAEA", G: "background:#DCF1E4;color:#17603F;border:1px solid #BFE3CD", Y: "background:#FCF0CC;color:#7A5A00;border:1px solid #F3DD9A", R: "background:#F9DEDB;color:#9E2A21;border:1px solid #F0C1BC" };
   const pill = (c, partes, tip) => `<span${tip ? ` data-tipb="${escT(tip)}"` : ""} style="display:inline-flex;align-items:stretch;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;${PAS[c] || "background:#F1F5EC;color:#8C98A6;border:1px solid #DCE4EC"}">${partes.map((t, i) => `<span style="padding:3px 9px;${i ? "border-left:1px solid currentColor;border-left-color:rgba(0,0,0,.12)" : ""}">${t}</span>`).join("")}</span>`;
   function tablaVisitas(L, conProy){
     const th = (t, c) => `<th style="position:sticky;top:0;z-index:2;background:#F6F9FC;padding:10px ${c ? "6px;text-align:center" : "6px"};font-weight:600;white-space:nowrap">${t}</th>`;
     const hayAisl = L.some(r => r.v.cAisl);
+    const hayAv = L.some(r => tieneAv(r.v));
     const filas = L.map(({ v, x }) => {
       const e = Math.min(Math.max(v.est || 0, 0), 100);
       return `<tr class="clk" data-p="${escT(x.cod)}" style="border-top:1px solid #EAF1F7">`
@@ -2532,11 +2536,12 @@ const CAL = (() => {
         + `<td style="padding:5px 6px;text-align:center">${v.cCoin ? pill(v.cCoin, [f0(v.est), f0(v.m1), f0(v.m2), f0(v.polen)], `Estigmas ${pct(v.est)} · M1 ${pct(v.m1)} · M2 ${pct(v.m2)} · polen total ${pct(v.polen)}`) : pill(null, ["–"])}</td>`
         + `<td style="padding:5px 6px;text-align:center">${pill(v.cPan, [pct(v.pan)], "Panojas con polen")}</td>`
         + `<td style="padding:5px 6px;text-align:center">${pill(v.cFT, [v.ft == null ? "–" : pct(v.ft * 100)], "FT con polen")}</td>`
+        + (hayAv ? `<td style="padding:5px 6px;text-align:center">${tieneAv(v) ? pill("N", AV.map(([k]) => f0(v[k])), "Avanzada (plantas): " + AV.map(([k, n]) => n + " " + f0(v[k])).join(" · ")) : pill(null, ["–"])}</td>` : "")
         + (hayAisl ? `<td style="padding:5px 6px;text-align:center">${pill(v.cAisl, [v.aislDist != null ? f0(v.aislDist) + " m" : (v.aislActivo || "–")], "Distancia de aislamiento")}</td>` : "")
         + `<td style="padding:8px 12px;font-weight:600;text-align:right">${sinDesp(v) || v.desp == null ? "—" : f1(v.desp)}</td></tr>`;
     }).join("");
     return `<div style="${CARD}padding:0;overflow:auto;max-height:68vh"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:#5B6877;text-align:left">`
-      + th("Fecha") + (conProy ? th("Proyecto") + th("Grower · Campo") : "") + th("Labor") + th("Día", 1) + th(`Coincidencia<div style="font-size:10px;font-weight:600;color:#8C98A6">Estig. · M1 · M2 · Polen total %</div>`, 1) + th("Panojas<br>con polen", 1) + th("FT<br>con polen", 1) + (hayAisl ? th("Aislam.", 1) : "") + th("Despanoje %")
+      + th("Fecha") + (conProy ? th("Proyecto") + th("Grower · Campo") : "") + th("Labor") + th("Día", 1) + th(`Coincidencia<div style="font-size:10px;font-weight:600;color:#8C98A6">Estig. · M1 · M2 · Polen total %</div>`, 1) + th("Panojas<br>con polen", 1) + th("FT<br>con polen", 1) + (hayAv ? th(`Avanzada<div style="font-size:10px;font-weight:600;color:#8C98A6">Asom · 1H · 2H · 3H · 4H+ · cm Est.</div>`, 1) : "") + (hayAisl ? th("Aislam.", 1) : "") + th("Despanoje %")
       + `</tr></thead><tbody>${filas}</tbody></table></div>`;
   }
 
@@ -2582,7 +2587,27 @@ const CAL = (() => {
       + `<div class="g2"><div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Avance de inspección</div><div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">${ring}${leg}</div></div>`
       + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:12px">Color del día · última visita (en curso)</div>${nT ? `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">${donut}${legF}</div>${alerta}` : `<div style="color:#5B6877;font-size:13px;padding:20px 0">Todavía no hay proyectos en inspección.</div>`}</div></div>`
       + `<div class="g2b"><div style="${CARD}"><div style="font-size:14px;font-weight:600">Estado por grower</div>${barras}<div style="display:flex;gap:18px;font-size:12px;color:#5B6877;margin-top:14px;flex-wrap:wrap"><span><span style="color:#1C4666">■</span> Finalizado</span><span><span style="color:#7FAED6">■</span> En inspección</span><span><span style="color:#BFCAD6">■</span> Sin inspección</span></div></div>`
-      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #DCE4EC">${columnas}</div></div></div>`;
+      + `<div style="${CARD}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Etapa de la última visita</div><div style="display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid #DCE4EC">${columnas}</div></div></div>`
+      + listaLotes(res);
+  }
+
+  // Listado de lotes por estado (en inspección con última visita y etapa)
+  function listaLotes(res){
+    const gc = x => `${escT(x.p?.grower || "–")} <span style="color:#5B6877">· ${escT(x.p?.tri_campos?.nombre || "")}</span>`;
+    const td = (t, r) => `<td style="padding:7px 8px;white-space:nowrap${r ? ";text-align:right" : ""}">${t}</td>`;
+    const tabla = (tit, col, L, cab, fila) => `<div style="${CARD}padding:0;overflow:hidden"><div style="padding:12px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${col}"></span>${tit}<b style="margin-left:auto">${L.length}</b></div>`
+      + (L.length ? `<div style="overflow:auto;max-height:420px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:#5B6877;text-align:left;background:#F6F9FC">${cab.map(c => `<th style="padding:8px;font-weight:600;white-space:nowrap">${c}</th>`).join("")}</tr></thead><tbody>`
+        + L.map(x => `<tr class="clk" data-p="${escT(x.cod)}" style="border-top:1px solid #EAF1F7">${fila(x)}</tr>`).join("") + `</tbody></table></div>`
+        : `<div style="padding:0 14px 14px;color:#5B6877;font-size:12px">Ninguno.</div>`) + `</div>`;
+    const orden = (a, b) => a.cod.localeCompare(b.cod);
+    const ins = res.filter(x => x.estado === "En inspección").sort((a, b) => String(b.u?.fecha || "").localeCompare(String(a.u?.fecha || "")) || orden(a, b));
+    const fin = res.filter(x => x.estado === "Finalizado").sort(orden), sin = res.filter(x => x.estado === "Sin inspección").sort(orden);
+    const etapa = x => `<span style="padding:3px 8px;border-radius:6px;background:#EAF1F7;font-weight:600;font-size:11px">${escT(x.u?.labor || "–")}</span>`;
+    return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px;align-items:start">`
+      + tabla("En inspección", "#7FAED6", ins, ["Proyecto", "Grower · Campo", "Última visita", "Etapa", "Día"], x => td(`<b>${escT(x.cod)}</b>`) + td(gc(x)) + td(x.u?.fecha ? ddmmyy(x.u.fecha) : "–") + td(etapa(x)) + td(circ(x.u?.color, 18)))
+      + tabla("Finalizados", "#1C4666", fin, ["Proyecto", "Grower · Campo", "Última visita"], x => td(`<b>${escT(x.cod)}</b>`) + td(gc(x)) + td(x.u?.fecha ? ddmmyy(x.u.fecha) : "–"))
+      + tabla("Sin inspección", "#BFCAD6", sin, ["Proyecto", "Grower · Campo"], x => td(`<b>${escT(x.cod)}</b>`) + td(gc(x)))
+      + `</div>`;
   }
 
   function pVisitas(d){
@@ -2793,12 +2818,14 @@ const CAL = (() => {
       // Hoja 1: visitas (cada calificación pintada con el valor que la compone adentro)
       const ws = wb.addWorksheet("Visitas", { views: [{ state: "frozen", ySplit: 5, xSplit: 2, showGridLines: false }] });
       const COLS = [["Fecha", 11], ["Proyecto", 16], ["Grower", 16], ["Campo", 16], ["Labor", 12], ["Color del día", 13],
-        ["Estigmas %", 11], ["M1 con polen %", 11], ["M2 con polen %", 11], ["Polen total %", 11], ["Panojas con polen %", 13], ["FT con polen %", 12], ["Aislamiento (m)", 13], ["Despanoje %", 12]];
+        ["Estigmas %", 11], ["M1 con polen %", 11], ["M2 con polen %", 11], ["Polen total %", 11], ["Panojas con polen %", 13], ["FT con polen %", 12], ["Aislamiento (m)", 13], ["Despanoje %", 12],
+        ["Asomando", 10], ["1 hoja", 8], ["2 hojas", 8], ["3 hojas", 8], ["4 hojas o más", 10], ["cm estigma", 10]];
       ws.columns = COLS.map(([, w]) => ({ width: w }));
       banda(ws, COLS.length, "Calidad de lotes TRI · Reporte de visitas", `${filtrosTxt} · ${d.visitas.length} visitas · generado ${hoyTxt}`);
       encabezado(ws, 5, COLS.map(c => c[0]));
       encabezado(ws, 4, COLS.map(c => c[0])); ws.getRow(4).height = 18;
       ws.mergeCells(4, 7, 4, 10); ws.getCell(4, 7).value = "Coincidencia";
+      ws.mergeCells(4, 15, 4, 20); ws.getCell(4, 15).value = "Avanzada (plantas)";
       for (const j of [1, 2, 3, 4, 5, 6, 11, 12, 13, 14]) ws.mergeCells(4, j, 5, j);
       const L = d.visitas.slice().sort((a, b) => String(b.v.fecha || "").localeCompare(String(a.v.fecha || "")) || a.x.cod.localeCompare(b.x.cod));
       L.forEach(({ v, x }, i) => {
@@ -2813,6 +2840,7 @@ const CAL = (() => {
         semaforo(r.getCell(11), v.cPan, r1(v.pan)); semaforo(r.getCell(12), v.cFT, v.ft == null ? null : r1(v.ft * 100)); semaforo(r.getCell(13), v.cAisl, v.aislDist ?? (v.aislActivo || null));
         r.getCell(14).value = sinDesp(v) ? null : r1(v.desp);
         for (let j = 7; j <= 14; j++) if (j !== 13) r.getCell(j).numFmt = "0.0";
+        AV.forEach(([k], n) => { r.getCell(15 + n).value = v[k]; });
       });
       ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5 + L.length, column: COLS.length } };
       ws.addConditionalFormatting({ ref: `N6:N${5 + L.length}`, rules: [{ type: "dataBar", minLength: 0, maxLength: 100, cfvo: [{ type: "num", value: 0 }, { type: "num", value: 100 }], color: { argb: "FFF2C99A" }, gradient: false }] });
