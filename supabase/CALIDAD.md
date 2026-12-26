@@ -6,7 +6,8 @@
 - **Cálculos en el navegador** con las mismas reglas que el Power BI de Field Quality: coincidencia
   (estigmas − polen M1+M2), panojas con polen, FT con polen, aislamiento (si hay datos) y color del día.
   Umbrales según `tri_proyectos.trait_macho` (vacío = sin trait). Labor = código de *Zona de labor*.
-- **Machos: siempre 50 plantas cada uno.** M1 % = M1 con polen / 50, M2 % = M2 con polen / 50,
+- **Machos: 50 plantas cada uno por punto de muestreo** (`Sample Points`; 3 puntos = 150 plantas).
+  M1 % = M1 con polen / (50 × puntos), M2 % igual,
   **polen total = M1 % + M2 %**. No se usan el "Total Plantas" ni el "Polen Total" de Cropwise. Aislamiento: columnas
   "Aislamento - N - Distancia/Activo" (vale la distancia mínima; Activo 100 = sí). Visita sin zona de labor:
   Avanzada si trae datos de Avanzada.
