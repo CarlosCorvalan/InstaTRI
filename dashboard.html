@@ -5036,5 +5036,14 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarFich
 })();
 </script>
 
+<script>
+// Versión nueva: al abrir, se busca el sw.js nuevo; cuando toma el control, se recarga una vez para mostrarla.
+if ("serviceWorker" in navigator) {
+  const habia = !!navigator.serviceWorker.controller;
+  let recargado = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (habia && !recargado) { recargado = true; location.reload(); } });
+  navigator.serviceWorker.getRegistration("./").then(r => r && r.update()).catch(() => {});
+}
+</script>
 </body>
 </html>
